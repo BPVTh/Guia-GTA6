@@ -1,0 +1,122 @@
+// Original 24 x 24 pictograms rendered once for the offline map.
+const mapIcons = {
+  police: ['Delegacias e polícia', '#a1caff', 'M12 3 20 6v5c0 5-4 8-8 10-4-2-8-5-8-10V6z M12 7l1.4 3 3.3.4-2.4 2.3.6 3.3-2.9-1.6-3 1.6.6-3.3-2.4-2.3 3.4-.4z'],
+  hospital: ['Hospital', '#ffb5c5', 'M4 4h16v16H4z M12 7v10 M7 12h10'],
+  fire: ['Bombeiros', '#ffae90', 'M12 21c-5 0-8-3-7-7 .5-2.5 2-4 4-5-.4 3 1 4 1 4 2-3 3-6 3-10 3 2 6 6 6 11a7 7 0 0 1-7 7z M12 20c-2-1-3-3 0-6 2 2 3 4 0 6z'],
+  bank: ['Bancos', '#f7dc9e', 'M3 8 12 3l9 5H3z M6 10v8 M12 10v8 M18 10v8 M3 21h18'],
+  safe: ['Cofres', '#f7dc9e', 'M4 5h16v14H4z M16 7v10 M13 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M10 10v2l1 1'],
+  cash: ['Dinheiro e caixas eletrônicos', '#f7dc9e', 'M3 6h18v12H3z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M6 12h.1 M18 12h.1'],
+  shop: ['Lojas', '#b7efa8', 'M4 9h16l-1 12H5L4 9z M8 10V7a4 4 0 0 1 8 0v3'],
+  gas: ['Postos de combustível', '#b7efa8', 'M4 21V4h10v17 M3 21h13 M6 7h6v5H6z M14 14h2v3a2 2 0 0 0 4 0v-7l-3-3'],
+  garage: ['Garagens e oficinas', '#b7efa8', 'M3 21V8l9-5 9 5v13 M6 21v-9h12v9 M6 15h12 M6 18h12'],
+  food: ['Restaurantes', '#ffbb94', 'M4 3v6a3 3 0 0 0 6 0V3 M7 3v18 M17 3c-3 2-3 6-3 9h4 M18 3v18'],
+  bar: ['Bares e boates', '#ffb5d9', 'M4 4h16l-8 9-8-9z M12 13v7 M8 20h8 M8 8h8'],
+  salon: ['Salões e barbearias', '#ffb5d9', 'M8 8a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M8 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M8 9l12 10 M8 15 20 5'],
+  clothing: ['Roupas e estilo', '#ffb5d9', 'M8 4 3 7l2 5 3-1v9h8v-9l3 1 2-5-5-3c-1 3-7 3-8 0z'],
+  car: ['Veículos', '#8eece0', 'M5 10 7 5h10l2 5 M4 10h16v7H4z M6 17v3 M18 17v3 M7 13h2 M15 13h2'],
+  race: ['Corridas', '#8eece0', 'M5 21V3 M5 4c4-3 8 3 14 0v10c-6 3-10-3-14 0 M10 4v9 M15 5v9 M5 9c4-3 8 3 14 0'],
+  boat: ['Marinas e descobertas subaquáticas', '#8eece0', 'M3 14h18l-4 5H7l-4-5z M12 4v10 M12 5 6 12h6 M3 22c3 0 3-2 6-2s3 2 6 2 3-2 6-2'],
+  air: ['Aeroportos e acrobacias aéreas', '#8eece0', 'M12 3v17 M3 14l9-5 9 5 M8 20l4-3 4 3'],
+  rail: ['Estações e transporte', '#8eece0', 'M5 6c0-2 2-3 7-3s7 1 7 3v10H5z M5 10h14 M8 16l-3 5 M16 16l3 5 M9 13h.1 M15 13h.1'],
+  drone: ['Corridas de drone', '#a1caff', 'M8 8h8v8H8z M8 8 4 4 M16 8l4-4 M8 16l-4 4 M16 16l4 4 M2 4h4 M18 4h4 M2 20h4 M18 20h4'],
+  parachute: ['Saltos e paraquedas', '#a1caff', 'M3 11a9 9 0 0 1 18 0H3z M3 11l9 10 9-10 M8 11a11 11 0 0 1 4-9 M16 11a11 11 0 0 0-4-9'],
+  sport: ['Academias e esporte', '#a1caff', 'M2 10v4 M5 7v10 M8 5v14 M16 5v14 M19 7v10 M22 10v4 M8 12h8'],
+  basket: ['Basquete', '#ffbb94', 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 3v18 M3 12h18 M6 5c6 4 6 10 0 14 M18 5c-6 4-6 10 0 14'],
+  golf: ['Golfe', '#b7efa8', 'M11 19V3l8 3-8 3 M21 19c0 2-4 3-9 3s-9-1-9-3 4-3 9-3 9 1 9 3'],
+  game: ['Fliperamas e jogos', '#d1baff', 'M6 7h12l3 7c1 4-2 5-5 2H8c-3 3-6 2-5-2l3-7z M6 11h5 M8.5 8.5v5 M16 11h.1 M18 13h.1'],
+  film: ['Cinemas', '#d1baff', 'M3 9h18v12H3z M3 9l17-5-1-3L2 6z M7 5l3 2 M13 3l3 2 M7 14h10'],
+  fish: ['Pesca', '#8eece0', 'M3 12c5-6 10-6 14 0-4 6-9 6-14 0z M17 12l4-4v8z M7 11h.1'],
+  animal: ['Fauna e caça', '#b7efa8', 'M7 18c0-2 3-5 5-5s5 3 5 5c0 3-3 2-5 2s-5 1-5-2z M5 8v3 M9 4v4 M15 4v4 M19 8v3'],
+  calm: ['Meditação', '#a1caff', 'M3 8c4 0 5-2 9-2s5 2 9 2 M3 13c4 0 5-2 9-2s5 2 9 2 M3 18c4 0 5-2 9-2s5 2 9 2'],
+  target: ['Armas e estandes de tiro', '#ffb5c5', 'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M12 2v5 M12 17v5 M2 12h5 M17 12h5 M12 12h.1'],
+  event: ['Eventos aleatórios', '#ffbb94', 'M12 3 22 20H2z M12 9v5 M12 17h.1'],
+  mission: ['Missões', '#f7dc9e', 'M6 5h12v16H6z M9 3h6v4H9z M9 12h6 M9 16h6'],
+  secret: ['Segredos e easter eggs', '#d1baff', 'M12 3c5 0 8 7 8 12a8 6 0 0 1-16 0c0-5 3-12 8-12z M8 13l3 2 3-3 3 1'],
+  star: ['Destaques e descobertas', '#d1baff', 'M12 3l2.6 5.8 6.4.6-4.8 4.2 1.4 6.4-5.6-3.4L6.4 20l1.4-6.4L3 9.4l6.4-.6z'],
+  card: ['Cartas colecionáveis', '#d1baff', 'M4 19V8h10v11z M7 5l11-2 3 14-4 1 M9 11l2 3-2 2-2-2z'],
+  box: ['Caixas, pacotes e contêineres', '#d1baff', 'M3 6l9-3 9 3v12l-9 3-9-3z M3 6l9 4 9-4 M12 10v11 M7 5l9 4'],
+  book: ['Livros e revistas', '#d1baff', 'M3 4c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2z M12 6v14'],
+  music: ['Música e playlists', '#d1baff', 'M9 17V6l11-3v11 M9 9l11-3 M9 17c0 3-6 4-6 1 0-2 6-4 6-1z M20 14c0 3-6 4-6 1 0-2 6-4 6-1z'],
+  camera: ['WAiNK e registros', '#d1baff', 'M3 7h5l2-3h5l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0'],
+  paint: ['Murais e arte de rua', '#d1baff', 'M12 3a9 9 0 1 0 0 18c2 0 1-3 3-4 4-1 6 0 6-5a9 9 0 0 0-9-9z M8 8h.1 M13 7h.1 M17 10h.1 M6 13h.1'],
+  clock: ['Relógios', '#d1baff', 'M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M9 5l1-3h4l1 3 M9 19l1 3h4l1-3 M12 8v4l2 2'],
+  gem: ['Tesouros', '#d1baff', 'M3 8l4-4h10l4 4-9 13z M3 8h18 M8 8l4 13 4-13 M8 8l4-4 4 4'],
+  bottle: ['Garrafas e itens especiais', '#d1baff', 'M10 3h4v6l4 4v7H6v-7l4-4z M7 14h10'],
+  home: ['Esconderijos e hospedagem', '#a1caff', 'M3 11l9-8 9 8 M5 10v10h14V10 M10 20v-6h4v6'],
+  landmark: ['Edifícios e pontos turísticos', '#a1caff', 'M3 21h18 M6 21V9h5v12 M11 21V4h7v17 M14 8h1 M14 12h1 M14 16h1'],
+  park: ['Natureza', '#b7efa8', 'M12 21v-5 M5 16l4-6H7l5-8 5 8h-2l4 6z'],
+  lab: ['Laboratórios', '#ffb5c5', 'M9 3h6 M10 3v7l-6 9h16l-6-9V3 M7 15h10'],
+  personal: ['Meus pontos', '#ffb5d9', 'M12 3v18 M3 12h18'],
+  pin: ['Outros locais', '#e0e9fc', 'M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0z M14 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0'],
+};
+
+const mapIconByKind = {
+  card: 'card', waink: 'camera', magazine: 'book', bookswap: 'book', playlist: 'music',
+  scoop: 'box', loot: 'box', package: 'box', flamingo: 'bottle', bottle: 'bottle',
+  watch: 'clock', doubloon: 'cash', treasure: 'gem', kenton: 'gem', underwater: 'boat',
+  meteorite: 'star', mural: 'paint', streetart: 'paint', clothing: 'clothing', vehicle: 'car',
+  race: 'race', stunt: 'race', bridge: 'air', knife: 'air', basejump: 'parachute',
+  drone: 'drone', hoop: 'basket', fishing: 'fish', hunting: 'animal', bret: 'animal',
+  arcade: 'game', range: 'target', weapon: 'target', meditation: 'calm', event: 'event',
+  easteregg: 'secret', gang: 'event', smash: 'event', bank: 'bank', safe: 'safe', fence: 'cash',
+  towatm: 'cash', payday: 'cash', store: 'shop', kittylab: 'lab', shop: 'shop', food: 'food',
+  safehouse: 'home', hotel: 'home', civic: 'landmark', transport: 'rail', nature: 'park',
+  building: 'landmark', leisure: 'sport', __personal: 'personal',
+};
+
+// Shared map categories such as "civic" need their more specific place type.
+const placeIcons = [
+  ['police', /\b(police|sheriff|delegacia|posto policial)\b/],
+  ['hospital', /\b(hospital|clinic|clinica|pronto socorro)\b/],
+  ['fire', /\b(fire station|fire rescue|fire department|bombeiros)\b/],
+  ['gas', /\b(gas station|gasolina|combustivel|ev charging|charging station|recarga eletrica)\b/],
+  ['garage', /\b(garage|garagem|mod shop|repair shop|oficina|pay n spray)\b/],
+  ['clothing', /\b(clothes|clothing|roupas|tenis|footwear|shoe)\b/],
+  ['salon', /\b(hair salon|barber|salao|barbearia)\b/],
+  ['paint', /\b(tattoo|tatuagem)\b/, 'Estúdio de tatuagem'],
+  ['target', /\b(ammu nation|gun shop|armaria)\b/, 'Loja de armas'],
+  ['bar', /\b(bar|nightclub|boate)\b/],
+  ['boat', /\b(marina|dock|porto|pier)\b/, 'Marina e embarque'],
+  ['air', /\b(airport|aerodromo|aeroporto|helipad)\b/, 'Aeroporto e heliponto'],
+  ['car', /\b(car meet|wyman car|car dealership|car rental|concessionaria)\b/],
+  ['golf', /\b(golf|minigolf|minigolfe|golfe)\b/],
+  ['film', /\b(cinema|movie theater)\b/],
+  ['sport', /\b(gym|academia)\b/],
+];
+const detailedPlaceKinds = new Set(['civic', 'shop', 'food', 'transport', 'leisure', 'building', 'other', 'fence', 'arcade']);
+const mapIconImages = new Map();
+
+function mapPlaceType(point) {
+  if (!detailedPlaceKinds.has(point.kind)) return;
+  const type = normalizedText(point.type);
+  return placeIcons.find(([, pattern]) => pattern.test(type));
+}
+
+function mapIconFor(point) {
+  if (point.id.startsWith('personal-')) return 'personal';
+  const place = mapPlaceType(point);
+  if (place) return place[0];
+  if (typeOfPoint(point) === 'mission') return 'mission';
+  return mapIconByKind[point.kind] || 'pin';
+}
+
+function mapIconImage(key) {
+  if (!mapIconImages.has(key)) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 72;
+    const ctx = canvas.getContext('2d');
+    const [, colour, path] = mapIcons[key];
+    ctx.scale(3, 3);
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = 1.75;
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.stroke(new Path2D(path));
+    mapIconImages.set(key, canvas.toDataURL());
+  }
+  return mapIconImages.get(key);
+}
+
+function mapIconMarkup(key, completed = false) {
+  const [, colour] = mapIcons[key];
+  return `<span class="atlas-symbol" data-map-icon="${key}" style="--symbol-accent:${colour}" aria-hidden="true"><img alt="" src="${mapIconImage(key)}">${completed ? '<span class="atlas-checked">✓</span>' : ''}</span>`;
+}

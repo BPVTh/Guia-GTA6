@@ -1,0 +1,1031 @@
+/* Guia de Leonida — camada de interface v2.
+   Reorganiza a navegação e o layout sem mudar os dados nem o formato do progresso salvo.
+   Depende das funções globais de index.html e map.js (setTab, browse, render, DATA, state…). */
+(() => {
+  'use strict';
+  const UI_KEY = 'leonida-ui-v2';
+  let ui = { chapter: 1, swipeTip: true };
+  try { Object.assign(ui, JSON.parse(localStorage.getItem(UI_KEY)) || {}); } catch { /* padrão */ }
+  const saveUI = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch { /* só nesta sessão */ } };
+
+  const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+  const svg = (d, cls = 'v2-ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const iconFor = (key) => {
+    const icon = (typeof mapIcons !== 'undefined' && (mapIcons[key] || mapIcons.pin)) || ['', '#ff80b4', 'M12 3v18 M3 12h18'];
+    return `<span class="v2-tile-ico" style="--c:${icon[1]}">${svg(icon[2])}</span>`;
+  };
+  const fmt = (n) => Number(n).toLocaleString('pt-BR');
+  const pct = (x) => Math.round(100 * x) + '%';
+  const ICON = {
+    home: 'M3 11 12 4l9 7 M5 10v10h14V10 M10 20v-6h4v6',
+    map: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z M9 4v14 M15 6v14',
+    list: 'M10 6h10 M10 12h10 M10 18h10 M4 6l1.2 1.2L7.5 5 M4 12l1.2 1.2 2.3-2.2 M4 18l1.2 1.2 2.3-2.2',
+    route: 'M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M18 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M8 18h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16',
+    grid: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z',
+    more: 'M5 12h.01 M12 12h.01 M19 12h.01',
+    filter: 'M4 6h16 M7 12h10 M10 18h4',
+    back: 'M15 5 8 12l7 7',
+    chevron: 'M9 5l7 7-7 7',
+    fit: 'M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5',
+    people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5 M16 4.3a3.5 3.5 0 0 1 0 6.4 M18.5 14.8c1.7.7 2.8 2.4 3 5.2',
+    plus: 'M12 5v14 M5 12h14',
+    search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4',
+    up: 'M12 19V5 M5 12l7-7 7 7',
+    note: 'M4 20h4L19 9l-4-4L4 16z M13 7l4 4',
+  };
+
+  /* ---------- 0. Fichas acrescentadas (offline) ---------- */
+  {
+    const have = new Set(DATA.entries.map((e) => e.id));
+    for (const x of window.LEONIDA_EXTRAS || []) {
+      if (have.has(x.id)) continue;
+      if (x.cat === 'Mensagens em garrafas') x.mapTerm = 'garrafa';
+      if (x.cat === 'Armas comuns' || x.cat === 'Gangues') x.noMap = true;
+      DATA.entries.push(x);
+    }
+    // Nomes de missões secundárias que ainda estavam em inglês
+    const PT = window.LEONIDA_TITULOS_PT || {};
+    for (const e of DATA.entries) {
+      const pt = PT[e.id];
+      if (!pt || pt === e.title) continue;
+      if (/[a-z]/i.test(e.title) && !/\((Randy's|Moses') request\)/.test(e.title)) e.nameEN = e.nameEN || e.title;
+      e.searchAlias = [e.searchAlias, e.title].filter(Boolean).join(' ');
+      e.title = pt;
+    }
+  }
+
+  // Ficha repetida (a mesma variante aparece duas vezes): esconde a cópia sem local, se ela não tiver progresso
+  {
+    const i = DATA.entries.findIndex((e) => e.id === 'gta-weapon-marabunta-grande-hobo');
+    if (i >= 0 && !state['gta-weapon-marabunta-grande-hobo']) DATA.entries.splice(i, 1);
+  }
+
+  /* ---------- 1. Limpeza de dados exibidos (sem tocar no progresso) ---------- */
+  const GENERIC_STEPS = new Set([
+    'Confira o resultado no menu ou na mensagem do contato e registre nas notas o que ainda falta.',
+  ]);
+  for (const e of DATA.entries) {
+    if (!e.steps || e.steps.length < 2) continue;
+    const kept = e.steps.filter((s) => !GENERIC_STEPS.has(s.text));
+    if (kept.length) e.steps = kept;
+  }
+  const G = window.LEONIDA_GUIA || { GROUPS: {}, RENAME: {}, TEXT_FIX: [], ANIMAL_TABS: {}, GUIDES: {}, ROUTE: {} };
+
+  // Nomes das missões: inglês -> português (como aparecem na lista da história)
+  const missionPairs = [];
+  for (const e of DATA.entries) {
+    if (e.kind !== 'história' || !e.searchAlias) continue;
+    const en = e.searchAlias.replace(/^\d+\.\s*/, '').trim();
+    const pt = e.title.replace(/^\d+\.\s*/, '').trim();
+    if (en && pt && en.toLowerCase() !== pt.toLowerCase()) missionPairs.push([en, pt]);
+  }
+  missionPairs.sort((a, b) => b[0].length - a[0].length);
+  const reEsc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const missionRe = missionPairs.length ? new RegExp(`[“"]?(?<![\\p{L}\\d])(${missionPairs.map(([en]) => reEsc(en).replace(/[’']/g, "[’']")).join('|')})(?![\\p{L}\\d])[”"]?`, 'gu') : null;
+  const missionMap = new Map(missionPairs.map(([en, pt]) => [en.replace(/[’']/g, "'"), pt]));
+  function localize(text) {
+    if (typeof text !== 'string' || !text) return text;
+    let t = text;
+    for (const [a, b] of G.TEXT_FIX) t = t.split(a).join(b);
+    if (missionRe) t = t.replace(missionRe, (m, en) => { const pt = missionMap.get(en.replace(/[’']/g, "'")); return pt ? `“${pt}”` : m; });
+    return t;
+  }
+  window.leonidaLocalize = localize;
+  const TEXT_FIELDS = ['where', 'how', 'unlock', 'alert', 'prep', 'success', 'reward', 'gap', 'locationHint'];
+  const TEMPLATE_MIN = 15;
+  for (const e of DATA.entries) {
+    const ov = G.STEP_OVERRIDES?.[e.id];
+    const ch = G.CHALLENGES?.[e.id];
+    if (ov) { e.steps = ov.map((text, i) => ({ id: 'o' + (i + 1), text })); e.gap = ''; }
+    if (ch) { e.steps = ch.map(([name, goal], i) => ({ id: 'c' + String(i + 1).padStart(2, '0'), text: `${goal} (no jogo: ${name})` })); e.gap = ''; e.how = 'Os 10 desafios desta aba do menu Progresso → Desafios. Marque cada um ao concluir e atualize o contador.'; }
+  }
+  const stepFreq = new Map();
+  for (const e of DATA.entries) for (const st of e.steps || []) stepFreq.set(st.text, (stepFreq.get(st.text) || 0) + 1);
+  const RENAME_BACK = new Map();
+  const groupOfCat = new Map();
+  for (const [grp, list] of Object.entries(G.GROUPS)) for (const c of list) groupOfCat.set(c, grp);
+  for (const e of DATA.entries) {
+    e.catOrig = e.cat;
+    e.group = groupOfCat.get(e.cat) || 'completar';
+    e.genericSteps = Boolean(e.steps?.length) && e.steps.every((st) => (stepFreq.get(st.text) || 0) >= TEMPLATE_MIN);
+    if (G.RENAME[e.cat]) { RENAME_BACK.set(G.RENAME[e.cat], RENAME_BACK.get(G.RENAME[e.cat]) || e.cat); e.cat = G.RENAME[e.cat]; }
+    if (e.kind === 'animal') {
+      const pt = G.ANIMAL_NAMES?.[e.title];
+      if (pt && pt !== e.title) { e.nameEN = e.title; e.searchAlias = [e.searchAlias, e.title].filter(Boolean).join(' '); e.title = pt; }
+      for (const st of e.steps || []) for (const [en, pt2] of Object.entries(G.ANIMAL_TABS)) st.text = st.text.split(`→ ${en} `).join(`→ ${pt2} `);
+    } else if (e.kind !== 'história') e.title = localize(e.title);
+    for (const f of TEXT_FIELDS) if (e[f]) e[f] = localize(e[f]);
+    for (const st of e.steps || []) st.text = localize(st.text);
+    if (e.facts) for (const k of Object.keys(e.facts)) e.facts[k] = localize(e.facts[k]);
+  }
+  for (const r of DATA.routes) { r.stop = localize(r.stop); r.base = localize(r.base); r.steps = r.steps.map(localize); }
+  for (const n of Object.keys(G.ROUTE)) {
+    const R0 = G.ROUTE[n];
+    R0.intro = localize(R0.intro);
+    for (const st of R0.steps) { st.t = localize(st.t); st.how = localize(st.how); }
+  }
+  for (const o of $('animalTab').options) if (G.ANIMAL_TABS[o.value]) o.textContent = G.ANIMAL_TABS[o.value];
+  const displayCat = (c) => G.RENAME[c] || c;
+  const guideFor = (cat) => G.GUIDES[cat] || G.GUIDES[RENAME_BACK.get(cat)] || null;
+  const groupFor = (cat) => groupOfCat.get(cat) || groupOfCat.get(RENAME_BACK.get(cat)) || 'completar';
+
+  // Lista de categorias agrupada
+  {
+    const sel = $('category');
+    const all = [...new Set(DATA.entries.map((e) => e.cat))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const groups = [['completar', 'Para completar'], ['lugares', 'Lugares e serviços'], ['dicas', 'Dicas e guias']];
+    sel.innerHTML = '<option value="">Todas as categorias</option>' + groups.map(([g, label]) =>
+      `<optgroup label="${label}">${all.filter((c) => groupFor(c) === g).map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</optgroup>`).join('');
+  }
+  if (typeof searchIndex !== 'undefined') { /* o índice de busca é recriado sob demanda */ }
+
+  const byId = new Map(DATA.entries.map((e) => [e.id, e]));
+  updateHeader();
+
+  /* ---------- 2. Coleções ---------- */
+  const catCount = new Map();
+  const catHasPhoto = new Set();
+  for (const e of DATA.entries) {
+    catCount.set(e.cat, (catCount.get(e.cat) || 0) + 1);
+    if (e.vehiclePhoto) catHasPhoto.add(e.cat);
+  }
+  const GUIDES = [
+    { key: 'fauna', label: 'Animais', icon: 'animal', view: 'fauna' },
+    { key: 'goals', label: 'Metas dos 100%', icon: 'star', view: 'goals' },
+    { key: 'atlas', label: 'Por região', icon: 'landmark', view: 'atlas' },
+    { key: 'Veículos', label: 'Veículos', icon: 'car' },
+    { key: 'Veículos de destaque', label: 'Veículos de destaque', icon: 'car' },
+    { key: 'Melhores veículos por classe', label: 'Melhores por classe', icon: 'race' },
+    { key: 'Corridas', label: 'Corridas', icon: 'race' },
+    { key: 'Corridas de drone', label: 'Drones', icon: 'drone' },
+    { key: 'Desafios de corrida', label: 'Desafios de corrida', icon: 'race' },
+    { key: 'Desafios', label: 'Desafios (80)', icon: 'star' },
+    { key: 'Armas comuns', label: 'Armas comuns', icon: 'target' },
+    { key: 'Armas únicas', label: 'Armas únicas', icon: 'target' },
+    { key: 'Estranhos e Malucos', label: 'Estranhos e Malucos', icon: 'star' },
+    { key: 'Gangues', label: 'Gangues', icon: 'skull' },
+    { key: 'Operações criminosas', label: 'Operações criminosas', icon: 'skull' },
+    { key: 'Bancos', label: 'Bancos', icon: 'safe' },
+    { key: 'Cofres-fortes bancários', label: 'Cofres-fortes', icon: 'safe' },
+    { key: 'Lojas de conveniência', label: 'Assaltos: conveniência', icon: 'box' },
+    { key: 'Lojas de bebidas', label: 'Assaltos: bebidas', icon: 'box' },
+  ];
+  const COLLECTIBLES = [
+    ['Cartas colecionáveis', 'card'], ['Mensagens em garrafas', 'bottle'], ['Flamingos de cocaína', 'gem'], ['Dobrões de ouro', 'gem'],
+    ['Meteoritos', 'meteorite'], ['Arte de rua do Ahol', 'paint'], ['WAiNK', 'camera'],
+    ['Contêineres da Scoop', 'scoop'], ['Caixas de saque amarelas', 'box'], ['Armas únicas', 'target'],
+    ['Cofres', 'safe'], ['Revistas de estilo', 'book'], ['Segredos e easter eggs', 'secret'],
+    ['Easter eggs', 'secret'], ['Acrobacias aéreas', 'air'], ['Saltos acrobáticos', 'parachute'],
+    ['Cestas de basquete', 'basket'], ['Troféus e conquistas', 'star'], ['Cheats do modo história', 'game'],
+  ].filter(([cat]) => catCount.has(cat)).map(([cat, icon]) => ({ key: cat, label: cat, icon }));
+  const ALL_COLLS = new Map([...GUIDES, ...COLLECTIBLES].filter((c) => c.view || catCount.has(c.key)).map((c) => [c.key, c]));
+  const PLACES = [...catCount.keys()].filter((c) => groupFor(c) === 'lugares').sort((a, b) => a.localeCompare(b, 'pt-BR')).map((c) => ({ key: c, label: c, icon: 'pin', place: true }));
+  const TIPS = [...catCount.keys()].filter((c) => groupFor(c) === 'dicas').sort((a, b) => a.localeCompare(b, 'pt-BR')).map((c) => ({ key: c, label: c.replace(/^Dicas: /, '').replace(/^./, (m) => m.toUpperCase()), icon: 'book', tip: true }));
+  for (const c of [...PLACES, ...TIPS]) if (!ALL_COLLS.has(c.key)) ALL_COLLS.set(c.key, c);
+  const ensureColl = (cat) => { if (!ALL_COLLS.has(cat) && catCount.has(cat)) ALL_COLLS.set(cat, { key: cat, label: cat, icon: 'pin' }); return ALL_COLLS.has(cat); };
+
+  const animalTotal = () => DATA.entries.filter((e) => e.animalSlot).length || 255;
+  function collProgress(c) {
+    if (c.view === 'fauna') return [DATA.entries.filter((e) => e.animalSlot && animalStudied(e)).length, animalTotal()];
+    if (c.view === 'goals') { const g = goalStats(); return [g.done, g.total]; }
+    if (c.view === 'atlas') return null;
+    const list = DATA.entries.filter((e) => e.cat === c.key);
+    return [list.filter(isDone).length, list.length];
+  }
+  function goalStats() {
+    const g = DATA.entries.filter((e) => e.cat === 'Metas dos 100%');
+    let sum = 0, done = 0;
+    for (const e of g) {
+      const f = e.target > 0 ? Math.min(1, (Number(state[e.id]?.count) || 0) / e.target) : (isDone(e) ? 1 : 0);
+      sum += f;
+      if (f >= 1) done++;
+    }
+    return { pct: g.length ? sum / g.length : 0, done, total: g.length };
+  }
+  function tileHTML(c) {
+    const p = collProgress(c);
+    const bar = p ? `<span class="v2-tile-bar"><i style="width:${p[1] ? 100 * p[0] / p[1] : 0}%"></i></span>` : '';
+    return `<button type="button" class="v2-tile" data-v2-coll="${esc(c.key)}">${iconFor(c.icon)}<span class="v2-tile-text"><b>${esc(c.label)}</b><small>${p ? `${fmt(p[0])} de ${fmt(p[1])}` : 'Explorar'}</small></span>${bar}</button>`;
+  }
+
+  /* ---------- 3. Estrutura: barra superior, barra inferior, novas telas ---------- */
+  const header = document.querySelector('.app-heading');
+  const main = document.querySelector('main');
+  header.querySelector('.brand-subtitle').id = 'v2Subtitle';
+  header.append(h(`<button type="button" class="v2-icon-btn" id="v2More" aria-label="Progresso, backup e sobre o guia">${svg(ICON.more)}</button>`));
+
+  const bottom = h(`<div class="v2-bottom" role="navigation" aria-label="Seções do guia">
+    <button type="button" data-v2-go="home">${svg(ICON.home)}<span>Início</span></button>
+    <button type="button" data-v2-go="map">${svg(ICON.map)}<span>Mapa</span></button>
+    <button type="button" data-v2-go="catalog">${svg(ICON.list)}<span>Checklist</span></button>
+    <button type="button" data-v2-go="route">${svg(ICON.route)}<span>Roteiro</span></button>
+    <button type="button" data-v2-go="collections">${svg(ICON.grid)}<span>Coleções</span></button>
+  </div>`);
+  document.body.append(bottom);
+
+  const home = h('<section id="v2home" class="v2-screen" hidden></section>');
+  const colls = h('<section id="v2colls" class="v2-screen" hidden></section>');
+  document.querySelector('.racing-shortcuts').after(home, colls);
+
+  /* Bandeja (bottom sheet) */
+  const backdrop = h('<div class="v2-backdrop" hidden></div>');
+  const sheet = h(`<div class="v2-sheet" role="dialog" aria-modal="true" aria-labelledby="v2SheetTitle" hidden>
+    <div class="v2-sheet-grip"></div>
+    <div class="v2-sheet-head"><h2 id="v2SheetTitle">Filtros</h2><button type="button" class="v2-primary" id="v2SheetDone">Ver resultados</button></div>
+    <div class="v2-sheet-body"></div></div>`);
+  document.body.append(backdrop, sheet);
+  const sheetBody = sheet.querySelector('.v2-sheet-body');
+  let sheetOpen = null;
+  function openSheet(title, content) {
+    sheet.querySelector('#v2SheetTitle').textContent = title;
+    sheetBody.replaceChildren(...content);
+    sheet.hidden = backdrop.hidden = false;
+    requestAnimationFrame(() => document.body.classList.add('v2-sheet-open'));
+    sheetOpen = content;
+    history.pushState({ ...(history.state || cur), sheet: 1 }, '');
+  }
+  function reallyCloseSheet() {
+    document.body.classList.remove('v2-sheet-open');
+    const content = sheetOpen;
+    sheetOpen = null;
+    setTimeout(() => {
+      sheet.hidden = backdrop.hidden = true;
+      if (content) for (const el of content) (el.v2home || stash).append(el);
+    }, 220);
+    refreshChips();
+  }
+  const closeSheet = () => { if (sheetOpen) history.back(); };
+  const stash = h('<div hidden id="v2stash"></div>');
+  document.body.append(stash);
+  backdrop.addEventListener('click', closeSheet);
+  sheet.querySelector('#v2SheetDone').addEventListener('click', closeSheet);
+
+  /* ---------- 4. Listagem (Checklist, Animais, Metas, coleções) ---------- */
+  const listing = $('listing');
+  const toolbar = listing.querySelector('.toolbar');
+  const options = listing.querySelector('.options');
+  const searchBox = $('search').closest('.voice-search') || $('search').closest('label');
+  const listHead = h(`<div class="v2-listhead">
+    <div class="v2-titlebar"><button type="button" class="v2-icon-btn" id="v2Back" aria-label="Voltar">${svg(ICON.back)}</button>
+      <div class="v2-titles"><h2 id="v2ListTitle">Checklist</h2><p id="v2ListSub"></p><div class="v2-bar" id="v2ListBar" hidden><i></i></div></div></div>
+    <div class="v2-catguide" id="v2CatGuide" hidden></div>
+    <details class="v2-info" id="v2Info"><summary>Como funciona</summary></details>
+    <div class="v2-searchrow"><button type="button" class="v2-filter-btn" id="v2FilterBtn">${svg(ICON.filter)}<span>Filtros</span><b id="v2FilterCount" hidden></b></button></div>
+    <div class="v2-chips v2-animal-chips" id="v2AnimalChips" hidden></div>
+    <div class="v2-chips" id="v2Chips"></div>
+    <p class="v2-tip" id="v2SwipeTip" hidden>Dica: deslize uma ficha para a direita para marcar como concluída. <button type="button" id="v2TipOk">Entendi</button></p>
+  </div>`);
+  listing.prepend(listHead);
+  listHead.querySelector('.v2-searchrow').prepend(searchBox);
+  searchBox.classList.add('v2-search');
+  $('search').placeholder = 'Buscar no checklist';
+  const info = $('v2Info');
+  info.append($('faunaIntro'), $('goalsIntro'));
+  toolbar.v2home = stash; options.v2home = stash;
+  stash.append(toolbar, options);
+  $('v2FilterBtn').addEventListener('click', () => openSheet('Filtros', [toolbar, options]));
+  $('v2Back').addEventListener('click', () => history.back());
+  $('v2TipOk').addEventListener('click', () => { ui.swipeTip = false; saveUI(); $('v2SwipeTip').hidden = true; });
+
+  // Abas dos animais como chips
+  const animalChips = $('v2AnimalChips');
+  function drawAnimalChips() {
+    const sel = $('animalTab');
+    animalChips.innerHTML = [...sel.options].map((o) => `<button type="button" class="v2-chip ${o.value === sel.value ? 'on' : ''}" data-animal="${esc(o.value)}">${esc(o.value ? o.text : 'Todos')}</button>`).join('');
+  }
+  animalChips.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-animal]');
+    if (!b) return;
+    $('animalTab').value = b.dataset.animal;
+    $('animalTab').dispatchEvent(new Event('change', { bubbles: true }));
+    drawAnimalChips();
+  });
+
+  // Chips dos filtros ativos
+  const DEFAULT_CHECKS = { includeGlobal: true, includeNoChapter: true, showStory: false, showBonus: true, revealCodes: false };
+  function refreshChips() {
+    const chips = [];
+    const add = (id, label) => chips.push(`<button type="button" class="v2-chip on" data-clear="${id}">${esc(label)} <span aria-hidden="true">✕</span></button>`);
+    if ($('region').value) add('region', $('region').value);
+    if ($('chapter').value) add('chapter', $('chapter').selectedOptions[0].text);
+    if ($('category').value && !$('category').disabled && !coll) add('category', $('category').value);
+    const pendingOn = $('completion').value === 'todo';
+    if ($('completion').value && !pendingOn) add('completion', $('completion').selectedOptions[0].text);
+    let n = chips.length + (pendingOn ? 1 : 0);
+    if (tab !== 'goals') chips.unshift(`<button type="button" class="v2-chip v2-chip-toggle ${pendingOn ? 'on' : ''}" data-pending aria-pressed="${pendingOn}">${pendingOn ? '✓ ' : ''}Só pendentes</button>`);
+    for (const [id, def] of Object.entries(DEFAULT_CHECKS)) if ($(id).checked !== def) n++;
+    $('v2Chips').innerHTML = chips.join('');
+    $('v2Chips').hidden = !chips.length;
+    $('v2FilterCount').textContent = n;
+    $('v2FilterCount').hidden = !n;
+    if (tab === 'fauna') drawAnimalChips();
+  }
+  $('v2Chips').addEventListener('click', (ev) => {
+    if (ev.target.closest('[data-pending]')) {
+      $('completion').value = $('completion').value === 'todo' ? '' : 'todo';
+      $('completion').dispatchEvent(new Event('change', { bubbles: true }));
+      refreshChips();
+      return;
+    }
+    const b = ev.target.closest('[data-clear]');
+    if (!b) return;
+    $(b.dataset.clear).value = '';
+    $(b.dataset.clear).dispatchEvent(new Event('change', { bubbles: true }));
+    refreshChips();
+  });
+  for (const id of ['region', 'chapter', 'category', 'completion', 'animalTab', ...Object.keys(DEFAULT_CHECKS)]) $(id).addEventListener('change', refreshChips);
+  $('clearFilters').addEventListener('click', () => setTimeout(refreshChips));
+
+  // Uma ficha aberta por vez
+  const entries = $('entries');
+  entries.addEventListener('toggle', (ev) => {
+    const d = ev.target;
+    if (!(d instanceof HTMLDetailsElement) || !d.open || !d.parentElement.matches('article')) return;
+    for (const other of entries.querySelectorAll('article>details[open]')) if (other !== d) other.open = false;
+  }, true);
+
+  // Foto nas fichas de veículo
+  function decorateCards() {
+    for (const art of entries.querySelectorAll('article.card:not([data-v2])')) {
+      art.dataset.v2 = '1';
+      const e = byId.get(art.id);
+      if (e && state[e.id]?.note) art.querySelector('.place')?.insertAdjacentHTML('afterbegin', `<span class="v2-note" title="Tem anotação">${svg(ICON.note)}</span>`);
+      if (!e?.vehiclePhoto) {
+        if (coll && catHasPhoto.has(coll)) art.querySelector('summary').prepend(h(`<div class="v2-thumb v2-nophoto">${svg(mapIcons.car[2])}</div>`));
+        continue;
+      }
+      art.classList.add('v2-has-photo');
+      art.querySelector('summary').prepend(h(`<img class="v2-thumb" src="vehicle-photos/${esc(e.vehiclePhoto.file)}" alt="" loading="lazy" decoding="async" width="384" height="216">`));
+    }
+  }
+  new MutationObserver(decorateCards).observe(entries, { childList: true });
+
+  // Deslizar para concluir
+  let sw = null;
+  entries.addEventListener('touchstart', (ev) => {
+    const art = ev.target.closest('article.card');
+    if (!art || ev.target.closest('input,textarea,button,a') || !art.querySelector('input[data-done]')) return;
+    const t = ev.touches[0];
+    sw = { art, x: t.clientX, y: t.clientY, dx: 0, horiz: null };
+  }, { passive: true });
+  entries.addEventListener('touchmove', (ev) => {
+    if (!sw) return;
+    const t = ev.touches[0];
+    const dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+    if (sw.horiz === null && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) sw.horiz = Math.abs(dx) > Math.abs(dy) * 1.4;
+    if (!sw.horiz) return;
+    sw.dx = Math.max(0, Math.min(140, dx));
+    sw.art.style.transform = `translateX(${sw.dx}px)`;
+    sw.art.classList.toggle('v2-swipe-ready', sw.dx > 90);
+  }, { passive: true });
+  const endSwipe = () => {
+    if (!sw) return;
+    const { art, dx } = sw;
+    sw = null;
+    art.style.transform = '';
+    art.classList.remove('v2-swipe-ready');
+    if (dx > 90) {
+      const box = art.querySelector('input[data-done]');
+      box.checked = !box.checked;
+      box.dispatchEvent(new Event('change', { bubbles: true }));
+      if (navigator.vibrate) navigator.vibrate(15);
+    }
+  };
+  entries.addEventListener('touchend', endSwipe);
+  entries.addEventListener('touchcancel', endSwipe);
+
+  /* ---------- 4b. Lugares e dicas fora do checklist; guias nas fichas ---------- */
+  const placesToggle = h(`<label><input type="checkbox" id="v2ShowPlaces"> Mostrar lugares, serviços e dicas no checklist</label>`);
+  options.prepend(placesToggle);
+  $('v2ShowPlaces').checked = Boolean(ui.showPlaces);
+  $('v2ShowPlaces').addEventListener('change', () => { ui.showPlaces = $('v2ShowPlaces').checked; saveUI(); catalogLimit = CATALOG_PAGE_SIZE; render(); refreshChips(); });
+  const origFiltered = filtered;
+  filtered = function () {
+    const list = origFiltered();
+    if (printMode || targetedEntryId || tab !== 'catalog' || ui.showPlaces || $('category').value || $('search').value.trim()) return list;
+    return list.filter((e) => e.group === 'completar');
+  };
+  function howtoHTML(e) {
+    const g = guideFor(e.cat);
+    const text = g?.text || (e.group === 'lugares' ? G.PLACES_TEXT : 'Vá ao ponto indicado no mapa e confira no jogo se a ação contou.');
+    return `<div class="v2-howto"><strong>Como fazer</strong><p>${esc(text)}</p>${g?.meta ? `<span class="v2-meta">Conta para os 100% · ${esc(g.meta)}</span>` : e.group === 'lugares' ? '<span class="v2-meta v2-meta-off">Não conta para os 100%</span>' : ''}</div>`;
+  }
+  const origStepHTML = stepHTML;
+  stepHTML = function (e) {
+    if (e.group === 'dicas' && e.steps?.length) return `<ul class="v2-tips">${e.steps.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ul>`;
+    if (e.genericSteps) return howtoHTML(e);
+    return origStepHTML(e);
+  };
+  const origCard = card;
+  card = function (e) {
+    let html = origCard(e);
+    if (e.genericSteps || e.group === 'dicas') html = html.replace(/<p class="place">\d+\/\d+ etapas • /, '<p class="place">');
+    if (e.group === 'dicas') html = html.replace(/<input type="checkbox" aria-label="Concluir[^>]*>/, '');
+    html = html.replace(/<span class="tag">Roteiro: cap\. (\d)<\/span>/, '<span class="tag">Cap. $1</span>');
+    if (e.noMap) html = html.replace(/<div class="map-view-link">[\s\S]*?<\/div>/, '');
+    if (e.nameEN) html = html.replace('</div><div class="tags">', `</div><div class="v2-entitle">No jogo em inglês: ${esc(e.nameEN)}</div><div class="tags">`);
+    return html;
+  };
+
+  /* ---------- 4c. Tudo offline: sem links para fora ---------- */
+  sourceHTML = () => '';
+  const CERT_LABEL = { 'Entrada no índice da fonte': 'Pouco detalhada', 'Índice externo': 'Pouco detalhada', 'Condições indicadas no Pocket Guide': 'Condições a conferir', 'Divergência entre fontes': 'Guias divergem', 'Posição no atlas': 'Posição aproximada' };
+  {
+    const prevCard = card;
+    card = function (e) {
+      let html = prevCard(e);
+      html = html.replace(/<a [^>]*href="https?:[^"]*"[^>]*>[\s\S]*?<\/a>/g, '').replace(/(\s*·\s*)+(?=<div class="map-view-link")/, '');
+      for (const [a, b] of Object.entries(CERT_LABEL)) html = html.split(`>${a}</span>`).join(`>${b}</span>`);
+      return html;
+    };
+  }
+  renderAtlas();
+  $('atlas').innerHTML = $('atlas').innerHTML
+    .replace(' As quantidades abaixo representam o catálogo da fonte na data da consulta.', '')
+    .replace(/<div class="intro"><strong>As seis grandes regiões<\/strong>[\s\S]*$/, '');
+  renderSources = function () {
+    const titles = [...new Set(Object.values(DATA.sources).map((x) => x.title.split(' — ')[0].split(' - ')[0].trim()))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    $('sources').innerHTML = `<div class="intro"><h2>Sobre o guia</h2>
+      <p>Tudo o que está no app funciona sem internet: fichas, explicações, roteiro, mapa, fotos dos veículos e o seu progresso. Nada aqui abre outro site ou aplicativo.</p>
+      <h3>O que está incluído</h3><p>Roteiro dos cinco capítulos; lista da história; tarefas com prazo; ferramentas; as 35 metas dos 100%; os 80 desafios; as 66 armas comuns; os 13 desafios de corrida; as 9 gangues; as 6 mensagens em garrafas; 18 conjuntos de cartas; Ahol e murais 1010; operações criminosas; cofres e códigos; veículos e garagens; animais, pesca, caça, esportes e mistérios; lugares e serviços do mapa.</p>
+      <h3>Confiabilidade</h3><p>As informações foram reunidas de guias da comunidade e da imprensa, sem confirmação oficial da Rockstar. Quando os guias divergem, a ficha avisa e a regra é seguir o que o menu do seu jogo mostrar. Alguns códigos de cofre mudam a cada partida: nesses casos vale a pista do local.</p>
+      <table><thead><tr><th>Tema</th><th>O que muda entre os guias</th><th>Como tratar</th></tr></thead><tbody>
+      <tr><td>História</td><td>93 registros / 91 missões centrais</td><td>Os dois serviços opcionais do Billy ficam no checklist.</td></tr>
+      <tr><td>Ouros de corrida</td><td>10 de 13 ou 30</td><td>Use o número do menu do seu jogo.</td></tr>
+      <tr><td>Moses</td><td>Seis ou sete carros</td><td>As sete entregas estão listadas; confira no menu.</td></tr>
+      <tr><td>Kenton</td><td>Conjuntos e pontos de mergulho contados de formas diferentes</td><td>Não some naufrágios e conjuntos no mesmo contador.</td></tr>
+      <tr><td>Meditação</td><td>A cena da varanda só existe no capítulo 1</td><td>Para os 100% bastam 15 das 18 sessões.</td></tr>
+      </tbody></table>
+      <h3>Créditos</h3><p>Conteúdo reunido de: ${titles.map(esc).join(', ')}. Cartografia: Open GTA 6 Map e colaboradores (licença CC BY 4.0). Pesquisa atualizada em ${esc(DATA.updated || '')}.</p>
+      <p class="mini">GTA VI, Grand Theft Auto e Rockstar Games pertencem aos seus titulares. Guia independente, sem vínculo com a Rockstar.</p></div>`;
+  };
+  renderSources();
+  document.querySelector('.map-credit').textContent = 'Cartografia e pontos: Open GTA 6 Map e colaboradores (licença CC BY 4.0). Visualização e filtros adaptados.';
+  $('mapResources')?.remove();
+  for (const el of document.querySelectorAll('.guide-settings p, .guide-settings span, .metric span')) {
+    el.innerHTML = el.innerHTML
+      .replace(' O arquivo funciona sem conexão; fontes e mapas externos precisam de internet.', ' Tudo funciona sem internet.')
+      .replace('cada ficha tem instruções, condições e fonte.', 'cada ficha tem instruções e condições.')
+      .replace('fontes e índices consultados', 'páginas de referência reunidas');
+  }
+  window.open = () => null;
+  try { mapView?.attributionControl?.remove(); } catch { /* sem controle */ }
+
+  /* ---------- 5. Mapa em tela cheia ---------- */
+  const mapSection = $('mapSection');
+  const mapBar = h('<div class="v2-mapbar"></div>');
+  const mapQuery = $('mapQuery');
+  const mapSearch = mapQuery.closest('.voice-search') || mapQuery.closest('label');
+  const oldToggle = $('mapFilterToggle');
+  const mapFilterBtn = oldToggle.cloneNode(false);
+  mapFilterBtn.className = 'v2-filter-btn';
+  mapFilterBtn.innerHTML = `${svg(ICON.filter)}<span>Filtros</span><b id="v2MapFilterCount" hidden></b>`;
+  oldToggle.replaceWith(mapFilterBtn);
+  mapBar.append(mapSearch, mapFilterBtn);
+  mapQuery.placeholder = 'Buscar no mapa';
+  const mapFilters = $('mapFilters');
+  mapFilters.hidden = false;
+  mapFilters.v2home = stash;
+  stash.append(mapFilters);
+  mapFilterBtn.addEventListener('click', () => openSheet('Filtros do mapa', [mapFilters]));
+  function mapFilterCount() {
+    const n = ['mapCategory', 'mapRegion'].filter((id) => $(id).value).length;
+    $('v2MapFilterCount').textContent = n;
+    $('v2MapFilterCount').hidden = !n;
+  }
+  for (const id of ['mapCategory', 'mapRegion']) $(id).addEventListener('change', mapFilterCount);
+
+  const panel = mapSection.querySelector('.map-panel');
+  panel.append(mapBar);
+  const actions = mapSection.querySelector('.map-actions');
+  $('mapReset').innerHTML = svg(ICON.fit);
+  $('mapReset').setAttribute('aria-label', 'Ver o mapa inteiro');
+  $('mapReset').title = 'Ver o mapa inteiro';
+  panel.append(actions, $('mapHint'));
+
+  const drawer = h(`<div class="v2-drawer" data-state="peek">
+    <button type="button" class="v2-drawer-head" aria-label="Mostrar ou ocultar a lista de pontos"><span class="v2-grip"></span></button>
+    <div class="v2-drawer-body"></div></div>`);
+  const drawerHead = drawer.querySelector('.v2-drawer-head');
+  drawerHead.append($('mapStatus'));
+  drawer.querySelector('.v2-drawer-body').append(...[...mapSection.children].filter((el) => !el.matches('.map-top,.map-panel,.map-search')));
+  panel.append(drawer);
+  mapSection.querySelector('.map-top').remove();
+
+  const DRAWER = ['peek', 'half', 'full'];
+  const setDrawer = (s) => { drawer.dataset.state = s; };
+  drawerHead.addEventListener('click', () => setDrawer(drawer.dataset.state === 'peek' ? 'half' : 'peek'));
+  let dy0 = null;
+  drawerHead.addEventListener('touchstart', (ev) => { dy0 = ev.touches[0].clientY; }, { passive: true });
+  drawerHead.addEventListener('touchend', (ev) => {
+    if (dy0 === null) return;
+    const d = ev.changedTouches[0].clientY - dy0;
+    dy0 = null;
+    if (Math.abs(d) < 30) return;
+    ev.preventDefault();
+    const i = DRAWER.indexOf(drawer.dataset.state);
+    setDrawer(DRAWER[Math.max(0, Math.min(2, i + (d < 0 ? 1 : -1)))]);
+  });
+  new MutationObserver(() => {
+    if (!$('mapDetail').hidden) {
+      if (drawer.dataset.state === 'peek') setDrawer('half');
+      drawer.querySelector('.v2-drawer-body').scrollTop = 0;
+    }
+  }).observe($('mapDetail'), { attributes: true, attributeFilter: ['hidden'], childList: true });
+
+  let fitted = false;
+  function pinBounds() {
+    let x0 = 1024, x1 = 0, y0 = 1024, y1 = 0;
+    for (const p of pins) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+    return L.latLngBounds([-y1, x0], [-y0, x1]).pad(0.04);
+  }
+  function layoutMap() {
+    if (typeof mapView === 'undefined' || !mapView) return;
+    mapView.invalidateSize();
+    if (!fitted && pins.length) {
+      fitted = true;
+      mapView.options.zoomSnap = 0.5;
+      mapView.setMaxBounds(L.latLngBounds([-1024, 0], [0, 1024]).pad(0.7));
+      const b = pinBounds();
+      mapView.fitBounds(b, { paddingTopLeft: [8, 70], paddingBottomRight: [8, 80], animate: false });
+      $('mapReset').onclick = () => mapView.fitBounds(b, { paddingTopLeft: [8, 70], paddingBottomRight: [8, 80] });
+    }
+    redrawMarkers();
+  }
+
+  const origLocate = locatePoint;
+  locatePoint = function (point) {
+    origLocate(point);
+    mapView.once('moveend', () => {
+      if (drawer.dataset.state !== 'peek') mapView.panBy([0, Math.round(mapView.getSize().y * 0.22)]);
+    });
+  };
+
+  /* ---------- 6. Mais (progresso, backup, fontes) ---------- */
+  const settings = document.querySelector('.guide-settings');
+  $('sources').before(h('<div class="v2-titles v2-pagehead v2-more-head"><h2>Progresso e sobre o guia</h2><p>Backup do progresso, o que o guia inclui e créditos</p></div>'), settings);
+  $('guideProgress').open = true;
+  $('v2More').addEventListener('click', () => setTab('sources'));
+  const atlasHead = h(`<div class="v2-titlebar v2-atlas-head"><button type="button" class="v2-icon-btn" aria-label="Voltar">${svg(ICON.back)}</button><div class="v2-titles"><h2>Por região</h2><p>Explore um condado por vez</p></div></div>`);
+  atlasHead.querySelector('button').addEventListener('click', () => history.back());
+  $('atlas').before(atlasHead);
+
+  /* ---------- 7. Navegação + histórico (botão voltar do Android) ---------- */
+  let coll = null;
+  let cur = { v: 'map', coll: null };
+  let fromPop = false;
+  const SUBVIEWS = new Set(['fauna', 'goals', 'atlas', 'sources', 'search', 'contacts']);
+  let curContact = '';
+  const origSetTab = setTab, origBrowse = browse, origShowGuide = showGuideEntry, origSave = save;
+
+  const toTop = () => window.scrollTo({ top: 0, behavior: 'instant' });
+  browse = function (...args) { coll = null; const r = origBrowse(...args); toTop(); return r; };
+  let guideSearch = null;
+  showGuideEntry = function (entry) { coll = null; guideSearch = entry.title; return origShowGuide(entry); };
+  save = function () { origSave(); refreshHeader(); if (!home.hidden) drawHome(); if (!$('route').hidden) drawRoute(); };
+
+  setTab = function (t) {
+    if (guideSearch && !(t === 'catalog' && targetedEntryId)) {
+      if ($('search').value === guideSearch) $('search').value = '';
+      guideSearch = null;
+    }
+    origSetTab(t);
+    const next = { v: t, coll: t === 'catalog' ? coll : null, target: t === 'catalog' && targetedEntryId ? targetedEntryId : '', contact: t === 'contacts' ? curContact : '' };
+    if (!fromPop) {
+      const same = next.v === cur.v && next.coll === cur.coll && next.target === cur.target && next.contact === cur.contact;
+      const sub = next.coll || next.target || SUBVIEWS.has(t);
+      if (!same && (cur.v === 'home' || sub)) history.pushState(next, '');
+      else history.replaceState(next, '');
+    }
+    cur = next;
+    afterTab();
+  };
+
+  function openColl(key) {
+    ensureColl(key);
+    const c = ALL_COLLS.get(key);
+    if (!c) return;
+    if (c.view) { coll = null; setTab(c.view); return; }
+    coll = key;
+    $('clearFilters').click();
+    origBrowse('', '', key);
+    toTop();
+  }
+  function go(v) {
+    if (v === 'catalog') {
+      if (coll) { coll = null; $('category').value = ''; }
+      targetedEntryId = '';
+      catalogLimit = CATALOG_PAGE_SIZE;
+    }
+    setTab(v);
+    if (v === 'catalog') render();
+  }
+  bottom.addEventListener('click', (ev) => { const b = ev.target.closest('[data-v2-go]'); if (b) go(b.dataset.v2Go); });
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-v2-coll]');
+    if (b) openColl(b.dataset.v2Coll);
+    const f = ev.target.closest('[data-v2-entry]');
+    if (f) { const e = byId.get(f.dataset.v2Entry); if (e) showGuideEntry(e); }
+    const c = ev.target.closest('[data-v2-chapter]');
+    if (c) { ui.chapter = Number(c.dataset.v2Chapter); saveUI(); drawHome(); }
+    const r = ev.target.closest('[data-v2-route]');
+    if (r) { setTab('route'); const el = $('v2route-' + r.dataset.v2Route); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 66); }
+  });
+
+  window.addEventListener('popstate', (ev) => {
+    if (sheetOpen) { reallyCloseSheet(); return; }
+    const st = ev.state || { v: 'home' };
+    fromPop = true;
+    try {
+      if (st.coll) openColl(st.coll);
+      else if (st.v === 'catalog') { coll = null; if (!st.target) targetedEntryId = ''; if ($('category').value && cur.coll) $('category').value = ''; setTab('catalog'); render(); }
+      else if (st.v === 'contacts') { curContact = st.contact || ''; setTab('contacts'); }
+      else setTab(st.v);
+    } finally { fromPop = false; }
+  });
+
+  function navKey() {
+    if (cur.v === 'catalog') return coll ? 'collections' : 'catalog';
+    if (['fauna', 'goals', 'atlas', 'collections', 'contacts'].includes(cur.v)) return 'collections';
+    if (cur.v === 'search') return 'home';
+    return cur.v;
+  }
+  function afterTab() {
+    const v = cur.v;
+    for (const cls of [...document.body.classList]) if (cls.startsWith('v2-view-')) document.body.classList.remove(cls);
+    document.body.classList.add('v2-view-' + v);
+    document.body.classList.toggle('v2-map', v === 'map');
+    for (const b of bottom.querySelectorAll('button')) b.classList.toggle('active', b.dataset.v2Go === navKey());
+    home.hidden = v !== 'home';
+    colls.hidden = v !== 'collections';
+    searchView.hidden = v !== 'search';
+    contactsView.hidden = v !== 'contacts';
+    if (v === 'contacts') drawContacts();
+    if (v === 'search') setTimeout(() => $('v2Q').focus(), 60);
+    main.classList.remove('v2-enter');
+    void main.offsetWidth;
+    main.classList.add('v2-enter');
+    backTop.hidden = true;
+    if (!toast.hidden) hideToast();
+    if (v === 'home') drawHome();
+    if (v === 'collections') drawColls();
+    if (['catalog', 'fauna', 'goals'].includes(v)) drawListHead();
+    if (v === 'map') requestAnimationFrame(layoutMap);
+    if (v !== 'catalog' || !targetedEntryId) window.scrollTo(0, 0);
+    if (sheetOpen) reallyCloseSheet();
+  }
+
+  function drawListHead() {
+    const c = coll ? ALL_COLLS.get(coll) : null;
+    const v = cur.v;
+    const title = v === 'fauna' ? 'Animais' : v === 'goals' ? 'Metas dos 100%' : c ? c.label : targetedEntryId ? 'Ficha' : 'Checklist';
+    $('v2ListTitle').textContent = title;
+    updateListSub();
+    $('v2Back').hidden = !(c || v === 'fauna' || v === 'goals' || targetedEntryId);
+    info.hidden = !(v === 'fauna' || v === 'goals');
+    animalChips.hidden = v !== 'fauna';
+    $('v2SwipeTip').hidden = !ui.swipeTip || v === 'goals' || Boolean(c?.tip || c?.place);
+    document.body.classList.toggle('v2-tiplist', Boolean(c?.tip));
+    document.body.classList.toggle('v2-gallery', Boolean(c && catHasPhoto.has(c.key)));
+    refreshChips();
+    drawCatGuide();
+  }
+  function drawCatGuide() {
+    const box = $('v2CatGuide');
+    const cat = cur.v === 'catalog' && !targetedEntryId ? $('category').value : '';
+    const g = cat ? guideFor(cat) : null;
+    const grp = cat ? groupFor(cat) : '';
+    const text = g?.text || (grp === 'lugares' ? G.PLACES_TEXT : grp === 'dicas' ? G.TIPS_TEXT : '');
+    box.hidden = !text;
+    document.body.classList.toggle('v2-hasguide', Boolean(text));
+    if (text) box.innerHTML = `<strong>Como fazer</strong><p>${esc(text)}</p>${g?.meta ? `<span class="v2-meta">Conta para os 100% · ${esc(g.meta)}</span>` : grp === 'lugares' ? '<span class="v2-meta v2-meta-off">Não conta para os 100%</span>' : ''}`;
+  }
+  $('category').addEventListener('change', () => setTimeout(drawCatGuide));
+  function updateListSub() {
+    const v = cur.v;
+    const c = coll ? ALL_COLLS.get(coll) : null;
+    const p = v === 'fauna' ? collProgress(ALL_COLLS.get('fauna')) : v === 'goals' ? collProgress(ALL_COLLS.get('goals')) : c ? collProgress(c) : null;
+    const kind = c && (c.place ? 'lugares' : c.tip ? 'dicas' : '');
+    if (kind) { $('v2ListSub').textContent = kind === 'lugares' ? `${fmt(catCount.get(c.key))} lugares no mapa` : `${fmt(catCount.get(c.key))} dicas para ler`; $('v2ListBar').hidden = true; return; }
+    $('v2ListSub').textContent = p ? `${fmt(p[0])} de ${fmt(p[1])} concluídos` : targetedEntryId ? 'Aberta a partir do mapa' : 'Todas as atividades, por região e capítulo';
+    $('v2ListBar').hidden = !p;
+    if (p) $('v2ListBar').firstElementChild.style.width = (p[1] ? 100 * p[0] / p[1] : 0) + '%';
+  }
+  const origRender = render;
+  render = function () {
+    origRender();
+    decorateCards();
+    for (const h2 of entries.querySelectorAll('.grouphead h2')) for (const [en, pt] of Object.entries(G.ANIMAL_TABS)) if (h2.textContent.includes(en)) h2.textContent = h2.textContent.replace(en, pt);
+    if (['catalog', 'fauna', 'goals'].includes(tab)) updateListSub();
+  };
+
+  /* ---------- 8. Tela inicial ---------- */
+  function refreshHeader() {
+    const g = goalStats();
+    $('v2Subtitle').textContent = g.pct ? `${pct(g.pct)} rumo aos 100% · ${g.done} de ${g.total} metas` : 'GTA VI · Modo história';
+  }
+  function chapterEntries(n) { return DATA.entries.filter((e) => e.chapter === n && e.group === 'completar' && e.kind !== 'atlas' && e.cat !== 'Metas dos 100%'); }
+  function drawHome() {
+    const g = goalStats();
+    const n = ui.chapter;
+    const route = DATA.routes.find((r) => r.n === n);
+    const chList = chapterEntries(n);
+    const chDone = chList.filter(isDone).length;
+    const alerts = chList.filter((e) => e.alert && !isDone(e));
+    const going = DATA.entries.filter((e) => !isDone(e) && (stageCount(e) > 0 || (e.target > 0 && Number(state[e.id]?.count) > 0))).slice(0, 5);
+    const done = DATA.entries.filter((e) => e.kind !== 'atlas' && e.group === 'completar' && isDone(e)).length;
+    const row = (e, extra = '') => `<button type="button" class="v2-row" data-v2-entry="${e.id}"><span class="v2-row-text"><b>${esc(e.title)}</b><small>${extra || esc(e.region)}</small></span>${svg(ICON.chevron)}</button>`;
+    const featured = ['fauna', 'goals', 'Veículos', 'Cartas colecionáveis'].map((k) => ALL_COLLS.get(k)).filter(Boolean);
+    const fresh = !g.pct;
+    home.innerHTML = `
+      <button type="button" class="v2-searchbtn" data-v2-search>${svg(ICON.search)}<span>Buscar missões, locais, veículos…</span></button>
+      ${fresh ? (done ? `<div class="v2-hero v2-hero-fresh"><div><span class="v2-eyebrow">Bom começo</span><h2>${fmt(done)} ficha${done === 1 ? '' : 's'} concluída${done === 1 ? '' : 's'}</h2>
+        <p>As metas dos 100% avançam quando você atualiza os contadores delas com o número que aparece no menu do jogo.</p>
+        <button type="button" class="v2-primary" data-v2-coll="goals">Atualizar as metas</button></div></div>`
+      : `<div class="v2-hero v2-hero-fresh"><div><span class="v2-eyebrow">Bem-vindo a Leonida</span><h2>Seu caminho até os 100%</h2>
+        <p>Escolha abaixo o capítulo em que você está e siga o roteiro. Conforme marcar as fichas, o seu progresso aparece aqui.</p>
+        <button type="button" class="v2-primary" data-v2-route="${n}">Começar pelo roteiro</button></div></div>`)
+      : `<div class="v2-hero">
+        <div class="v2-ring" style="--p:${g.pct}"><span>${pct(g.pct)}</span></div>
+        <div><span class="v2-eyebrow">Rumo aos 100%</span><h2>${g.done} de ${g.total} metas completas</h2><p>${fmt(done)} ficha${done === 1 ? '' : 's'} concluída${done === 1 ? '' : 's'}</p></div>
+      </div>`}
+      <section class="v2-block">
+        <div class="v2-block-head"><h3>Capítulo atual</h3></div>
+        <div class="v2-seg" role="group" aria-label="Escolher o capítulo em que você está">${[1, 2, 3, 4, 5].map((i) => `<button type="button" data-v2-chapter="${i}" class="${i === n ? 'on' : ''}" aria-pressed="${i === n}">${i}</button>`).join('')}</div>
+        <div class="v2-chapter">
+          <span class="v2-eyebrow">${esc(DATA.chapters[n])}</span>
+          <h4>${esc(route?.title || '')}</h4>
+          <div class="v2-bar"><i style="width:${chList.length ? 100 * chDone / chList.length : 0}%"></i></div>
+          <p class="v2-muted">${fmt(chDone)} de ${fmt(chList.length)} fichas do capítulo</p>
+          ${route?.stop ? `<p class="v2-warn">${esc(route.stop)}</p>` : ''}
+          <div class="v2-btnrow"><button type="button" class="v2-primary" data-browse="${n}">Checklist do capítulo</button><button type="button" data-v2-route="${n}">Ver roteiro</button></div>
+        </div>
+      </section>
+      <section class="v2-block">
+        <div class="v2-block-head"><h3>Não perca</h3><small>${alerts.length ? `${alerts.length} pendente${alerts.length > 1 ? 's' : ''}` : ''}</small></div>
+        ${alerts.length ? `<div class="v2-rows v2-alerts">${alerts.slice(0, 6).map((e) => row(e, esc(e.alert))).join('')}</div>${alerts.length > 6 ? `<button type="button" class="v2-link" data-alerts="${n}">Ver os ${alerts.length} alertas</button>` : ''}` : '<p class="v2-empty">Nenhum item perdível pendente neste capítulo.</p>'}
+      </section>
+      ${going.length ? `<section class="v2-block"><div class="v2-block-head"><h3>Continuar</h3></div><div class="v2-rows">${going.map((e) => row(e, e.target ? `${fmt(state[e.id]?.count || 0)} / ${fmt(e.target)}` : `${stageCount(e)} de ${(e.steps || []).length} etapas`)).join('')}</div></section>` : ''}
+      <section class="v2-block">
+        <button type="button" class="v2-ctile" data-v2-contact=""><span class="v2-cava v2-cava-big">${svg(ICON.people)}</span><span class="v2-row-text"><b>Contatos e missões</b><small>Quem entrega cada missão, os pedidos de carros, os naufrágios do Kenton e mais</small></span>${svg(ICON.chevron)}</button>
+      </section>
+      <section class="v2-block">
+        <div class="v2-block-head"><h3>Coleções</h3><button type="button" class="v2-link" data-v2-go-colls>Ver todas</button></div>
+        <div class="v2-tiles">${featured.map(tileHTML).join('')}</div>
+      </section>`;
+    home.querySelector('[data-v2-go-colls]').onclick = () => setTab('collections');
+  }
+  function drawColls() {
+    colls.innerHTML = `<div class="v2-titles v2-pagehead"><h2>Coleções</h2><p>Guias e colecionáveis com o seu progresso</p></div>
+      <button type="button" class="v2-ctile" data-v2-contact=""><span class="v2-cava v2-cava-big">${svg(ICON.people)}</span><span class="v2-row-text"><b>Contatos e missões</b><small>Quem entrega cada missão e os pedidos de cada um</small></span>${svg(ICON.chevron)}</button>
+      <h3 class="v2-section">Guias</h3><div class="v2-tiles">${GUIDES.filter((c) => ALL_COLLS.has(c.key)).map(tileHTML).join('')}</div>
+      <h3 class="v2-section">Colecionáveis</h3><div class="v2-tiles">${COLLECTIBLES.map(tileHTML).join('')}</div>
+      <h3 class="v2-section">Lugares e serviços</h3><p class="v2-muted v2-sectionnote">Referência para achar no mapa. Não contam para os 100%.</p>
+      <div class="v2-chipgrid">${PLACES.map((c) => `<button type="button" class="v2-chip" data-v2-coll="${esc(c.key)}">${esc(c.label)} <small>${fmt(catCount.get(c.key))}</small></button>`).join('')}</div>
+      <h3 class="v2-section">Dicas e guias</h3><p class="v2-muted v2-sectionnote">Textos para ler: mecânicas, dinheiro, controles e plano para os 100%.</p>
+      <div class="v2-chipgrid">${TIPS.map((c) => `<button type="button" class="v2-chip" data-v2-coll="${esc(c.key)}">${esc(c.label)}</button>`).join('')}</div>`;
+  }
+
+  /* ---------- 8b. Busca única (fichas + mapa) ---------- */
+  const searchView = h(`<section id="v2searchview" class="v2-screen" hidden>
+    <div class="v2-titlebar"><button type="button" class="v2-icon-btn" id="v2QBack" aria-label="Voltar">${svg(ICON.back)}</button>
+      <label class="v2-qbox">${svg(ICON.search)}<input id="v2Q" type="search" placeholder="Missão, local, veículo, código…" autocomplete="off" enterkeyhint="search"></label></div>
+    <div id="v2QResults"><p class="v2-empty">Digite pelo menos 2 letras. A busca olha as fichas do checklist e os pontos do mapa ao mesmo tempo.</p></div>
+  </section>`);
+  colls.after(searchView);
+  $('v2QBack').addEventListener('click', () => history.back());
+  const qIndex = new Map();
+  const entryText = (e) => { let t = qIndex.get(e); if (t === undefined) { t = norm([e.title, e.searchAlias, e.mapAlias, e.region, e.cat, e.where, e.code].join(' ')); qIndex.set(e, t); } return t; };
+  let qTimer = 0;
+  let lastPoints = [];
+  function runSearch() {
+    const raw = $('v2Q').value.trim();
+    const out = $('v2QResults');
+    if (raw.length < 2) { out.innerHTML = '<p class="v2-empty">Digite pelo menos 2 letras. A busca olha as fichas do checklist e os pontos do mapa ao mesmo tempo.</p>'; return; }
+    const words = norm(raw).split(/\s+/).filter(Boolean);
+    const ntitle = (e) => norm(e.title);
+    const hits = DATA.entries.filter((e) => words.every((w) => entryText(e).includes(w)));
+    hits.sort((a, b) => (ntitle(b).startsWith(words[0]) - ntitle(a).startsWith(words[0])) || (isDone(a) - isDone(b)) || a.title.localeCompare(b.title, 'pt-BR'));
+    const pw = normalizedText(raw).split(' ').filter(Boolean);
+    const points = [...pins, ...mapProgress.custom].filter((pt) => pw.every((w) => (pt.searchText || normalizedText(pt.name)).includes(w)));
+    lastPoints = points.slice(0, 15);
+    const found = new Set(mapProgress.found);
+    const fichas = hits.slice(0, 25).map((e) => `<button type="button" class="v2-row" data-v2-entry="${e.id}"><span class="v2-row-text"><b>${isDone(e) ? '✓ ' : ''}${esc(e.title)}</b><small>${esc([e.cat, e.region].filter(Boolean).join(' · '))}</small></span>${svg(ICON.chevron)}</button>`).join('');
+    const pts = lastPoints.map((pt, i) => `<button type="button" class="v2-row" data-v2-point="${i}">${mapIconMarkup(pt.mapIconKey || mapIconFor(pt), pointDone(pt, found))}<span class="v2-row-text"><b>${esc(pointLabel(pt))}</b><small>${esc([pointCategory(pt), pt.district || pinRegion(pt)].filter(Boolean).join(' · '))}</small></span>${svg(ICON.map)}</button>`).join('');
+    out.innerHTML = (!hits.length && !points.length) ? `<p class="v2-empty">Nada encontrado para “${esc(raw)}”. Tente outra palavra ou só parte do nome.</p>` :
+      (hits.length ? `<div class="v2-block-head v2-qhead"><h3>Fichas</h3><small>${fmt(hits.length)}${hits.length > 25 ? ' · mostrando 25' : ''}</small></div><div class="v2-rows">${fichas}</div>` : '') +
+      (points.length ? `<div class="v2-block-head v2-qhead"><h3>No mapa</h3><small>${fmt(points.length)}${points.length > 15 ? ' · mostrando 15' : ''}</small></div><div class="v2-rows">${pts}</div>` : '') +
+      (hits.length > 25 ? `<button type="button" class="v2-link v2-qall" data-v2-qall>Ver todas as ${fmt(hits.length)} fichas no checklist</button>` : '');
+  }
+  $('v2Q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(runSearch, 160); });
+  $('v2QResults').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-v2-point]');
+    if (b) {
+      const pt = lastPoints[Number(b.dataset.v2Point)];
+      setTab('map');
+      if (!mapView || !pt) return;
+      $('mapQuery').value = pointLabel(pt);
+      $('mapCategory').value = '';
+      $('mapRegion').value = '';
+      refreshMapResults();
+      if (!matches.includes(pt)) { $('mapPending').checked = false; refreshMapResults(); }
+      layoutMap();
+      mapView.closePopup();
+      showPoint(pt);
+      mapView.setView([-pt.y, pt.x], 2.5, { animate: false });
+      setDrawer('half');
+      mapView.panBy([0, Math.round(mapView.getSize().y * 0.22)], { animate: false });
+      return;
+    }
+    if (ev.target.closest('[data-v2-qall]')) {
+      const q = $('v2Q').value;
+      go('catalog');
+      $('search').value = q;
+      $('search').dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+  document.addEventListener('click', (ev) => { if (ev.target.closest('[data-v2-search]')) setTab('search'); });
+
+  /* ---------- 8c. Desfazer ao marcar ---------- */
+  const toast = h('<div class="v2-toast" role="status" hidden><span></span><button type="button">Desfazer</button></div>');
+  document.body.append(toast);
+  let undo = null, toastTimer = 0;
+  document.addEventListener('change', (ev) => {
+    const el = ev.target;
+    if (!el.dataset || !el.dataset.done || !entries.contains(el)) return;
+    const id = el.dataset.done;
+    const snap = state[id] ? JSON.parse(JSON.stringify(state[id])) : undefined;
+    const title = byId.get(id)?.title || '';
+    const nowDone = el.checked;
+    setTimeout(() => {
+      undo = { id, snap };
+      toast.querySelector('span').textContent = `${nowDone ? 'Concluída' : 'Desmarcada'}: ${title}`;
+      toast.hidden = false;
+      requestAnimationFrame(() => toast.classList.add('show'));
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4500);
+    });
+  }, true);
+  function hideToast() { toast.classList.remove('show'); setTimeout(() => { if (!toast.classList.contains('show')) toast.hidden = true; }, 220); }
+  toast.querySelector('button').addEventListener('click', () => {
+    if (!undo) return;
+    if (undo.snap === undefined) delete state[undo.id]; else state[undo.id] = undo.snap;
+    undo = null;
+    save();
+    render();
+    hideToast();
+  });
+
+  /* ---------- 8d. Rolagem infinita e voltar ao topo ---------- */
+  new IntersectionObserver((list) => {
+    if (list.some((x) => x.isIntersecting) && !$('catalogMore').hidden && !listing.hidden) $('catalogMore').click();
+  }, { rootMargin: '700px 0px' }).observe($('catalogMore'));
+  $('catalogMore').textContent = 'Carregar mais';
+  const backTop = h(`<button type="button" class="v2-backtop" aria-label="Voltar ao topo" hidden>${svg(ICON.up)}</button>`);
+  document.body.append(backTop);
+  backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { ticking = false; backTop.hidden = cur.v === 'map' || cur.v === 'home' || window.scrollY < 1400; });
+  }, { passive: true });
+
+  /* ---------- 8e. Roteiro detalhado ---------- */
+  const openRouteSteps = new Set();
+  function routeStepState(st) {
+    const list = (st.ids || []).map((id) => byId.get(id)).filter((e) => e && e.group !== 'dicas');
+    return { list, done: list.filter(isDone).length };
+  }
+  function drawRoute() {
+    const route = $('route');
+    const cards = DATA.routes.map((r) => {
+      const spec = G.ROUTE[r.n] || { intro: '', steps: r.steps.map((t) => ({ t, how: '', ids: [] })) };
+      let all = 0, allDone = 0;
+      const steps = spec.steps.map((st, i) => {
+        const { list, done } = routeStepState(st);
+        all += list.length; allDone += done;
+        const key = `${r.n}-${i}`;
+        const complete = list.length && done === list.length;
+        const rows = list.map((e) => `<button type="button" class="v2-row" data-v2-entry="${e.id}"><span class="v2-check ${isDone(e) ? 'on' : ''}" aria-hidden="true">${isDone(e) ? '✓' : ''}</span><span class="v2-row-text"><b>${esc(e.title)}</b><small>${esc(e.alert || (e.kind === 'história' ? 'Missão da história' + (e.where ? ' · ' + e.where : '') : e.unlock) || e.where || e.cat)}</small></span>${svg(ICON.chevron)}</button>`).join('');
+        const cats = (st.cats || []).map((c) => displayCat(c)).filter((c) => catCount.has(c)).map((c) => `<button type="button" class="v2-chip" data-v2-coll="${esc(c)}">Ver todas: ${esc(c)}</button>`).join('');
+        return `<details class="v2-rstep ${complete ? 'done' : ''}" data-key="${key}" ${openRouteSteps.has(key) ? 'open' : ''}>
+          <summary><span class="v2-rnum">${complete ? '✓' : i + 1}</span><span class="v2-rtext">${esc(st.t)}</span>${list.length ? `<span class="v2-rcount">${done}/${list.length}</span>` : ''}</summary>
+          <div class="v2-rbody">${st.how ? `<p>${esc(st.how)}</p>` : ''}${rows ? `<div class="v2-rows">${rows}</div>` : ''}${cats ? `<div class="v2-chips v2-rcats">${cats}</div>` : ''}</div>
+        </details>`;
+      }).join('');
+      const isCur = r.n === ui.chapter;
+      return `<article class="v2-rcard" id="v2route-${r.n}">
+        <div class="v2-rhead"><span class="v2-rchap">${r.n}</span><div><span class="v2-eyebrow">${esc(DATA.chapters[r.n])}</span><h2>${esc(r.title)}</h2><p class="v2-muted">Base: ${esc(r.base)}${isCur ? ' · <b class="v2-curtag">capítulo atual</b>' : ''}</p></div></div>
+        <div class="v2-bar"><i style="width:${all ? 100 * allDone / all : 0}%"></i></div>
+        <p class="v2-muted v2-rprog">${allDone} de ${all} fichas do roteiro concluídas</p>
+        ${spec.intro ? `<p class="v2-rintro">${esc(spec.intro)}</p>` : ''}
+        <p class="v2-warn"><b>Não deixe passar:</b> ${esc(r.stop)}</p>
+        <div class="v2-rsteps">${steps}</div>
+        <div class="v2-btnrow"><button type="button" class="v2-primary" data-browse="${r.n}">Checklist do capítulo</button><button type="button" data-alerts="${r.n}">Itens perdíveis</button></div>
+      </article>`;
+    }).join('');
+    route.innerHTML = `<div class="v2-titles v2-pagehead"><h2>Roteiro</h2><p>O que fazer em cada capítulo, na ordem, para não perder nada. Toque num passo para ver como fazer e abrir as fichas.</p></div>${cards}
+`;
+  }
+  $('route').addEventListener('toggle', (ev) => {
+    const d = ev.target;
+    if (!d.matches?.('.v2-rstep')) return;
+    if (d.open) openRouteSteps.add(d.dataset.key); else openRouteSteps.delete(d.dataset.key);
+  }, true);
+  renderRoutes = drawRoute;
+  drawRoute();
+
+
+  /* ---------- 8f. Contatos: quem entrega cada missão ---------- */
+  const CONTACTS = (window.LEONIDA_CONTATOS || []).map((c) => ({ ...c, sections: c.sections.map((s) => ({ ...s, items: s.items.map((ids) => ids.filter((id) => byId.has(id))).filter((ids) => ids.length) })).filter((s) => s.items.length) })).filter((c) => c.sections.length);
+  const contactByKey = new Map(CONTACTS.map((c) => [c.key, c]));
+  const contactOfEntry = new Map();
+  for (const c of CONTACTS) if (!c.key.startsWith('_')) for (const s of c.sections) for (const ids of s.items) for (const id of ids) if (!contactOfEntry.has(id)) contactOfEntry.set(id, c.key);
+  const CGROUPS = [['servicos', 'Pedidos e serviços'], ['estranhos', 'Estranhos e Malucos'], ['historia', 'Contatos da história'], ['outros', 'Outros']];
+  const CCOLORS = ['#ff7bb0', '#5fe3d8', '#ffc475', '#bc91fa', '#ffae77', '#7fb8ff', '#9be37a'];
+  const contactsView = h('<section id="v2contacts" class="v2-screen" hidden></section>');
+  searchView.after(contactsView);
+  let contactFilter = '';
+  const openAll = new Set();
+  const itemDone = (ids) => ids.some((id) => isDone(byId.get(id)));
+  const contactProgress = (c) => { let d = 0, t = 0; for (const s of c.sections) for (const ids of s.items) { t++; if (itemDone(ids)) d++; } return [d, t]; };
+  const initials = (n) => n.replace(/\(.*?\)/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const avatar = (c, big) => { const i = [...c.key].reduce((a, ch) => a + ch.charCodeAt(0), 0) % CCOLORS.length; return `<span class="v2-cava${big ? ' v2-cava-big' : ''}" style="--c:${CCOLORS[i]}">${c.key.startsWith('_') ? svg(ICON.people) : esc(initials(c.name))}</span>`; };
+  const capsText = (caps) => !caps?.length ? '' : caps.length === 1 ? `Cap. ${caps[0]}` : `Cap. ${caps[0]}–${caps[caps.length - 1]}`;
+  function openContact(key) { curContact = key || ''; setTab('contacts'); }
+  function drawContacts() {
+    if (curContact && contactByKey.has(curContact)) return drawContact(contactByKey.get(curContact));
+    const q = norm(contactFilter);
+    const list = CONTACTS.filter((c) => !q || norm(c.name + ' ' + c.where + ' ' + c.text).includes(q));
+    const rowC = (c) => { const [d, t] = contactProgress(c); return `<button type="button" class="v2-row v2-crow" data-v2-contact="${esc(c.key)}">${avatar(c)}<span class="v2-row-text"><b>${esc(c.name)}</b><small>${esc([`${t} ${t === 1 ? 'item' : 'itens'}`, capsText(c.caps), c.who].filter(Boolean).join(' · '))}</small><span class="v2-cbar"><i style="width:${t ? 100 * d / t : 0}%"></i></span></span><span class="v2-ccount${d === t ? ' ok' : ''}">${d}/${t}</span></button>`; };
+    contactsView.innerHTML = `<div class="v2-titlebar"><button type="button" class="v2-icon-btn" data-v2-cback aria-label="Voltar">${svg(ICON.back)}</button><div class="v2-titles"><h2>Contatos e missões</h2><p>Quem entrega cada missão e o que cada um pede</p></div></div>
+      <label class="v2-qbox v2-cq">${svg(ICON.search)}<input id="v2CQ" type="search" placeholder="Buscar contato (ex.: Moses, Kenton)" value="${esc(contactFilter)}" autocomplete="off"></label>
+      ${CGROUPS.map(([g, label]) => { const cs = list.filter((c) => c.group === g); return cs.length ? `<h3 class="v2-section">${label}</h3><div class="v2-rows">${cs.map(rowC).join('')}</div>` : ''; }).join('') || `<p class="v2-empty">Nenhum contato com “${esc(contactFilter)}”.</p>`}`;
+    const inp = $('v2CQ');
+    inp.addEventListener('input', () => { contactFilter = inp.value; const pos = inp.selectionStart; drawContacts(); const n = $('v2CQ'); n.focus(); n.setSelectionRange(pos, pos); });
+  }
+  function itemHTML(ids) {
+    const e = byId.get(ids[0]);
+    const done = itemDone(ids);
+    const val = (e.facts?.['Valor indicado'] || '').split(' · ').filter((v) => !/\$\d+\.\d\d$/.test(v)).join(' · ');
+    const place = e.cat === 'História' ? '' : (e.where || (e.region !== 'Leonida / várias regiões' ? e.region : '') || '');
+    const sub = [e.chapter ? `Cap. ${e.chapter}` : '', e.facts?.Personagem, val, place].filter(Boolean).join(' · ');
+    return `<div class="v2-citem${done ? ' done' : ''}"><button type="button" class="v2-ccheck" data-v2-ctoggle="${esc(ids.join(','))}" aria-pressed="${done}" aria-label="${done ? 'Desmarcar' : 'Marcar como feito'}: ${esc(e.title)}">${done ? svg('M5 12.5l4.5 4.5L19 7') : ''}</button>
+      <button type="button" class="v2-citext" data-v2-entry="${esc(e.id)}"><b>${esc(e.title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button></div>`;
+  }
+  function drawContact(c) {
+    const [d, t] = contactProgress(c);
+    const guides = (c.guides || []).map((id) => byId.get(id)).filter(Boolean);
+    contactsView.innerHTML = `<div class="v2-titlebar"><button type="button" class="v2-icon-btn" data-v2-cback aria-label="Voltar">${svg(ICON.back)}</button><div class="v2-titles"><h2>${esc(c.name)}</h2><p>${d} de ${t} concluídos</p></div></div>
+      <div class="v2-chead">${avatar(c, true)}<div><div class="v2-cmeta">${c.who ? `<span>Joga com: ${esc(c.who)}</span>` : ''}${c.caps?.length ? `<span>${esc(capsText(c.caps).replace('Cap.', 'Capítulo'))}</span>` : ''}</div>${c.where ? `<p class="v2-cwhere">${esc(c.where)}</p>` : ''}</div></div>
+      <div class="v2-bar"><i style="width:${t ? 100 * d / t : 0}%"></i></div>
+      <div class="v2-catguide v2-cabout"><strong>Como funciona</strong><p>${esc(c.text)}</p></div>
+      ${guides.length ? `<h3 class="v2-section">Passo a passo</h3><div class="v2-rows">${guides.map((e) => `<button type="button" class="v2-row" data-v2-entry="${esc(e.id)}"><span class="v2-row-text"><b>${esc(e.title)}</b><small>${esc(e.cat)}</small></span>${svg(ICON.chevron)}</button>`).join('')}</div>` : ''}
+      ${c.sections.map((s, si) => { const sd = s.items.filter(itemDone).length; const k = c.key + ':' + si; const many = s.items.length > 12 && !openAll.has(k); const shown = many ? s.items.slice(0, 10) : s.items;
+        return `<div class="v2-block-head v2-csec"><h3>${esc(s.title)}</h3><small>${sd} de ${s.items.length}</small></div>${s.note ? `<p class="v2-muted v2-sectionnote">${esc(s.note)}</p>` : ''}
+        <div class="v2-rows v2-citems">${shown.map(itemHTML).join('')}</div>${many ? `<button type="button" class="v2-link" data-v2-call="${esc(k)}">Ver todos os ${s.items.length}</button>` : ''}`; }).join('')}
+      <p class="v2-muted v2-cfoot">Marcar aqui marca a mesma ficha no checklist. Toque no nome para ver o passo a passo.</p>`;
+  }
+  function setItem(ids, val) {
+    for (const id of ids) {
+      const e = byId.get(id);
+      if (!e) continue;
+      if (e.target > 0) state[id] = { ...state[id], count: val ? e.target : 0 };
+      else state[id] = { ...state[id], done: val, steps: { ...(state[id]?.steps || {}), ...Object.fromEntries((e.steps || []).map((st) => [st.id, val])) } };
+    }
+    save();
+  }
+  contactsView.addEventListener('click', (ev) => {
+    const tg = ev.target.closest('[data-v2-ctoggle]');
+    if (tg) { const ids = tg.dataset.v2Ctoggle.split(','); const y = window.scrollY; setItem(ids, !itemDone(ids)); drawContacts(); window.scrollTo(0, y); return; }
+    const more = ev.target.closest('[data-v2-call]');
+    if (more) { openAll.add(more.dataset.v2Call); const y = window.scrollY; drawContacts(); window.scrollTo(0, y); return; }
+    if (ev.target.closest('[data-v2-cback]')) history.back();
+  });
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-v2-contact]');
+    if (b && !b.closest('[data-v2-cback]')) { ev.preventDefault(); openContact(b.dataset.v2Contact); }
+  });
+  // Na ficha: quem entrega a missão
+  {
+    const prev = card;
+    card = function (e) {
+      let html = prev(e);
+      const k = contactOfEntry.get(e.id);
+      const c = k && contactByKey.get(k);
+      if (c) html = html.replace('<div class="tags">', `<button type="button" class="v2-cchip" data-v2-contact="${esc(c.key)}">${svg(ICON.people)}<span>Entregue por <b>${esc(c.name)}</b></span></button><div class="tags">`);
+      return html;
+    };
+  }
+
+  /* ---------- 9. Começar ---------- */
+  document.body.classList.add('v2');
+  refreshHeader();
+  refreshChips();
+  history.replaceState({ v: 'home', coll: null }, '');
+  cur = { v: 'map', coll: null };
+  fromPop = true;
+  try { setTab('home'); } finally { fromPop = false; }
+  cur = { v: 'home', coll: null, target: '' };
+})();

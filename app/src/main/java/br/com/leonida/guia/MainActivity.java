@@ -1,0 +1,253 @@
+package br.com.leonida.guia;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.speech.RecognizerIntent;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import androidx.webkit.WebViewAssetLoader;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayInputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+
+/**
+ * Guia de Leonida: o app inteiro é a página em assets/index.html, aberta num WebView.
+ *
+ * O endereço interno (https://appassets.androidplatform.net/assets/index.html) é o mesmo da
+ * versão 1.5.0. Não mude: o progresso salvo (localStorage) fica preso a esse endereço.
+ */
+public final class MainActivity extends Activity {
+
+    private static final String HOST = "appassets.androidplatform.net";
+    private static final String INICIO = "https://" + HOST + "/assets/index.html";
+    private static final int IMPORTAR = 100;
+    private static final int EXPORTAR = 101;
+    private static final int VOZ_MAPA = 102;
+    private static final int VOZ_CHECKLIST = 103;
+    private static final int FUNDO = Color.parseColor("#100B2A");
+
+    private WebView guia;
+    private boolean guiaPronto;
+    private boolean vozAberta;
+    private String vozPendente;
+    private String exportPendente;
+    private ValueCallback<Uri[]> importCallback;
+    private Atualizador atualizador;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().setStatusBarColor(FUNDO);
+        getWindow().setNavigationBarColor(FUNDO);
+
+        final WebViewAssetLoader assets = new WebViewAssetLoader.Builder()
+                .setDomain(HOST)
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
+
+        guia = new WebView(this);
+        guia.setBackgroundColor(FUNDO);
+        WebSettings s = guia.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setMediaPlaybackRequiresUserGesture(true);
+
+        guia.addJavascriptInterface(new AcoesDoGuia(), "LeonidaAndroid");
+        atualizador = new Atualizador(this, guia);
+        guia.addJavascriptInterface(atualizador, "LeonidaAtualizador");
+
+        guia.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                WebResourceResponse r = assets.shouldInterceptRequest(request.getUrl());
+                if (r != null) return r;
+                // Tudo fora dos arquivos do app fica bloqueado: o guia é 100% offline.
+                return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
+                        Collections.<String, String>emptyMap(), new ByteArrayInputStream(new byte[0]));
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return !ehDoGuia(request.getUrl());
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return !ehDoGuia(Uri.parse(url));
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (INICIO.equals(url)) {
+                    guiaPronto = true;
+                    entregarVoz();
+                    atualizador.conferirSozinho();
+                }
+            }
+        });
+
+        guia.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (importCallback != null) importCallback.onReceiveValue(null);
+                importCallback = callback;
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*");
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    startActivityForResult(i, IMPORTAR);
+                } catch (ActivityNotFoundException e) {
+                    importCallback = null;
+                    callback.onReceiveValue(null);
+                    Toast.makeText(MainActivity.this, "Seletor de arquivos indisponível.", Toast.LENGTH_SHORT).show();
+                }
+                return true;
+            }
+        });
+
+        setContentView(guia);
+        guia.loadUrl(INICIO);
+    }
+
+    private static boolean ehDoGuia(Uri uri) {
+        return uri != null && "https".equals(uri.getScheme()) && HOST.equals(uri.getHost());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (atualizador != null) atualizador.aoVoltar();
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (guia != null && guia.canGoBack()) guia.goBack();
+        else super.onBackPressed();
+    }
+
+    /* ---------- Busca por voz ---------- */
+
+    private void iniciarVoz(int codigo) {
+        if (vozAberta) return;
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR");
+        i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, codigo == VOZ_MAPA
+                ? "O que você quer encontrar no mapa?" : "O que você quer encontrar no checklist?");
+        vozAberta = true;
+        try {
+            startActivityForResult(i, codigo);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            vozAberta = false;
+            Toast.makeText(this, "Busca por voz indisponível neste celular. Use a busca por texto.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void receberVoz(int codigo, int resultado, Intent dados) {
+        vozAberta = false;
+        if (resultado != RESULT_OK || dados == null) return;
+        ArrayList<String> r = dados.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        String texto = (r != null && !r.isEmpty()) ? r.get(0) : null;
+        if (texto == null || texto.trim().isEmpty()) {
+            Toast.makeText(this, "Nenhuma fala reconhecida.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String campo = codigo == VOZ_MAPA ? "mapQuery" : "search";
+        vozPendente = "window.applyLeonidaVoiceSearch(" + JSONObject.quote(campo) + ", " + JSONObject.quote(texto) + ")";
+        entregarVoz();
+    }
+
+    private void entregarVoz() {
+        if (guiaPronto && vozPendente != null) {
+            guia.evaluateJavascript(vozPendente, null);
+            vozPendente = null;
+        }
+    }
+
+    /* ---------- Resultado das telas do Android ---------- */
+
+    @Override
+    protected void onActivityResult(int codigo, int resultado, Intent dados) {
+        super.onActivityResult(codigo, resultado, dados);
+        if (codigo == VOZ_MAPA || codigo == VOZ_CHECKLIST) {
+            receberVoz(codigo, resultado, dados);
+            return;
+        }
+        if (codigo == IMPORTAR && importCallback != null) {
+            importCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultado, dados));
+            importCallback = null;
+            return;
+        }
+        if (codigo == EXPORTAR) {
+            String conteudo = exportPendente;
+            exportPendente = null;
+            if (resultado != RESULT_OK || dados == null || dados.getData() == null || conteudo == null) return;
+            try (OutputStream out = getContentResolver().openOutputStream(dados.getData(), "wt")) {
+                if (out == null) throw new java.io.IOException("Destino indisponível");
+                out.write(conteudo.getBytes(StandardCharsets.UTF_8));
+                Toast.makeText(this, "Arquivo salvo.", Toast.LENGTH_SHORT).show();
+            } catch (Exception e) {
+                Toast.makeText(this, "Falha ao salvar o arquivo.", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    /* ---------- O que a página pode pedir ao Android (window.LeonidaAndroid) ---------- */
+
+    private final class AcoesDoGuia {
+
+        /** Salva o backup do progresso (JSON) ou a planilha (CSV) onde a pessoa escolher. */
+        @JavascriptInterface
+        public void saveFile(final String nome, final String conteudo, final String tipo) {
+            if (nome == null || conteudo == null || !nome.matches("[a-zA-Z0-9_.-]{1,100}")) return;
+            if (!"application/json".equals(tipo) && !"text/csv".equals(tipo)) return;
+            runOnUiThread(() -> {
+                if (exportPendente != null) return;
+                exportPendente = conteudo;
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(tipo);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.putExtra(Intent.EXTRA_TITLE, nome);
+                try {
+                    startActivityForResult(i, EXPORTAR);
+                } catch (ActivityNotFoundException e) {
+                    exportPendente = null;
+                    Toast.makeText(MainActivity.this, "Seletor de arquivos indisponível.", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void searchByVoice(String campo) {
+            if ("mapQuery".equals(campo)) runOnUiThread(() -> iniciarVoz(VOZ_MAPA));
+            else if ("search".equals(campo)) runOnUiThread(() -> iniciarVoz(VOZ_CHECKLIST));
+        }
+
+        /** Mantido por compatibilidade: o guia agora é todo offline e não abre site nenhum. */
+        @JavascriptInterface
+        public void openOnlineMap() {
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, "O mapa completo já está no app, sem internet.", Toast.LENGTH_SHORT).show());
+        }
+    }
+}

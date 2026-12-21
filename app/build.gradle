@@ -1,0 +1,59 @@
+plugins {
+    id 'com.android.application'
+}
+
+def repo = System.getenv('GITHUB_REPOSITORY') ?: project.findProperty('repositorioGithub')
+def ks = System.getenv('LEONIDA_KEYSTORE')
+
+android {
+    namespace 'br.com.leonida.guia'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'br.com.leonida.guia'
+        minSdk 23
+        targetSdk 34
+        versionCode Integer.parseInt(project.property('versaoCodigo').toString())
+        versionName project.property('versaoNome').toString()
+        buildConfigField 'String', 'UPDATE_URL', "\"https://github.com/${repo}/releases/latest/download/version.json\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        // No GitHub: a chave vem dos segredos do repositório (veja o LEIA-ME).
+        // No seu PC: sem a variável, usa a chave de debug do próprio PC.
+        if (ks) {
+            leonida {
+                storeFile file(ks)
+                storePassword System.getenv('LEONIDA_KEYSTORE_SENHA') ?: 'android'
+                keyAlias System.getenv('LEONIDA_KEY_ALIAS') ?: 'androiddebugkey'
+                keyPassword System.getenv('LEONIDA_KEY_SENHA') ?: 'android'
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ks ? signingConfigs.leonida : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    androidResources {
+        // Não comprime os mapas e as fotos (já são comprimidos)
+        noCompress += ['png', 'jpg', 'jpeg', 'webp']
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
