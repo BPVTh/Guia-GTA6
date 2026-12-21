@@ -116,7 +116,7 @@ function updateHeader(){const allStages=DATA.entries.reduce((n,e)=>n+(e.steps||[
 function sourceHTML(key){const s=DATA.sources[key];return `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a>`;}
 function setTab(t){catalogLimit=CATALOG_PAGE_SIZE;if(t==='fauna')$('category').value='';if(t==='goals'){['animalTab','region','chapter','category','completion','search'].forEach(id=>$(id).value='');}tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));$('route').hidden=t!=='route';$('listing').hidden=!['catalog','goals','fauna'].includes(t);$('atlas').hidden=t!=='atlas';$('sources').hidden=t!=='sources';$('mapSection').hidden=t!=='map';if(t==='map')showOfflineMap();$('goalsIntro').hidden=t!=='goals';$('faunaIntro').hidden=t!=='fauna';$('animalTabFilter').hidden=t!=='fauna';$('category').disabled=t==='goals';if(['catalog','goals','fauna'].includes(t))render();}
 function browse(ch='',region='',cat='',alerts=false){targetedEntryId='';$('chapter').value=String(ch);$('region').value=region;$('category').value=cat;$('completion').value=alerts?'alerts':'';$('search').value='';setTab('catalog');$('listing').scrollIntoView({behavior:'smooth',block:'start'});}
-function filtered(){const q=norm($('search').value),reg=$('region').value,ch=$('chapter').value,cat=$('category').value,comp=$('completion').value;return DATA.entries.filter(e=>{
+function filtered(chapterPredicate=null){const q=norm($('search').value),reg=$('region').value,ch=$('chapter').value,cat=$('category').value,comp=$('completion').value;return DATA.entries.filter(e=>{
  if(printMode)return true;
  if(targetedEntryId)return e.id===targetedEntryId;
  if(tab==='goals'&&e.cat!=='Metas dos 100%')return false;
@@ -126,7 +126,7 @@ function filtered(){const q=norm($('search').value),reg=$('region').value,ch=$('
  if(!$('showStory').checked&&e.cat==='História'&&cat!=='História')return false;
  if(!$('showBonus').checked&&e.edition!=='Base')return false;
  if(reg&&e.region!==reg&&!($('includeGlobal').checked&&['Leonida / várias regiões','Vice City / Vice Beach'].includes(e.region)&&((e.region==='Leonida / várias regiões')||['Vice City','Vice Beach'].includes(reg))))return false;
- if(ch!==''&&e.chapter!==Number(ch)&&!($('includeNoChapter').checked&&e.chapter===0))return false;
+ if(chapterPredicate?!chapterPredicate(e):(ch!==''&&e.chapter!==Number(ch)&&!($('includeNoChapter').checked&&e.chapter===0)))return false;
  if(tab!=='goals'&&cat&&e.cat!==cat)return false;
  if(comp==='todo'&&isDone(e))return false;if(comp==='done'&&!isDone(e))return false;
  if(comp==='revised'&&!e.revised)return false;if(comp==='needs_detail'&&!e.gap)return false;

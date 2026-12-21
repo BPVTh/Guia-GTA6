@@ -1,0 +1,43 @@
+GUIA DE LEONIDA 1.6.1 — CORREÇÃO DO ROTEIRO
+
+Este pacote contém os cinco arquivos alterados do projeto, não um APK.
+Base: https://github.com/BPVTh/Guia-GTA6
+Commit de origem: 60bb893cfdce2262a85523dd7bf7533cb518e45b
+
+O QUE MUDA
+- O checklist e o progresso do capítulo consideram missões, tarefas vinculadas à história e oportunidades com prazo.
+- Caiaque, bicicleta, academia e demais passeios continuam acessíveis no catálogo geral, na busca e nos filtros por categoria.
+- O convite de meditação na varanda e os veículos bônus da casa do Jason permanecem no capítulo 1.
+- Sugestões de exploração sem prazo saem dos passos do roteiro.
+- As fichas livres passam a mostrar “Catálogo geral”, em vez de serem apresentadas como tarefas de um capítulo.
+
+COMO APLICAR NO COMPUTADOR
+1. No GitHub Desktop, selecione Guia-GTA6 e a branch main.
+2. Abra Repository > Show in Explorer. Essa é a pasta do projeto.
+3. Guarde uma cópia dos cinco arquivos originais, para poder voltar atrás se precisar.
+4. Extraia este ZIP. Copie a pasta app, gradle.properties e NOVIDADES.md para a pasta do projeto, mesclando as pastas e substituindo os arquivos correspondentes. Não crie outra pasta app dentro da pasta app existente.
+5. No GitHub Desktop, deverão aparecer cinco arquivos alterados. Use o Summary: Corrige roteiro por capítulo. Clique em Commit to main e depois em Push origin.
+6. Abra History. Clique com o botão direito no commit mais recente > Create Tag. Digite v1.6.1 e confirme. Clique em Push origin para enviar a tag.
+7. No GitHub, acompanhe Actions > Gerar e publicar o APK. Espere a execução da tag v1.6.1 terminar com o sinal verde.
+8. Confira em https://github.com/BPVTh/Guia-GTA6/releases se a versão 1.6.1 contém Guia_de_Leonida.apk e version.json.
+9. No celular, abra Sobre o guia > Procurar atualização agora. Aceite baixar e confirme a instalação pelo Android.
+
+ASSINATURA E PROGRESSO
+A automação existente usará a chave já cadastrada nos segredos do seu repositório.
+Não é preciso criar outra chave. O pacote não contém chaves nem senhas.
+Os identificadores das fichas, das etapas e o formato do progresso salvo foram mantidos.
+Antes de instalar qualquer atualização, você pode usar Exportar progresso como cópia de segurança.
+
+VERSÃO
+versaoCodigo=8
+versaoNome=1.6.1
+
+VALIDAÇÃO REALIZADA
+- Sintaxe dos scripts JavaScript e do conteúdo inline.
+- Carregamento dos scripts e interações em ambiente DOM de testes.
+- Presença dos 11 passeios no catálogo e ausência nos cinco checklists de capítulos.
+- Preservação das exceções do capítulo 1, dos filtros e das coleções.
+- Progresso de passeio não altera a contagem do capítulo.
+- Gravação e restauração de marcações, etapas e notas.
+- Os dados JSON originais das fichas permanecem iguais.
+O APK Android será compilado pelo seu GitHub Actions ao publicar a tag.

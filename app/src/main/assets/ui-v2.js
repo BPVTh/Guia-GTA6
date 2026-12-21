@@ -140,6 +140,20 @@
   if (typeof searchIndex !== 'undefined') { /* o índice de busca é recriado sob demanda */ }
 
   const byId = new Map(DATA.entries.map((e) => [e.id, e]));
+
+  // Um capítulo sugerido para explorar não torna a ficha uma tarefa do roteiro.
+  // O catálogo mantém todas as fichas e seus filtros originais.
+  const chapterRouteIds = new Map(Object.entries(G.ROUTE).map(([n, spec]) =>
+    [Number(n), new Set(spec.steps.flatMap((step) => step.ids || []))]));
+  const chapterTaskCategories = new Set(['História', 'Missões secundárias', 'Perdíveis']);
+  let chapterRouteFilter = null;
+  function isChapterRouteEntry(e, n) {
+    if (!e || e.group !== 'completar' || e.kind === 'atlas' || e.catOrig === 'Metas dos 100%') return false;
+    if (chapterRouteIds.get(n)?.has(e.id)) return true;
+    if (e.chapter !== n) return false;
+    return e.kind === 'história' || chapterTaskCategories.has(e.catOrig) ||
+      (e.catOrig === 'Livros e revistas' && Boolean(e.alert));
+  }
   updateHeader();
 
   /* ---------- 2. Coleções ---------- */
@@ -307,7 +321,7 @@
     const chips = [];
     const add = (id, label) => chips.push(`<button type="button" class="v2-chip on" data-clear="${id}">${esc(label)} <span aria-hidden="true">✕</span></button>`);
     if ($('region').value) add('region', $('region').value);
-    if ($('chapter').value) add('chapter', $('chapter').selectedOptions[0].text);
+    if ($('chapter').value) add('chapter', chapterRouteFilter === null ? $('chapter').selectedOptions[0].text : `Roteiro · capítulo ${chapterRouteFilter}`);
     if ($('category').value && !$('category').disabled && !coll) add('category', $('category').value);
     const pendingOn = $('completion').value === 'todo';
     if ($('completion').value && !pendingOn) add('completion', $('completion').selectedOptions[0].text);
@@ -334,6 +348,10 @@
     refreshChips();
   });
   for (const id of ['region', 'chapter', 'category', 'completion', 'animalTab', ...Object.keys(DEFAULT_CHECKS)]) $(id).addEventListener('change', refreshChips);
+  $('chapter').addEventListener('change', () => {
+    if (chapterRouteFilter !== null) chapterRouteFilter = $('chapter').value === '' ? null : Number($('chapter').value);
+  }, true);
+  $('clearFilters').addEventListener('click', () => { chapterRouteFilter = null; }, true);
   $('clearFilters').addEventListener('click', () => setTimeout(refreshChips));
 
   // Uma ficha aberta por vez
@@ -401,7 +419,8 @@
   $('v2ShowPlaces').addEventListener('change', () => { ui.showPlaces = $('v2ShowPlaces').checked; saveUI(); catalogLimit = CATALOG_PAGE_SIZE; render(); refreshChips(); });
   const origFiltered = filtered;
   filtered = function () {
-    const list = origFiltered();
+    const routeOnly = tab === 'catalog' && chapterRouteFilter !== null && !targetedEntryId;
+    const list = origFiltered(routeOnly ? (e) => isChapterRouteEntry(e, chapterRouteFilter) : null);
     if (printMode || targetedEntryId || tab !== 'catalog' || ui.showPlaces || $('category').value || $('search').value.trim()) return list;
     return list.filter((e) => e.group === 'completar');
   };
@@ -421,7 +440,8 @@
     let html = origCard(e);
     if (e.genericSteps || e.group === 'dicas') html = html.replace(/<p class="place">\d+\/\d+ etapas • /, '<p class="place">');
     if (e.group === 'dicas') html = html.replace(/<input type="checkbox" aria-label="Concluir[^>]*>/, '');
-    html = html.replace(/<span class="tag">Roteiro: cap\. (\d)<\/span>/, '<span class="tag">Cap. $1</span>');
+    html = html.replace(/<span class="tag">Roteiro: cap\. (\d)<\/span>/, (_, n) =>
+      `<span class="tag">${isChapterRouteEntry(e, Number(n)) ? `Cap. ${n}` : 'Catálogo geral'}</span>`);
     if (e.noMap) html = html.replace(/<div class="map-view-link">[\s\S]*?<\/div>/, '');
     if (e.nameEN) html = html.replace('</div><div class="tags">', `</div><div class="v2-entitle">No jogo em inglês: ${esc(e.nameEN)}</div><div class="tags">`);
     return html;
@@ -579,9 +599,16 @@
   const origSetTab = setTab, origBrowse = browse, origShowGuide = showGuideEntry, origSave = save;
 
   const toTop = () => window.scrollTo({ top: 0, behavior: 'instant' });
-  browse = function (...args) { coll = null; const r = origBrowse(...args); toTop(); return r; };
+  browse = function (ch = '', region = '', cat = '', alerts = false) {
+    coll = null;
+    chapterRouteFilter = ch !== '' && !region && !cat ? Number(ch) : null;
+    if (chapterRouteFilter !== null) $('showStory').checked = true;
+    const r = origBrowse(ch, region, cat, alerts);
+    toTop();
+    return r;
+  };
   let guideSearch = null;
-  showGuideEntry = function (entry) { coll = null; guideSearch = entry.title; return origShowGuide(entry); };
+  showGuideEntry = function (entry) { coll = null; chapterRouteFilter = null; guideSearch = entry.title; return origShowGuide(entry); };
   save = function () { origSave(); refreshHeader(); if (!home.hidden) drawHome(); if (!$('route').hidden) drawRoute(); };
 
   setTab = function (t) {
@@ -590,9 +617,9 @@
       guideSearch = null;
     }
     origSetTab(t);
-    const next = { v: t, coll: t === 'catalog' ? coll : null, target: t === 'catalog' && targetedEntryId ? targetedEntryId : '', contact: t === 'contacts' ? curContact : '' };
+    const next = { v: t, coll: t === 'catalog' ? coll : null, target: t === 'catalog' && targetedEntryId ? targetedEntryId : '', contact: t === 'contacts' ? curContact : '', routeChapter: t === 'catalog' ? chapterRouteFilter : null };
     if (!fromPop) {
-      const same = next.v === cur.v && next.coll === cur.coll && next.target === cur.target && next.contact === cur.contact;
+      const same = next.v === cur.v && next.coll === cur.coll && next.target === cur.target && next.contact === cur.contact && next.routeChapter === cur.routeChapter;
       const sub = next.coll || next.target || SUBVIEWS.has(t);
       if (!same && (cur.v === 'home' || sub)) history.pushState(next, '');
       else history.replaceState(next, '');
@@ -605,6 +632,7 @@
     ensureColl(key);
     const c = ALL_COLLS.get(key);
     if (!c) return;
+    if (chapterRouteFilter !== null) { chapterRouteFilter = null; $('chapter').value = ''; }
     if (c.view) { coll = null; setTab(c.view); return; }
     coll = key;
     $('clearFilters').click();
@@ -613,6 +641,7 @@
   }
   function go(v) {
     if (v === 'catalog') {
+      if (chapterRouteFilter !== null) { chapterRouteFilter = null; $('chapter').value = ''; }
       if (coll) { coll = null; $('category').value = ''; }
       targetedEntryId = '';
       catalogLimit = CATALOG_PAGE_SIZE;
@@ -638,7 +667,8 @@
     fromPop = true;
     try {
       if (st.coll) openColl(st.coll);
-      else if (st.v === 'catalog') { coll = null; if (!st.target) targetedEntryId = ''; if ($('category').value && cur.coll) $('category').value = ''; setTab('catalog'); render(); }
+      else if (st.v === 'catalog' && Number.isInteger(st.routeChapter)) browse(st.routeChapter);
+      else if (st.v === 'catalog') { coll = null; chapterRouteFilter = null; if (!st.target) targetedEntryId = ''; if ($('category').value && cur.coll) $('category').value = ''; setTab('catalog'); render(); }
       else if (st.v === 'contacts') { curContact = st.contact || ''; setTab('contacts'); }
       else setTab(st.v);
     } finally { fromPop = false; }
@@ -678,7 +708,7 @@
   function drawListHead() {
     const c = coll ? ALL_COLLS.get(coll) : null;
     const v = cur.v;
-    const title = v === 'fauna' ? 'Animais' : v === 'goals' ? 'Metas dos 100%' : c ? c.label : targetedEntryId ? 'Ficha' : 'Checklist';
+    const title = v === 'fauna' ? 'Animais' : v === 'goals' ? 'Metas dos 100%' : c ? c.label : targetedEntryId ? 'Ficha' : chapterRouteFilter !== null ? `Roteiro · capítulo ${chapterRouteFilter}` : 'Checklist';
     $('v2ListTitle').textContent = title;
     updateListSub();
     $('v2Back').hidden = !(c || v === 'fauna' || v === 'goals' || targetedEntryId);
@@ -707,7 +737,7 @@
     const p = v === 'fauna' ? collProgress(ALL_COLLS.get('fauna')) : v === 'goals' ? collProgress(ALL_COLLS.get('goals')) : c ? collProgress(c) : null;
     const kind = c && (c.place ? 'lugares' : c.tip ? 'dicas' : '');
     if (kind) { $('v2ListSub').textContent = kind === 'lugares' ? `${fmt(catCount.get(c.key))} lugares no mapa` : `${fmt(catCount.get(c.key))} dicas para ler`; $('v2ListBar').hidden = true; return; }
-    $('v2ListSub').textContent = p ? `${fmt(p[0])} de ${fmt(p[1])} concluídos` : targetedEntryId ? 'Aberta a partir do mapa' : 'Todas as atividades, por região e capítulo';
+    $('v2ListSub').textContent = p ? `${fmt(p[0])} de ${fmt(p[1])} concluídos` : targetedEntryId ? 'Aberta a partir do mapa' : chapterRouteFilter !== null ? 'Missões, tarefas vinculadas ao capítulo e oportunidades com prazo' : 'Todas as atividades, por região e capítulo';
     $('v2ListBar').hidden = !p;
     if (p) $('v2ListBar').firstElementChild.style.width = (p[1] ? 100 * p[0] / p[1] : 0) + '%';
   }
@@ -716,7 +746,7 @@
     origRender();
     decorateCards();
     for (const h2 of entries.querySelectorAll('.grouphead h2')) for (const [en, pt] of Object.entries(G.ANIMAL_TABS)) if (h2.textContent.includes(en)) h2.textContent = h2.textContent.replace(en, pt);
-    if (['catalog', 'fauna', 'goals'].includes(tab)) updateListSub();
+    if (['catalog', 'fauna', 'goals'].includes(tab)) drawListHead();
   };
 
   /* ---------- 8. Tela inicial ---------- */
@@ -724,7 +754,7 @@
     const g = goalStats();
     $('v2Subtitle').textContent = g.pct ? `${pct(g.pct)} rumo aos 100% · ${g.done} de ${g.total} metas` : 'GTA VI · Modo história';
   }
-  function chapterEntries(n) { return DATA.entries.filter((e) => e.chapter === n && e.group === 'completar' && e.kind !== 'atlas' && e.cat !== 'Metas dos 100%'); }
+  function chapterEntries(n) { return DATA.entries.filter((e) => isChapterRouteEntry(e, n)); }
   function drawHome() {
     const g = goalStats();
     const n = ui.chapter;
@@ -893,8 +923,8 @@
 
   /* ---------- 8e. Roteiro detalhado ---------- */
   const openRouteSteps = new Set();
-  function routeStepState(st) {
-    const list = (st.ids || []).map((id) => byId.get(id)).filter((e) => e && e.group !== 'dicas');
+  function routeStepState(st, n) {
+    const list = (st.ids || []).map((id) => byId.get(id)).filter((e) => isChapterRouteEntry(e, n));
     return { list, done: list.filter(isDone).length };
   }
   function drawRoute() {
@@ -903,7 +933,7 @@
       const spec = G.ROUTE[r.n] || { intro: '', steps: r.steps.map((t) => ({ t, how: '', ids: [] })) };
       let all = 0, allDone = 0;
       const steps = spec.steps.map((st, i) => {
-        const { list, done } = routeStepState(st);
+        const { list, done } = routeStepState(st, r.n);
         all += list.length; allDone += done;
         const key = `${r.n}-${i}`;
         const complete = list.length && done === list.length;
@@ -925,7 +955,7 @@
         <div class="v2-btnrow"><button type="button" class="v2-primary" data-browse="${r.n}">Checklist do capítulo</button><button type="button" data-alerts="${r.n}">Itens perdíveis</button></div>
       </article>`;
     }).join('');
-    route.innerHTML = `<div class="v2-titles v2-pagehead"><h2>Roteiro</h2><p>O que fazer em cada capítulo, na ordem, para não perder nada. Toque num passo para ver como fazer e abrir as fichas.</p></div>${cards}
+    route.innerHTML = `<div class="v2-titles v2-pagehead"><h2>Roteiro</h2><p>Missões, tarefas vinculadas a cada capítulo e oportunidades com prazo. Passeios e atividades sem prazo continuam disponíveis nas Coleções e no Checklist geral.</p></div>${cards}
 `;
   }
   $('route').addEventListener('toggle', (ev) => {

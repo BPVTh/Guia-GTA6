@@ -1,8 +1,6 @@
 Novidades desta versão:
 
-- Visual novo, com barra inferior, mapa em tela cheia e coleções
-- Tudo em português, com explicação de como fazer cada categoria
-- Contatos e missões: quem entrega cada missão e os pedidos de cada um
-- Novas fichas: armas e variantes, desafios de corrida, garrafas, gangues
-- Estranhos e Malucos, Killer Karen, palhaço do elevador e Cool Dog
-- Aviso de atualização dentro do app
+- Roteiro e checklist de cada capítulo mostram missões, tarefas vinculadas à história e oportunidades com prazo
+- Caiaque, bicicleta e outros passeios livres continuam nas Coleções e no Checklist geral
+- Progresso do capítulo considera apenas as fichas do roteiro
+- Mantidos no capítulo 1 o convite de meditação na varanda e os veículos bônus da casa do Jason
