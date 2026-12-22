@@ -102,6 +102,7 @@
     if (ch) { e.steps = ch.map(([name, goal], i) => ({ id: 'c' + String(i + 1).padStart(2, '0'), text: `${goal} (no jogo: ${name})` })); e.gap = ''; e.how = 'Os 10 desafios desta aba do menu Progresso → Desafios. Marque cada um ao concluir e atualize o contador.'; }
   }
   const stepFreq = new Map();
+  window.LEONIDA_ENCONTROS?.apply(DATA, window.LEONIDA_CARTOGRAPHY);
   for (const e of DATA.entries) for (const st of e.steps || []) stepFreq.set(st.text, (stepFreq.get(st.text) || 0) + 1);
   const RENAME_BACK = new Map();
   const groupOfCat = new Map();
@@ -156,6 +157,7 @@
   const appearanceEntries = (type = '') => DATA.entries.filter((e) => appearanceMatches(e, type));
   function isChapterRouteEntry(e, n) {
     if (!e || e.group !== 'completar' || e.kind === 'atlas' || e.catOrig === 'Metas dos 100%') return false;
+    if ((e.randomEncounter || e.secretMission) && e.chapterDeadline !== n) return false;
     if (chapterRouteIds.get(n)?.has(e.id)) return true;
     if (e.chapter !== n) return false;
     return e.kind === 'história' || chapterTaskCategories.has(e.catOrig) ||
@@ -171,6 +173,8 @@
     if (e.vehiclePhoto) catHasPhoto.add(e.cat);
   }
   const GUIDES = [
+    { key: 'secret-missions', label: 'Missões secretas', icon: 'secret', subset: 'secretMission', text: 'Missões sem marcador inicial e investigações especiais. Cada ficha explica o gatilho, as etapas e as recompensas. Disponibilidade inicial não significa prazo de capítulo: confira o campo Prazo e os avisos de perda.' },
+    { key: 'encounters', label: 'Encontros aleatórios', icon: 'people', subset: 'randomEncounter', text: 'Locais de ocorrência, horários, condições e desfechos dos encontros catalogados. Um ponto do mapa não garante que a cena apareça em toda visita. Quando não há horário ou endereço preciso publicado, a ficha informa essa limitação.' },
     { key: 'appearance', label: 'Aparência', icon: 'clothing', appearance: true },
     { key: 'fauna', label: 'Animais', icon: 'animal', view: 'fauna' },
     { key: 'goals', label: 'Metas dos 100%', icon: 'star', view: 'goals' },
@@ -200,7 +204,7 @@
     ['Easter eggs', 'secret'], ['Acrobacias aéreas', 'air'], ['Saltos acrobáticos', 'parachute'],
     ['Cestas de basquete', 'basket'], ['Troféus e conquistas', 'star'], ['Cheats do modo história', 'game'],
   ].filter(([cat]) => catCount.has(cat)).map(([cat, icon]) => ({ key: cat, label: cat, icon }));
-  const ALL_COLLS = new Map([...GUIDES, ...COLLECTIBLES].filter((c) => c.view || c.appearance || catCount.has(c.key)).map((c) => [c.key, c]));
+  const ALL_COLLS = new Map([...GUIDES, ...COLLECTIBLES].filter((c) => c.view || c.appearance || c.subset || catCount.has(c.key)).map((c) => [c.key, c]));
   const PLACES = [...catCount.keys()].filter((c) => groupFor(c) === 'lugares').sort((a, b) => a.localeCompare(b, 'pt-BR')).map((c) => ({ key: c, label: c, icon: 'pin', place: true }));
   const TIPS = [...catCount.keys()].filter((c) => groupFor(c) === 'dicas').sort((a, b) => a.localeCompare(b, 'pt-BR')).map((c) => ({ key: c, label: c.replace(/^Dicas: /, '').replace(/^./, (m) => m.toUpperCase()), icon: 'book', tip: true }));
   for (const c of [...PLACES, ...TIPS]) if (!ALL_COLLS.has(c.key)) ALL_COLLS.set(c.key, c);
@@ -211,7 +215,7 @@
     if (c.view === 'fauna') return [DATA.entries.filter((e) => e.animalSlot && animalStudied(e)).length, animalTotal()];
     if (c.view === 'goals') { const g = goalStats(); return [g.done, g.total]; }
     if (c.view === 'atlas') return null;
-    const list = c.appearance ? appearanceEntries() : DATA.entries.filter((e) => e.cat === c.key);
+    const list = c.appearance ? appearanceEntries() : DATA.entries.filter((e) => c.subset ? e[c.subset] : e.cat === c.key);
     return [list.filter(isDone).length, list.length];
   }
   function goalStats() {
@@ -430,6 +434,8 @@
     const routeOnly = tab === 'catalog' && chapterRouteFilter !== null && !targetedEntryId;
     const list = origFiltered(routeOnly ? (e) => isChapterRouteEntry(e, chapterRouteFilter) : null);
     if (!printMode && !targetedEntryId && tab === 'catalog' && coll === 'appearance') return list.filter((e) => appearanceMatches(e, appearanceFilter));
+    const subset = ALL_COLLS.get(coll)?.subset;
+    if (!printMode && !targetedEntryId && tab === 'catalog' && subset) return list.filter((e) => e[subset]);
     if (printMode || targetedEntryId || tab !== 'catalog' || ui.showPlaces || $('category').value || $('search').value.trim()) return list;
     return list.filter((e) => e.group === 'completar');
   };
@@ -453,6 +459,13 @@
       `<span class="tag">${isChapterRouteEntry(e, Number(n)) ? `Cap. ${n}` : 'Catálogo geral'}</span>`);
     if (e.noMap) html = html.replace(/<div class="map-view-link">[\s\S]*?<\/div>/, '');
     if (e.nameEN) html = html.replace('</div><div class="tags">', `</div><div class="v2-entitle">No jogo em inglês: ${esc(e.nameEN)}</div><div class="tags">`);
+    const locations = e.encounterLocations || [];
+    const related = (e.relatedEncounters || []).map((id) => byId.get(id)).filter(Boolean);
+    const retired = (e.retiredSteps || []).filter((s) => state[e.id]?.steps?.[s.id]);
+    const extra = (locations.length ? `<details class="v2-howto"><summary><strong>Locais no mapa (${locations.length})</strong></summary><p>Ocorrências catalogadas; a cena pode não estar ativa nesta visita.</p><div class="v2-chipgrid">${locations.map((p, i) => `<button type="button" class="v2-chip" data-v2-event-pin="${esc(p.id)}" data-v2-pin-entry="${esc(e.id)}">Ponto ${i + 1}${p.label ? ' · ' + esc(p.label) : ''}</button>`).join('')}</div></details>` : '') +
+      (related.length ? `<div class="v2-howto"><strong>Etapas relacionadas</strong><div class="v2-chipgrid">${related.map((x) => `<button type="button" class="v2-chip" data-v2-entry="${esc(x.id)}">${esc(x.title)}</button>`).join('')}</div></div>` : '') +
+      (retired.length ? `<div class="notice"><strong>Marcações anteriores preservadas</strong><ul>${retired.map((s) => `<li>${esc(s.text)}</li>`).join('')}</ul></div>` : '');
+    if (extra) html = html.replace('<label class="label" for="note-', extra + '<label class="label" for="note-');
     return html;
   };
 
@@ -478,6 +491,7 @@
       <p>Tudo o que está no app funciona sem internet: fichas, explicações, roteiro, mapa, fotos dos veículos e o seu progresso. Nada aqui abre outro site ou aplicativo.</p>
       <h3>O que está incluído</h3><p>Roteiro dos cinco capítulos; lista da história; tarefas com prazo; ferramentas; as 35 metas dos 100%; os 80 desafios; as 66 armas comuns; os 13 desafios de corrida; as 9 gangues; as 6 mensagens em garrafas; 18 conjuntos de cartas; Ahol e murais 1010; operações criminosas; cofres e códigos; veículos e garagens; animais, pesca, caça, esportes e mistérios; lugares e serviços do mapa.</p>
       <p>A coleção Aparência reúne estilos de revista, roupas e acessórios encontrados, com instruções de aquisição e aplicação. Os novos achados usam os pontos do Open GTA 6 Map, de fbritoferreira e colaboradores (https://github.com/fbritoferreira/gta6, CC BY 4.0), com tradução e instruções adaptadas.</p>
+      <p>Missões secretas e encontros aleatórios têm condições, localidades, desfechos e avisos de perda. As posições vinculadas usam a mesma cartografia licenciada; as instruções foram reescritas e revisadas em 21/12/2026. Recompensas variáveis e requisitos sem confirmação entre os guias são identificados nas fichas.</p>
       <h3>Confiabilidade</h3><p>As informações foram reunidas de guias da comunidade e da imprensa, sem confirmação oficial da Rockstar. Quando os guias divergem, a ficha avisa e a regra é seguir o que o menu do seu jogo mostrar. Alguns códigos de cofre mudam a cada partida: nesses casos vale a pista do local.</p>
       <table><thead><tr><th>Tema</th><th>O que muda entre os guias</th><th>Como tratar</th></tr></thead><tbody>
       <tr><td>História</td><td>93 registros / 91 missões centrais</td><td>Os dois serviços opcionais do Billy ficam no checklist.</td></tr>
@@ -647,7 +661,7 @@
     coll = key;
     $('clearFilters').click();
     appearanceFilter = c.appearance && Object.hasOwn(appearanceTypes, type) ? type : '';
-    origBrowse('', '', c.appearance ? '' : key);
+    origBrowse('', '', c.appearance || c.subset ? '' : key);
     toTop();
   }
   function go(v) {
@@ -663,6 +677,20 @@
   }
   bottom.addEventListener('click', (ev) => { const b = ev.target.closest('[data-v2-go]'); if (b) go(b.dataset.v2Go); });
   document.addEventListener('click', (ev) => {
+    const pin = ev.target.closest('[data-v2-event-pin]');
+    if (pin) {
+      const point = pointsById.get(pin.dataset.v2EventPin);
+      if (point) {
+        setTab('map');
+        $('mapQuery').value = point.name;
+        $('mapCategory').value = '';
+        $('mapRegion').value = '';
+        if (pointDone(point, new Set(mapProgress.found))) $('mapPending').checked = false;
+        refreshMapResults();
+        if (mapView) locatePoint(point);
+      }
+      return;
+    }
     const b = ev.target.closest('[data-v2-coll]');
     if (b) openColl(b.dataset.v2Coll);
     const a = ev.target.closest('[data-v2-appearance]');
@@ -740,6 +768,13 @@
   }
   function drawCatGuide() {
     const box = $('v2CatGuide');
+    const selected = ALL_COLLS.get(coll);
+    if (cur.v === 'catalog' && selected?.subset && !targetedEntryId) {
+      box.hidden = false;
+      document.body.classList.add('v2-hasguide');
+      box.innerHTML = `<strong>${esc(selected.label)}</strong><p>${esc(selected.text)}</p>`;
+      return;
+    }
     if (cur.v === 'catalog' && coll === 'appearance' && !targetedEntryId) {
       box.hidden = false;
       document.body.classList.add('v2-hasguide');
@@ -851,7 +886,7 @@
   colls.after(searchView);
   $('v2QBack').addEventListener('click', () => history.back());
   const qIndex = new Map();
-  const entryText = (e) => { let t = qIndex.get(e); if (t === undefined) { t = norm([e.title, e.searchAlias, e.mapAlias, e.region, e.cat, e.where, e.code].join(' ')); qIndex.set(e, t); } return t; };
+  const entryText = (e) => { let t = qIndex.get(e); if (t === undefined) { t = norm([e.title, e.searchAlias, e.mapAlias, e.region, e.cat, e.where, e.code, e.unlock, e.reward, ...Object.values(e.facts || {}), ...(e.steps || []).map(s => s.text)].join(' ')); qIndex.set(e, t); } return t; };
   let qTimer = 0;
   let lastPoints = [];
   function runSearch() {
