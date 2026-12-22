@@ -1,6 +1,7 @@
 Novidades desta versão:
 
-- Roteiro e checklist de cada capítulo mostram missões, tarefas vinculadas à história e oportunidades com prazo
-- Caiaque, bicicleta e outros passeios livres continuam nas Coleções e no Checklist geral
-- Progresso do capítulo considera apenas as fichas do roteiro
-- Mantidos no capítulo 1 o convite de meditação na varanda e os veículos bônus da casa do Jason
+- Nova coleção Aparência, com filtros de cabelos, barbas, maquiagens, tatuagens, roupas, bonés, chapéus, óculos e máscaras
+- As 45 revistas de estilo agora explicam o local, o desbloqueio e onde aplicar o visual
+- Achados de roupas e acessórios do mapa agora têm fichas com etapas; recompensas já existentes usam o mesmo progresso
+- Oportunidades temporárias de aparência continuam no roteiro; achados sem prazo ficam nas Coleções e no Checklist geral
+- Marcações e anotações anteriores preservadas

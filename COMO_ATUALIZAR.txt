@@ -1,43 +1,46 @@
-GUIA DE LEONIDA 1.6.1 — CORREÇÃO DO ROTEIRO
+GUIA DE LEONIDA — ATUALIZAÇÃO DE APARÊNCIA 1.6.2
 
-Este pacote contém os cinco arquivos alterados do projeto, não um APK.
-Base: https://github.com/BPVTh/Guia-GTA6
-Commit de origem: 60bb893cfdce2262a85523dd7bf7533cb518e45b
+Este ZIP contém os arquivos atualizados do projeto, não o APK.
+Base: main do repositório BPVTh/Guia-GTA6, versão 1.6.1.
+Nova versão: 1.6.2 (código 9).
 
-O QUE MUDA
-- O checklist e o progresso do capítulo consideram missões, tarefas vinculadas à história e oportunidades com prazo.
-- Caiaque, bicicleta, academia e demais passeios continuam acessíveis no catálogo geral, na busca e nos filtros por categoria.
-- O convite de meditação na varanda e os veículos bônus da casa do Jason permanecem no capítulo 1.
-- Sugestões de exploração sem prazo saem dos passos do roteiro.
-- As fichas livres passam a mostrar “Catálogo geral”, em vez de serem apresentadas como tarefas de um capítulo.
+COMO APLICAR
+1. No GitHub Desktop, selecione Guia-GTA6 e use Repository > Show in Explorer.
+2. Extraia este ZIP em uma pasta temporária.
+3. Copie a pasta app, gradle.properties e NOVIDADES.md para a pasta do repositório.
+   Aceite mesclar as pastas e substituir os arquivos correspondentes.
+4. No GitHub Desktop, confira as alterações. Resumo sugerido:
+   Adiciona coleção Aparência e detalha os achados
+5. Clique em Commit to main e depois em Push origin.
+6. No site do repositório, abra Releases > Draft a new release.
+   Crie a tag v1.6.2 apontando para main e publique a versão.
+7. Aguarde o workflow "Gerar e publicar o APK" terminar na aba Actions.
+   O APK e version.json serão anexados à versão pelo GitHub.
 
-COMO APLICAR NO COMPUTADOR
-1. No GitHub Desktop, selecione Guia-GTA6 e a branch main.
-2. Abra Repository > Show in Explorer. Essa é a pasta do projeto.
-3. Guarde uma cópia dos cinco arquivos originais, para poder voltar atrás se precisar.
-4. Extraia este ZIP. Copie a pasta app, gradle.properties e NOVIDADES.md para a pasta do projeto, mesclando as pastas e substituindo os arquivos correspondentes. Não crie outra pasta app dentro da pasta app existente.
-5. No GitHub Desktop, deverão aparecer cinco arquivos alterados. Use o Summary: Corrige roteiro por capítulo. Clique em Commit to main e depois em Push origin.
-6. Abra History. Clique com o botão direito no commit mais recente > Create Tag. Digite v1.6.1 e confirme. Clique em Push origin para enviar a tag.
-7. No GitHub, acompanhe Actions > Gerar e publicar o APK. Espere a execução da tag v1.6.1 terminar com o sinal verde.
-8. Confira em https://github.com/BPVTh/Guia-GTA6/releases se a versão 1.6.1 contém Guia_de_Leonida.apk e version.json.
-9. No celular, abra Sobre o guia > Procurar atualização agora. Aceite baixar e confirme a instalação pelo Android.
+O QUE MUDOU
+- Nova coleção Aparência, acessível em Coleções e na tela inicial.
+- 71 fichas: 45 revistas detalhadas, 19 achados antes apenas no mapa
+  e 7 recompensas já existentes, sem duplicar o progresso delas.
+- Filtros: cabelos, barbas e bigodes, maquiagens, tatuagens, roupas,
+  bonés e chapéus, óculos e máscaras. Uma ficha com vários tipos aparece
+  nos filtros correspondentes, mas conta uma única vez no total da coleção.
+- As revistas explicam o local, como escanear e onde aplicar o visual.
+- Roupas e acessórios explicam a aquisição e conservação no guarda-roupa.
+- A venda temporária do capítulo 1 aparece também no roteiro.
+  Achados sem prazo de capítulo permanecem no catálogo geral.
+- As marcações e anotações existentes conservam os mesmos identificadores.
+  Achados já marcados no mapa são reconhecidos pelas novas fichas.
 
-ASSINATURA E PROGRESSO
-A automação existente usará a chave já cadastrada nos segredos do seu repositório.
-Não é preciso criar outra chave. O pacote não contém chaves nem senhas.
-Os identificadores das fichas, das etapas e o formato do progresso salvo foram mantidos.
-Antes de instalar qualquer atualização, você pode usar Exportar progresso como cópia de segurança.
+VERIFICAÇÃO
+Passaram os testes de carregamento dos scripts, filtros por tipo, busca,
+navegação/Voltar, pendentes, limpar filtros, abertura de ficha, vínculos do mapa,
+roteiro e persistência de marcações e anotações após reiniciar.
+O APK será compilado e assinado pelo GitHub usando os segredos já configurados.
 
-VERSÃO
-versaoCodigo=8
-versaoNome=1.6.1
-
-VALIDAÇÃO REALIZADA
-- Sintaxe dos scripts JavaScript e do conteúdo inline.
-- Carregamento dos scripts e interações em ambiente DOM de testes.
-- Presença dos 11 passeios no catálogo e ausência nos cinco checklists de capítulos.
-- Preservação das exceções do capítulo 1, dos filtros e das coleções.
-- Progresso de passeio não altera a contagem do capítulo.
-- Gravação e restauração de marcações, etapas e notas.
-- Os dados JSON originais das fichas permanecem iguais.
-O APK Android será compilado pelo seu GitHub Actions ao publicar a tag.
+SOBRE AS IMAGENS ENVIADAS
+As seis garagens estão cadastradas: Del Rio Boulevard (Vanessa), Scuttlebutt
+Drive, Southside Storage, Domestic Timbers, Diablo Roofing e McClane Garage.
+Algumas descrições do app ainda são resumidas. A imagem não serve como
+validação de códigos, vagas e recompensas; há divergências com os guias.
+Os segredos da primeira imagem estão apenas parcialmente representados.
+Esta atualização implementa a coleção Aparência; não acrescenta novos mistérios.

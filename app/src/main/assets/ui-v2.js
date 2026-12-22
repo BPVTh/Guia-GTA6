@@ -54,6 +54,8 @@
     }
   }
 
+  window.LEONIDA_APARENCIA?.apply(DATA, window.LEONIDA_CARTOGRAPHY);
+
   // Ficha repetida (a mesma variante aparece duas vezes): esconde a cópia sem local, se ela não tiver progresso
   {
     const i = DATA.entries.findIndex((e) => e.id === 'gta-weapon-marabunta-grande-hobo');
@@ -147,6 +149,11 @@
     [Number(n), new Set(spec.steps.flatMap((step) => step.ids || []))]));
   const chapterTaskCategories = new Set(['História', 'Missões secundárias', 'Perdíveis']);
   let chapterRouteFilter = null;
+  let coll = null;
+  let appearanceFilter = '';
+  const appearanceTypes = window.LEONIDA_APARENCIA?.types || {};
+  const appearanceMatches = (e, type = '') => Boolean(e.appearanceKind && (!type || (e.appearanceKinds || [e.appearanceKind]).includes(type)));
+  const appearanceEntries = (type = '') => DATA.entries.filter((e) => appearanceMatches(e, type));
   function isChapterRouteEntry(e, n) {
     if (!e || e.group !== 'completar' || e.kind === 'atlas' || e.catOrig === 'Metas dos 100%') return false;
     if (chapterRouteIds.get(n)?.has(e.id)) return true;
@@ -164,6 +171,7 @@
     if (e.vehiclePhoto) catHasPhoto.add(e.cat);
   }
   const GUIDES = [
+    { key: 'appearance', label: 'Aparência', icon: 'clothing', appearance: true },
     { key: 'fauna', label: 'Animais', icon: 'animal', view: 'fauna' },
     { key: 'goals', label: 'Metas dos 100%', icon: 'star', view: 'goals' },
     { key: 'atlas', label: 'Por região', icon: 'landmark', view: 'atlas' },
@@ -192,7 +200,7 @@
     ['Easter eggs', 'secret'], ['Acrobacias aéreas', 'air'], ['Saltos acrobáticos', 'parachute'],
     ['Cestas de basquete', 'basket'], ['Troféus e conquistas', 'star'], ['Cheats do modo história', 'game'],
   ].filter(([cat]) => catCount.has(cat)).map(([cat, icon]) => ({ key: cat, label: cat, icon }));
-  const ALL_COLLS = new Map([...GUIDES, ...COLLECTIBLES].filter((c) => c.view || catCount.has(c.key)).map((c) => [c.key, c]));
+  const ALL_COLLS = new Map([...GUIDES, ...COLLECTIBLES].filter((c) => c.view || c.appearance || catCount.has(c.key)).map((c) => [c.key, c]));
   const PLACES = [...catCount.keys()].filter((c) => groupFor(c) === 'lugares').sort((a, b) => a.localeCompare(b, 'pt-BR')).map((c) => ({ key: c, label: c, icon: 'pin', place: true }));
   const TIPS = [...catCount.keys()].filter((c) => groupFor(c) === 'dicas').sort((a, b) => a.localeCompare(b, 'pt-BR')).map((c) => ({ key: c, label: c.replace(/^Dicas: /, '').replace(/^./, (m) => m.toUpperCase()), icon: 'book', tip: true }));
   for (const c of [...PLACES, ...TIPS]) if (!ALL_COLLS.has(c.key)) ALL_COLLS.set(c.key, c);
@@ -203,7 +211,7 @@
     if (c.view === 'fauna') return [DATA.entries.filter((e) => e.animalSlot && animalStudied(e)).length, animalTotal()];
     if (c.view === 'goals') { const g = goalStats(); return [g.done, g.total]; }
     if (c.view === 'atlas') return null;
-    const list = DATA.entries.filter((e) => e.cat === c.key);
+    const list = c.appearance ? appearanceEntries() : DATA.entries.filter((e) => e.cat === c.key);
     return [list.filter(isDone).length, list.length];
   }
   function goalStats() {
@@ -351,7 +359,7 @@
   $('chapter').addEventListener('change', () => {
     if (chapterRouteFilter !== null) chapterRouteFilter = $('chapter').value === '' ? null : Number($('chapter').value);
   }, true);
-  $('clearFilters').addEventListener('click', () => { chapterRouteFilter = null; }, true);
+  $('clearFilters').addEventListener('click', () => { chapterRouteFilter = null; appearanceFilter = ''; }, true);
   $('clearFilters').addEventListener('click', () => setTimeout(refreshChips));
 
   // Uma ficha aberta por vez
@@ -421,6 +429,7 @@
   filtered = function () {
     const routeOnly = tab === 'catalog' && chapterRouteFilter !== null && !targetedEntryId;
     const list = origFiltered(routeOnly ? (e) => isChapterRouteEntry(e, chapterRouteFilter) : null);
+    if (!printMode && !targetedEntryId && tab === 'catalog' && coll === 'appearance') return list.filter((e) => appearanceMatches(e, appearanceFilter));
     if (printMode || targetedEntryId || tab !== 'catalog' || ui.showPlaces || $('category').value || $('search').value.trim()) return list;
     return list.filter((e) => e.group === 'completar');
   };
@@ -468,6 +477,7 @@
     $('sources').innerHTML = `<div class="intro"><h2>Sobre o guia</h2>
       <p>Tudo o que está no app funciona sem internet: fichas, explicações, roteiro, mapa, fotos dos veículos e o seu progresso. Nada aqui abre outro site ou aplicativo.</p>
       <h3>O que está incluído</h3><p>Roteiro dos cinco capítulos; lista da história; tarefas com prazo; ferramentas; as 35 metas dos 100%; os 80 desafios; as 66 armas comuns; os 13 desafios de corrida; as 9 gangues; as 6 mensagens em garrafas; 18 conjuntos de cartas; Ahol e murais 1010; operações criminosas; cofres e códigos; veículos e garagens; animais, pesca, caça, esportes e mistérios; lugares e serviços do mapa.</p>
+      <p>A coleção Aparência reúne estilos de revista, roupas e acessórios encontrados, com instruções de aquisição e aplicação. Os novos achados usam os pontos do Open GTA 6 Map, de fbritoferreira e colaboradores (https://github.com/fbritoferreira/gta6, CC BY 4.0), com tradução e instruções adaptadas.</p>
       <h3>Confiabilidade</h3><p>As informações foram reunidas de guias da comunidade e da imprensa, sem confirmação oficial da Rockstar. Quando os guias divergem, a ficha avisa e a regra é seguir o que o menu do seu jogo mostrar. Alguns códigos de cofre mudam a cada partida: nesses casos vale a pista do local.</p>
       <table><thead><tr><th>Tema</th><th>O que muda entre os guias</th><th>Como tratar</th></tr></thead><tbody>
       <tr><td>História</td><td>93 registros / 91 missões centrais</td><td>Os dois serviços opcionais do Billy ficam no checklist.</td></tr>
@@ -591,7 +601,6 @@
   $('atlas').before(atlasHead);
 
   /* ---------- 7. Navegação + histórico (botão voltar do Android) ---------- */
-  let coll = null;
   let cur = { v: 'map', coll: null };
   let fromPop = false;
   const SUBVIEWS = new Set(['fauna', 'goals', 'atlas', 'sources', 'search', 'contacts']);
@@ -601,6 +610,7 @@
   const toTop = () => window.scrollTo({ top: 0, behavior: 'instant' });
   browse = function (ch = '', region = '', cat = '', alerts = false) {
     coll = null;
+    appearanceFilter = '';
     chapterRouteFilter = ch !== '' && !region && !cat ? Number(ch) : null;
     if (chapterRouteFilter !== null) $('showStory').checked = true;
     const r = origBrowse(ch, region, cat, alerts);
@@ -608,7 +618,7 @@
     return r;
   };
   let guideSearch = null;
-  showGuideEntry = function (entry) { coll = null; chapterRouteFilter = null; guideSearch = entry.title; return origShowGuide(entry); };
+  showGuideEntry = function (entry) { coll = null; appearanceFilter = ''; chapterRouteFilter = null; guideSearch = entry.title; return origShowGuide(entry); };
   save = function () { origSave(); refreshHeader(); if (!home.hidden) drawHome(); if (!$('route').hidden) drawRoute(); };
 
   setTab = function (t) {
@@ -617,9 +627,9 @@
       guideSearch = null;
     }
     origSetTab(t);
-    const next = { v: t, coll: t === 'catalog' ? coll : null, target: t === 'catalog' && targetedEntryId ? targetedEntryId : '', contact: t === 'contacts' ? curContact : '', routeChapter: t === 'catalog' ? chapterRouteFilter : null };
+    const next = { v: t, coll: t === 'catalog' ? coll : null, appearanceType: t === 'catalog' && coll === 'appearance' ? appearanceFilter : '', target: t === 'catalog' && targetedEntryId ? targetedEntryId : '', contact: t === 'contacts' ? curContact : '', routeChapter: t === 'catalog' ? chapterRouteFilter : null };
     if (!fromPop) {
-      const same = next.v === cur.v && next.coll === cur.coll && next.target === cur.target && next.contact === cur.contact && next.routeChapter === cur.routeChapter;
+      const same = next.v === cur.v && next.coll === cur.coll && next.appearanceType === cur.appearanceType && next.target === cur.target && next.contact === cur.contact && next.routeChapter === cur.routeChapter;
       const sub = next.coll || next.target || SUBVIEWS.has(t);
       if (!same && (cur.v === 'home' || sub)) history.pushState(next, '');
       else history.replaceState(next, '');
@@ -628,21 +638,23 @@
     afterTab();
   };
 
-  function openColl(key) {
+  function openColl(key, type = '') {
     ensureColl(key);
     const c = ALL_COLLS.get(key);
     if (!c) return;
     if (chapterRouteFilter !== null) { chapterRouteFilter = null; $('chapter').value = ''; }
-    if (c.view) { coll = null; setTab(c.view); return; }
+    if (c.view) { coll = null; appearanceFilter = ''; setTab(c.view); return; }
     coll = key;
     $('clearFilters').click();
-    origBrowse('', '', key);
+    appearanceFilter = c.appearance && Object.hasOwn(appearanceTypes, type) ? type : '';
+    origBrowse('', '', c.appearance ? '' : key);
     toTop();
   }
   function go(v) {
     if (v === 'catalog') {
       if (chapterRouteFilter !== null) { chapterRouteFilter = null; $('chapter').value = ''; }
       if (coll) { coll = null; $('category').value = ''; }
+      appearanceFilter = '';
       targetedEntryId = '';
       catalogLimit = CATALOG_PAGE_SIZE;
     }
@@ -653,6 +665,12 @@
   document.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-v2-coll]');
     if (b) openColl(b.dataset.v2Coll);
+    const a = ev.target.closest('[data-v2-appearance]');
+    if (a) {
+      appearanceFilter = Object.hasOwn(appearanceTypes, a.dataset.v2Appearance) ? a.dataset.v2Appearance : '';
+      catalogLimit = CATALOG_PAGE_SIZE;
+      setTab('catalog');
+    }
     const f = ev.target.closest('[data-v2-entry]');
     if (f) { const e = byId.get(f.dataset.v2Entry); if (e) showGuideEntry(e); }
     const c = ev.target.closest('[data-v2-chapter]');
@@ -666,9 +684,9 @@
     const st = ev.state || { v: 'home' };
     fromPop = true;
     try {
-      if (st.coll) openColl(st.coll);
+      if (st.coll) openColl(st.coll, st.appearanceType || '');
       else if (st.v === 'catalog' && Number.isInteger(st.routeChapter)) browse(st.routeChapter);
-      else if (st.v === 'catalog') { coll = null; chapterRouteFilter = null; if (!st.target) targetedEntryId = ''; if ($('category').value && cur.coll) $('category').value = ''; setTab('catalog'); render(); }
+      else if (st.v === 'catalog') { coll = null; appearanceFilter = ''; chapterRouteFilter = null; if (!st.target) targetedEntryId = ''; if ($('category').value && cur.coll) $('category').value = ''; setTab('catalog'); render(); }
       else if (st.v === 'contacts') { curContact = st.contact || ''; setTab('contacts'); }
       else setTab(st.v);
     } finally { fromPop = false; }
@@ -722,6 +740,13 @@
   }
   function drawCatGuide() {
     const box = $('v2CatGuide');
+    if (cur.v === 'catalog' && coll === 'appearance' && !targetedEntryId) {
+      box.hidden = false;
+      document.body.classList.add('v2-hasguide');
+      const filters = [['', 'Todos'], ...Object.entries(appearanceTypes)];
+      box.innerHTML = `<strong>Achados de aparência</strong><p>Revistas desbloqueiam estilos para aplicar no salão ou no estúdio. Roupas e acessórios exigem coleta, compra ou recompensa: veja a condição de cada ficha e confirme no guarda-roupa. As oportunidades com prazo também aparecem no roteiro correspondente.</p><div class="v2-chipgrid" role="group" aria-label="Tipo de aparência">${filters.map(([type, label]) => `<button type="button" class="v2-chip ${type === appearanceFilter ? 'on' : ''}" data-v2-appearance="${esc(type)}" aria-pressed="${type === appearanceFilter}">${esc(label)} <small>${fmt(appearanceEntries(type).length)}</small></button>`).join('')}</div>`;
+      return;
+    }
     const cat = cur.v === 'catalog' && !targetedEntryId ? $('category').value : '';
     const g = cat ? guideFor(cat) : null;
     const grp = cat ? groupFor(cat) : '';
@@ -734,7 +759,8 @@
   function updateListSub() {
     const v = cur.v;
     const c = coll ? ALL_COLLS.get(coll) : null;
-    const p = v === 'fauna' ? collProgress(ALL_COLLS.get('fauna')) : v === 'goals' ? collProgress(ALL_COLLS.get('goals')) : c ? collProgress(c) : null;
+    let p = v === 'fauna' ? collProgress(ALL_COLLS.get('fauna')) : v === 'goals' ? collProgress(ALL_COLLS.get('goals')) : c ? collProgress(c) : null;
+    if (c?.appearance && appearanceFilter) { const list = appearanceEntries(appearanceFilter); p = [list.filter(isDone).length, list.length]; }
     const kind = c && (c.place ? 'lugares' : c.tip ? 'dicas' : '');
     if (kind) { $('v2ListSub').textContent = kind === 'lugares' ? `${fmt(catCount.get(c.key))} lugares no mapa` : `${fmt(catCount.get(c.key))} dicas para ler`; $('v2ListBar').hidden = true; return; }
     $('v2ListSub').textContent = p ? `${fmt(p[0])} de ${fmt(p[1])} concluídos` : targetedEntryId ? 'Aberta a partir do mapa' : chapterRouteFilter !== null ? 'Missões, tarefas vinculadas ao capítulo e oportunidades com prazo' : 'Todas as atividades, por região e capítulo';
@@ -765,7 +791,7 @@
     const going = DATA.entries.filter((e) => !isDone(e) && (stageCount(e) > 0 || (e.target > 0 && Number(state[e.id]?.count) > 0))).slice(0, 5);
     const done = DATA.entries.filter((e) => e.kind !== 'atlas' && e.group === 'completar' && isDone(e)).length;
     const row = (e, extra = '') => `<button type="button" class="v2-row" data-v2-entry="${e.id}"><span class="v2-row-text"><b>${esc(e.title)}</b><small>${extra || esc(e.region)}</small></span>${svg(ICON.chevron)}</button>`;
-    const featured = ['fauna', 'goals', 'Veículos', 'Cartas colecionáveis'].map((k) => ALL_COLLS.get(k)).filter(Boolean);
+    const featured = ['fauna', 'goals', 'Veículos', 'appearance'].map((k) => ALL_COLLS.get(k)).filter(Boolean);
     const fresh = !g.pct;
     home.innerHTML = `
       <button type="button" class="v2-searchbtn" data-v2-search>${svg(ICON.search)}<span>Buscar missões, locais, veículos…</span></button>
