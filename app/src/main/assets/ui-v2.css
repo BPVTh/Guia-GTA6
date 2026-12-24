@@ -22,8 +22,8 @@ body.v2 {
 }
 body.v2 main { padding: 0 14px 24px; max-width: 760px; }
 body.v2 .guide-nav, body.v2 .racing-shortcuts, body.v2 #listing > .toolbar, body.v2 .foot, body.v2 .guide-settings { display: none; }
-body.v2.v2-view-sources .foot, body.v2.v2-view-sources .guide-settings { display: grid; }
-body.v2.v2-view-sources .foot { display: block; }
+body.v2.v2-view-sources .guide-settings { display: grid; }
+body.v2.v2-view-sources .foot { display: none; }
 
 /* Botões e campos */
 body.v2 button { background: var(--s2); border: 1px solid transparent; border-radius: 12px; color: var(--text); min-height: 44px; padding: 10px 14px; font-weight: 600; }
@@ -54,7 +54,7 @@ body.v2 #v2More .v2-ico { stroke-width: 3.2; }
 .v2-bottom { display: none; }
 body.v2 .v2-bottom {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 1300;
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  display: grid; grid-template-columns: repeat(6, 1fr);
   height: var(--nav); padding: 6px 4px env(safe-area-inset-bottom, 0px);
   background: rgba(19, 13, 41, .97); backdrop-filter: blur(14px);
   border-top: 1px solid var(--line);
@@ -397,3 +397,39 @@ body.v2 .v2-cfoot { margin: 18px 2px 8px; font-size: .8rem; }
 body.v2 .v2-cchip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 5px 12px; margin: 6px 0 2px; border-radius: 16px; background: rgba(255,123,176,.14); color: var(--text); font-size: .8rem; font-weight: 500; }
 body.v2 .v2-cchip .v2-ico { width: 16px; height: 16px; }
 body.v2 .v2-cchip b { color: var(--pink); }
+body.v2 .v2-bottom button { font-size: .64rem; }
+body.v2 .v2-bottom button .v2-ico { width: 36px; padding: 3px 7px; }
+body.v2 .v2-cquick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+body.v2 .v2-cqbtn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; min-height: 0; border-radius: 14px; background: var(--s1); border: 1px solid var(--line); }
+body.v2 .v2-cqbtn b { font-size: .78rem; }
+body.v2 .v2-cqbtn small { font-size: .7rem; color: var(--muted); }
+
+/* Sobre o guia */
+body.v2 #sources { display: block; }
+body.v2 .v2-about-card { display: grid; grid-template-columns: 64px 1fr; gap: 12px 14px; align-items: center; padding: 16px; border-radius: 18px; background: linear-gradient(120deg, rgba(255,123,176,.16), rgba(188,145,250,.14)); border: 1px solid rgba(255,123,176,.28); margin: 8px 0 12px; }
+body.v2 .v2-about-logo { width: 64px; height: 64px; border-radius: 16px; }
+body.v2 .v2-about-card h2 { margin: 0; font-size: 1.15rem; }
+body.v2 .v2-about-ver { margin: 2px 0 0; font-weight: 700; color: var(--pink); }
+body.v2 .v2-about-card .v2-muted { margin: 2px 0 0; font-size: .8rem; }
+body.v2 .v2-verslot { grid-column: 1 / -1; }
+body.v2 .v2-verslot .lu-sobre { margin: 0; padding: 0; background: none; }
+body.v2 .v2-verslot .lu-sobre p { margin: 6px 0 0; font-size: .78rem; color: var(--muted); }
+body.v2 .v2-about { border-radius: 14px; background: var(--s1); border: 1px solid var(--line); margin: 0 0 8px; }
+body.v2 .v2-about > summary { padding: 14px 16px; font-weight: 700; cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 8px; }
+body.v2 .v2-about > summary::-webkit-details-marker { display: none; }
+body.v2 .v2-about > summary::after { content: '+'; margin-left: auto; color: var(--muted); font-weight: 400; }
+body.v2 .v2-about[open] > summary::after { content: '−'; }
+body.v2 .v2-about > summary small { font-weight: 400; color: var(--muted); font-size: .75rem; }
+body.v2 .v2-about-body { padding: 0 16px 14px; font-size: .9rem; line-height: 1.45; }
+body.v2 .v2-about-body ul { padding-left: 18px; margin: 6px 0; }
+body.v2 .v2-about-body table { width: 100%; font-size: .78rem; border-collapse: collapse; }
+body.v2 .v2-about-body td, body.v2 .v2-about-body th { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+body.v2 .v2-credits { list-style: none; padding: 0 !important; columns: 1; }
+body.v2 .v2-credits li { padding: 4px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; }
+body.v2 .v2-credits small { color: var(--muted); white-space: nowrap; }
+body.v2 .v2-credits-full li { display: block; font-size: .75rem; color: var(--muted); }
+body.v2 .v2-about-inner { background: var(--s2); margin-top: 10px; }
+body.v2 .v2-about-inner .v2-about-body { max-height: 50vh; overflow: auto; }
+
+body.v2 .v2-about-card { display: none; }
+body.v2.v2-view-sources .v2-about-card { display: grid; }

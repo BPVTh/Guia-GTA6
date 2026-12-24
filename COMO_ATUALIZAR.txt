@@ -1,46 +1,47 @@
-GUIA DE LEONIDA — ATUALIZAÇÃO DE APARÊNCIA 1.6.2
+GUIA DE LEONIDA — ATUALIZAÇÃO 1.6.4
 
 Este ZIP contém os arquivos atualizados do projeto, não o APK.
-Base: main do repositório BPVTh/Guia-GTA6, versão 1.6.1.
-Nova versão: 1.6.2 (código 9).
+Base: main do repositório BPVTh/Guia-GTA6, versão 1.6.3.
+Nova versão: 1.6.4 (código 11).
 
 COMO APLICAR
 1. No GitHub Desktop, selecione Guia-GTA6 e use Repository > Show in Explorer.
 2. Extraia este ZIP em uma pasta temporária.
-3. Copie a pasta app, gradle.properties e NOVIDADES.md para a pasta do repositório.
+3. Copie a pasta app, gradle.properties, NOVIDADES.md e este arquivo para a pasta do repositório.
    Aceite mesclar as pastas e substituir os arquivos correspondentes.
 4. No GitHub Desktop, confira as alterações. Resumo sugerido:
-   Adiciona coleção Aparência e detalha os achados
+   Contatos, pedidos, desafios detalhados e nova tela Sobre
 5. Clique em Commit to main e depois em Push origin.
 6. No site do repositório, abra Releases > Draft a new release.
-   Crie a tag v1.6.2 apontando para main e publique a versão.
+   Crie a tag v1.6.4 apontando para main e publique a versão.
 7. Aguarde o workflow "Gerar e publicar o APK" terminar na aba Actions.
-   O APK e version.json serão anexados à versão pelo GitHub.
+   O app no celular vai avisar da versão nova.
 
 O QUE MUDOU
-- Nova coleção Aparência, acessível em Coleções e na tela inicial.
-- 71 fichas: 45 revistas detalhadas, 19 achados antes apenas no mapa
-  e 7 recompensas já existentes, sem duplicar o progresso delas.
-- Filtros: cabelos, barbas e bigodes, maquiagens, tatuagens, roupas,
-  bonés e chapéus, óculos e máscaras. Uma ficha com vários tipos aparece
-  nos filtros correspondentes, mas conta uma única vez no total da coleção.
-- As revistas explicam o local, como escanear e onde aplicar o visual.
-- Roupas e acessórios explicam a aquisição e conservação no guarda-roupa.
-- A venda temporária do capítulo 1 aparece também no roteiro.
-  Achados sem prazo de capítulo permanecem no catálogo geral.
-- As marcações e anotações existentes conservam os mesmos identificadores.
-  Achados já marcados no mapa são reconhecidos pelas novas fichas.
+- Barra de baixo com a aba Contatos. No Início, a seção "Quem dá missão"
+  mostra Moses, Randy, Kenton, Bret, Papa AudaCity, Yasmani, Wyman e Tyrone.
+- Cada ficha de missão ou pedido mostra "Entregue por" ou "Pedido de", com atalho para o contato.
+- Moses: as 7 fichas de carros ganharam a ordem, o local exato e como tirar o carro (código 2727 do Vamos etc.).
+- Randy: 15 carros da lista (8 fichas novas) com local e pagamento, e 5 pedidos extras.
+- Bret: 15 fichas novas, uma por lista de alvos, com animais, arma, pagamento e os pontos do mapa.
+- Desafios: as 8 fichas de 10 itens viraram 80 fichas, uma por desafio, com filtro por grupo.
+  O que já estava marcado nas fichas antigas é levado para as novas.
+- Nova coleção "Videogames do jogo": os 4 jogos (Tenebrae Lux, Street Trash III,
+  Time Jackers: Rewind e Bang For Your Buck) com onde jogar, controles, como vencer e recompensa.
+  As 31 máquinas de fliperama do mapa agora levam à ficha do jogo.
+- Sobre: versão do app no topo com o botão de atualização; "O que tem no guia",
+  "Confiabilidade", "Créditos" (agrupados por site) e "Aviso legal" abrem e fecham.
+
+ARQUIVOS NOVOS
+app/src/main/assets/pedidos.js
+app/src/main/assets/desafios.js
+app/src/main/assets/mapa-ligacoes.js
+
+ARQUIVOS ALTERADOS
+app/src/main/assets/index.html, ui-v2.js, ui-v2.css, guias.js, contatos.js, atualizacao.js
+gradle.properties, NOVIDADES.md
 
 VERIFICAÇÃO
-Passaram os testes de carregamento dos scripts, filtros por tipo, busca,
-navegação/Voltar, pendentes, limpar filtros, abertura de ficha, vínculos do mapa,
-roteiro e persistência de marcações e anotações após reiniciar.
-O APK será compilado e assinado pelo GitHub usando os segredos já configurados.
-
-SOBRE AS IMAGENS ENVIADAS
-As seis garagens estão cadastradas: Del Rio Boulevard (Vanessa), Scuttlebutt
-Drive, Southside Storage, Domestic Timbers, Diablo Roofing e McClane Garage.
-Algumas descrições do app ainda são resumidas. A imagem não serve como
-validação de códigos, vagas e recompensas; há divergências com os guias.
-Os segredos da primeira imagem estão apenas parcialmente representados.
-Esta atualização implementa a coleção Aparência; não acrescenta novos mistérios.
+Testado no tamanho de celular: Início, aba Contatos, páginas do Randy, Moses e Bret,
+fichas das listas do Bret, filtro e fichas dos desafios, tela Sobre e o aviso de atualização,
+sem erros de script.

@@ -114,8 +114,18 @@
 
   /* Botão "Procurar atualização" na tela Sobre o guia */
   function secaoSobre() {
-    const alvo = document.getElementById('sources');
+    const slot = document.getElementById('v2VerSlot');
+    const alvo = slot || document.getElementById('sources');
     if (!alvo || alvo.querySelector('.lu-sobre')) return;
+    if (slot) {
+      const box = document.createElement('div');
+      box.className = 'lu-sobre lu-slot';
+      box.innerHTML = temAtualizador ? '<button type="button">Procurar atualização</button><p>Com internet, o app também confere sozinho e avisa quando sai versão nova.</p>' : '<p>Esta instalação não tem o atualizador.</p>';
+      const bt = box.querySelector('button');
+      if (bt) bt.onclick = () => { manual = true; nativo.checkUpdate(true); };
+      slot.append(box);
+      return;
+    }
     const versao = temAtualizador && nativo.appVersion ? nativo.appVersion() : '';
     const box = document.createElement('div');
     box.className = 'lu-sobre';

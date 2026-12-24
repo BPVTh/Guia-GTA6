@@ -152,6 +152,8 @@
   let chapterRouteFilter = null;
   let coll = null;
   let appearanceFilter = '';
+  let challengeFilter = '';
+  const CHALLENGE_GROUPS = ['Combate', 'Crimes', 'Exploração', 'Condicionamento', 'Compras', 'Esportes', 'Sobrevivência', 'Veículos'];
   const appearanceTypes = window.LEONIDA_APARENCIA?.types || {};
   const appearanceMatches = (e, type = '') => Boolean(e.appearanceKind && (!type || (e.appearanceKinds || [e.appearanceKind]).includes(type)));
   const appearanceEntries = (type = '') => DATA.entries.filter((e) => appearanceMatches(e, type));
@@ -189,6 +191,8 @@
     { key: 'Armas comuns', label: 'Armas comuns', icon: 'target' },
     { key: 'Armas únicas', label: 'Armas únicas', icon: 'target' },
     { key: 'Estranhos e Malucos', label: 'Estranhos e Malucos', icon: 'star' },
+    { key: 'Videogames do jogo', label: 'Videogames do jogo', icon: 'star' },
+    { key: 'Edição Ultimate', label: 'Edição Ultimate', icon: 'star' },
     { key: 'Gangues', label: 'Gangues', icon: 'skull' },
     { key: 'Operações criminosas', label: 'Operações criminosas', icon: 'skull' },
     { key: 'Bancos', label: 'Bancos', icon: 'safe' },
@@ -245,6 +249,7 @@
     <button type="button" data-v2-go="map">${svg(ICON.map)}<span>Mapa</span></button>
     <button type="button" data-v2-go="catalog">${svg(ICON.list)}<span>Checklist</span></button>
     <button type="button" data-v2-go="route">${svg(ICON.route)}<span>Roteiro</span></button>
+    <button type="button" data-v2-go="contacts">${svg(ICON.people)}<span>Contatos</span></button>
     <button type="button" data-v2-go="collections">${svg(ICON.grid)}<span>Coleções</span></button>
   </div>`);
   document.body.append(bottom);
@@ -434,6 +439,7 @@
     const routeOnly = tab === 'catalog' && chapterRouteFilter !== null && !targetedEntryId;
     const list = origFiltered(routeOnly ? (e) => isChapterRouteEntry(e, chapterRouteFilter) : null);
     if (!printMode && !targetedEntryId && tab === 'catalog' && coll === 'appearance') return list.filter((e) => appearanceMatches(e, appearanceFilter));
+    if (!printMode && !targetedEntryId && tab === 'catalog' && challengeFilter && $('category').value === 'Desafios') return list.filter((e) => e.challengeGroup === challengeFilter);
     const subset = ALL_COLLS.get(coll)?.subset;
     if (!printMode && !targetedEntryId && tab === 'catalog' && subset) return list.filter((e) => e[subset]);
     if (printMode || targetedEntryId || tab !== 'catalog' || ui.showPlaces || $('category').value || $('search').value.trim()) return list;
@@ -486,22 +492,50 @@
     .replace(' As quantidades abaixo representam o catálogo da fonte na data da consulta.', '')
     .replace(/<div class="intro"><strong>As seis grandes regiões<\/strong>[\s\S]*$/, '');
   renderSources = function () {
-    const titles = [...new Set(Object.values(DATA.sources).map((x) => x.title.split(' — ')[0].split(' - ')[0].trim()))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-    $('sources').innerHTML = `<div class="intro"><h2>Sobre o guia</h2>
-      <p>Tudo o que está no app funciona sem internet: fichas, explicações, roteiro, mapa, fotos dos veículos e o seu progresso. Nada aqui abre outro site ou aplicativo.</p>
-      <h3>O que está incluído</h3><p>Roteiro dos cinco capítulos; lista da história; tarefas com prazo; ferramentas; as 35 metas dos 100%; os 80 desafios; as 66 armas comuns; os 13 desafios de corrida; as 9 gangues; as 6 mensagens em garrafas; 18 conjuntos de cartas; Ahol e murais 1010; operações criminosas; cofres e códigos; veículos e garagens; animais, pesca, caça, esportes e mistérios; lugares e serviços do mapa.</p>
-      <p>A coleção Aparência reúne estilos de revista, roupas e acessórios encontrados, com instruções de aquisição e aplicação. Os novos achados usam os pontos do Open GTA 6 Map, de fbritoferreira e colaboradores (https://github.com/fbritoferreira/gta6, CC BY 4.0), com tradução e instruções adaptadas.</p>
-      <p>Missões secretas e encontros aleatórios têm condições, localidades, desfechos e avisos de perda. As posições vinculadas usam a mesma cartografia licenciada; as instruções foram reescritas e revisadas em 21/12/2026. Recompensas variáveis e requisitos sem confirmação entre os guias são identificados nas fichas.</p>
-      <h3>Confiabilidade</h3><p>As informações foram reunidas de guias da comunidade e da imprensa, sem confirmação oficial da Rockstar. Quando os guias divergem, a ficha avisa e a regra é seguir o que o menu do seu jogo mostrar. Alguns códigos de cofre mudam a cada partida: nesses casos vale a pista do local.</p>
-      <table><thead><tr><th>Tema</th><th>O que muda entre os guias</th><th>Como tratar</th></tr></thead><tbody>
-      <tr><td>História</td><td>93 registros / 91 missões centrais</td><td>Os dois serviços opcionais do Billy ficam no checklist.</td></tr>
-      <tr><td>Ouros de corrida</td><td>10 de 13 ou 30</td><td>Use o número do menu do seu jogo.</td></tr>
-      <tr><td>Moses</td><td>Seis ou sete carros</td><td>As sete entregas estão listadas; confira no menu.</td></tr>
-      <tr><td>Kenton</td><td>Conjuntos e pontos de mergulho contados de formas diferentes</td><td>Não some naufrágios e conjuntos no mesmo contador.</td></tr>
-      <tr><td>Meditação</td><td>A cena da varanda só existe no capítulo 1</td><td>Para os 100% bastam 15 das 18 sessões.</td></tr>
-      </tbody></table>
-      <h3>Créditos</h3><p>Conteúdo reunido de: ${titles.map(esc).join(', ')}. Cartografia: Open GTA 6 Map e colaboradores (licença CC BY 4.0). Pesquisa atualizada em ${esc(DATA.updated || '')}.</p>
-      <p class="mini">GTA VI, Grand Theft Auto e Rockstar Games pertencem aos seus titulares. Guia independente, sem vínculo com a Rockstar.</p></div>`;
+    const ver = (() => { try { return window.LeonidaAtualizador?.appVersion?.() || ''; } catch { return ''; } })();
+    const hosts = new Map();
+    for (const x of Object.values(DATA.sources || {})) {
+      let h = '';
+      try { h = new URL(x.url).hostname.replace(/^www\./, ''); } catch { h = (x.title || '').split(' — ')[0]; }
+      if (!hosts.has(h)) hosts.set(h, []);
+      hosts.get(h).push(x.title || h);
+    }
+    const sites = [...hosts.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+    const total = Object.keys(DATA.sources || {}).length;
+    const fmtDate = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : (d || ''); };
+    const sec = (title, body, open = false) => `<details class="v2-about"${open ? ' open' : ''}><summary>${title}</summary><div class="v2-about-body">${body}</div></details>`;
+    $('sources').innerHTML = `<div class="v2-about-card">
+        <img src="launcher.png" alt="" class="v2-about-logo">
+        <div><h2>Guia de Leonida</h2><p class="v2-about-ver">${ver ? `Versão ${esc(ver)}` : 'Versão do navegador (teste)'}</p><p class="v2-muted">Dados revisados em ${esc(fmtDate(DATA.updated))}</p></div>
+        <div id="v2VerSlot" class="v2-verslot"></div>
+      </div>
+      ${sec('Sobre o app', `<p>Guia para completar GTA VI: checklist, mapa, roteiro dos capítulos, contatos e coleções. Tudo funciona sem internet, inclusive o seu progresso. Nada aqui abre outro site ou aplicativo; só a procura por atualização usa a internet, e só quando ela existe.</p><p>Criado por Henri “BPVTh” Adso.</p>`, true)}
+      ${sec('O que tem no guia', `<ul>
+        <li>Roteiro dos cinco capítulos, com os itens que se perdem em cada um.</li>
+        <li>As missões da história e quem entrega cada uma.</li>
+        <li>Contatos: os pedidos do Moses (7 carros), do Randy (15 carros e extras), do Bret (15 listas de caça), do Kenton (naufrágios e tesouros), do Wyman, do Yasmani, do Tyrone, do Papa AudaCity e dos outros.</li>
+        <li>Os 80 desafios, um por ficha, com local e passo a passo.</li>
+        <li>As 35 metas dos 100%, armas (comuns, únicas e variantes), veículos com fotos, animais, pesca, caça, cartas, garrafas, gangues, operações criminosas, bancos, cofres, aparência, encontros e missões secretas.</li>
+        <li>Lugares e serviços do mapa (lojas, academias, oficinas, postos).</li></ul>`)}
+      ${sec('Confiabilidade', `<p>As informações vêm de guias da comunidade e da imprensa, sem confirmação oficial da Rockstar. Quando os guias discordam, a ficha avisa; vale sempre o que o menu do seu jogo mostrar. Alguns códigos de cofre mudam a cada partida: nesses casos vale a pista do local.</p>
+        <table><thead><tr><th>Tema</th><th>O que muda entre os guias</th><th>Como tratar</th></tr></thead><tbody>
+        <tr><td>História</td><td>93 registros / 91 missões centrais</td><td>Os dois serviços opcionais do Billy ficam no checklist.</td></tr>
+        <tr><td>Ouros de corrida</td><td>10 de 13 ou 30</td><td>Use o número do menu do seu jogo.</td></tr>
+        <tr><td>Moses</td><td>Seis ou sete carros</td><td>As sete entregas estão listadas, contando o Crawler da história.</td></tr>
+        <tr><td>Randy</td><td>15 a 22 carros</td><td>São 15 na lista; o resto são pedidos extras, listados à parte.</td></tr>
+        <tr><td>Kenton</td><td>Conjuntos e pontos de mergulho contados de formas diferentes</td><td>Não some naufrágios e conjuntos no mesmo contador.</td></tr>
+        <tr><td>Desafios</td><td>“Pé embaixo”: 2 minutos ou 2 milhas</td><td>Faça o mais longo e confira no menu.</td></tr>
+        </tbody></table>`)}
+      ${sec(`Créditos <small>${fmt(total)} páginas de ${fmt(sites.length)} sites</small>`, `<p>Conteúdo reunido, traduzido e reescrito a partir destes sites:</p>
+        <ul class="v2-credits">${sites.map(([h, list]) => `<li><b>${esc(h)}</b> <small>${fmt(list.length)} ${list.length === 1 ? 'página' : 'páginas'}</small></li>`).join('')}</ul>
+        <p>Cartografia e pontos do mapa: Open GTA 6 Map, de fbritoferreira e colaboradores (licença CC BY 4.0). Mapa feito com Leaflet.</p>
+        <details class="v2-about v2-about-inner"><summary>Lista completa das páginas</summary><div class="v2-about-body"><ul class="v2-credits v2-credits-full">${sites.map(([h, list]) => list.map((t) => `<li>${esc(t)}</li>`).join('')).join('')}</ul></div></details>`)}
+      ${sec('Aviso legal', `<p>GTA VI, Grand Theft Auto e Rockstar Games pertencem aos seus titulares. Guia independente, sem vínculo com a Rockstar. Nomes de conteúdo do jogo foram mantidos para facilitar a busca no jogo.</p>`)}`;
+    // O cartão da versão vai para o topo da tela, acima do progresso
+    document.querySelectorAll('.v2-about-card.v2-moved').forEach((x) => x.remove());
+    const card = $('sources').querySelector('.v2-about-card');
+    const settings = document.querySelector('.guide-settings');
+    if (card && settings) { card.classList.add('v2-moved'); settings.before(card); }
   };
   renderSources();
   document.querySelector('.map-credit').textContent = 'Cartografia e pontos: Open GTA 6 Map e colaboradores (licença CC BY 4.0). Visualização e filtros adaptados.';
@@ -608,6 +642,7 @@
   /* ---------- 6. Mais (progresso, backup, fontes) ---------- */
   const settings = document.querySelector('.guide-settings');
   $('sources').before(h('<div class="v2-titles v2-pagehead v2-more-head"><h2>Progresso e sobre o guia</h2><p>Backup do progresso, o que o guia inclui e créditos</p></div>'), settings);
+  { const card = document.querySelector('.v2-about-card'); if (card) settings.before(card); }
   $('guideProgress').open = true;
   $('v2More').addEventListener('click', () => setTab('sources'));
   const atlasHead = h(`<div class="v2-titlebar v2-atlas-head"><button type="button" class="v2-icon-btn" aria-label="Voltar">${svg(ICON.back)}</button><div class="v2-titles"><h2>Por região</h2><p>Explore um condado por vez</p></div></div>`);
@@ -665,6 +700,7 @@
     toTop();
   }
   function go(v) {
+    if (v === 'contacts') curContact = '';
     if (v === 'catalog') {
       if (chapterRouteFilter !== null) { chapterRouteFilter = null; $('chapter').value = ''; }
       if (coll) { coll = null; $('category').value = ''; }
@@ -722,7 +758,7 @@
 
   function navKey() {
     if (cur.v === 'catalog') return coll ? 'collections' : 'catalog';
-    if (['fauna', 'goals', 'atlas', 'collections', 'contacts'].includes(cur.v)) return 'collections';
+    if (['fauna', 'goals', 'atlas', 'collections'].includes(cur.v)) return 'collections';
     if (cur.v === 'search') return 'home';
     return cur.v;
   }
@@ -789,8 +825,21 @@
     box.hidden = !text;
     document.body.classList.toggle('v2-hasguide', Boolean(text));
     if (text) box.innerHTML = `<strong>Como fazer</strong><p>${esc(text)}</p>${g?.meta ? `<span class="v2-meta">Conta para os 100% · ${esc(g.meta)}</span>` : grp === 'lugares' ? '<span class="v2-meta v2-meta-off">Não conta para os 100%</span>' : ''}`;
+    if (text && cat === 'Desafios') {
+      const all = DATA.entries.filter((e) => e.challengeGroup);
+      const chip = (gname, label) => { const l = gname ? all.filter((e) => e.challengeGroup === gname) : all; return `<button type="button" class="v2-chip ${gname === challengeFilter ? 'on' : ''}" data-v2-chal="${esc(gname)}" aria-pressed="${gname === challengeFilter}">${esc(label)} <small>${fmt(l.filter(isDone).length)}/${fmt(l.length)}</small></button>`; };
+      box.innerHTML += `<div class="v2-chipgrid" role="group" aria-label="Grupo de desafios">${chip('', 'Todos')}${CHALLENGE_GROUPS.map((x) => chip(x, x)).join('')}</div>`;
+    }
   }
-  $('category').addEventListener('change', () => setTimeout(drawCatGuide));
+  $('category').addEventListener('change', () => { challengeFilter = ''; setTimeout(drawCatGuide); });
+  document.addEventListener('click', (ev) => {
+    const c = ev.target.closest('[data-v2-chal]');
+    if (!c) return;
+    challengeFilter = c.dataset.v2Chal;
+    catalogLimit = CATALOG_PAGE_SIZE;
+    render();
+    drawCatGuide();
+  });
   function updateListSub() {
     const v = cur.v;
     const c = coll ? ALL_COLLS.get(coll) : null;
@@ -853,13 +902,14 @@
         </div>
       </section>
       <section class="v2-block">
+        <div class="v2-block-head"><h3>Quem dá missão</h3><button type="button" class="v2-link" data-v2-contact="">Ver todos</button></div>
+        ${window.v2QuickContacts ? window.v2QuickContacts() : ''}
+      </section>
+      <section class="v2-block">
         <div class="v2-block-head"><h3>Não perca</h3><small>${alerts.length ? `${alerts.length} pendente${alerts.length > 1 ? 's' : ''}` : ''}</small></div>
         ${alerts.length ? `<div class="v2-rows v2-alerts">${alerts.slice(0, 6).map((e) => row(e, esc(e.alert))).join('')}</div>${alerts.length > 6 ? `<button type="button" class="v2-link" data-alerts="${n}">Ver os ${alerts.length} alertas</button>` : ''}` : '<p class="v2-empty">Nenhum item perdível pendente neste capítulo.</p>'}
       </section>
       ${going.length ? `<section class="v2-block"><div class="v2-block-head"><h3>Continuar</h3></div><div class="v2-rows">${going.map((e) => row(e, e.target ? `${fmt(state[e.id]?.count || 0)} / ${fmt(e.target)}` : `${stageCount(e)} de ${(e.steps || []).length} etapas`)).join('')}</div></section>` : ''}
-      <section class="v2-block">
-        <button type="button" class="v2-ctile" data-v2-contact=""><span class="v2-cava v2-cava-big">${svg(ICON.people)}</span><span class="v2-row-text"><b>Contatos e missões</b><small>Quem entrega cada missão, os pedidos de carros, os naufrágios do Kenton e mais</small></span>${svg(ICON.chevron)}</button>
-      </section>
       <section class="v2-block">
         <div class="v2-block-head"><h3>Coleções</h3><button type="button" class="v2-link" data-v2-go-colls>Ver todas</button></div>
         <div class="v2-tiles">${featured.map(tileHTML).join('')}</div>
@@ -1098,6 +1148,8 @@
     const b = ev.target.closest('[data-v2-contact]');
     if (b && !b.closest('[data-v2-cback]')) { ev.preventDefault(); openContact(b.dataset.v2Contact); }
   });
+  const QUICK = ['moses', 'randy', 'kenton', 'bret', 'audacity', 'yasmani', 'wyman', 'tyrone'];
+  window.v2QuickContacts = () => `<div class="v2-cquick">${QUICK.map((k) => contactByKey.get(k)).filter(Boolean).map((c) => { const [d, t] = contactProgress(c); return `<button type="button" class="v2-cqbtn" data-v2-contact="${esc(c.key)}">${avatar(c)}<b>${esc(c.name.split(' ')[0])}</b><small>${d}/${t}</small></button>`; }).join('')}</div>`;
   // Na ficha: quem entrega a missão
   {
     const prev = card;
@@ -1105,7 +1157,9 @@
       let html = prev(e);
       const k = contactOfEntry.get(e.id);
       const c = k && contactByKey.get(k);
-      if (c) html = html.replace('<div class="tags">', `<button type="button" class="v2-cchip" data-v2-contact="${esc(c.key)}">${svg(ICON.people)}<span>Entregue por <b>${esc(c.name)}</b></span></button><div class="tags">`);
+      if (c) html = html.replace('<div class="tags">', `<button type="button" class="v2-cchip" data-v2-contact="${esc(c.key)}">${svg(ICON.people)}<span>${e.cat === 'História' || /Missões/.test(e.cat) ? 'Entregue por' : 'Pedido de'} <b>${esc(c.name)}</b></span></button><div class="tags">`);
+      const pts = (e.relatedPoints || []).map((id) => byId.get(id)).filter(Boolean);
+      if (pts.length) html = html.replace('<label class="label" for="note-', `<details class="v2-howto"${e.relatedOpen ? ' open' : ''}><summary><strong>${esc(e.relatedTitle || 'Onde achar no mapa')} (${pts.length})</strong></summary><p>${esc(e.relatedNote || 'Pontos onde o animal já foi visto. Toque para abrir a ficha e o mapa.')}</p><div class="v2-chipgrid">${pts.map((x) => `<button type="button" class="v2-chip" data-v2-entry="${esc(x.id)}">${esc(x.title)}</button>`).join('')}</div></details><label class="label" for="note-`);
       return html;
     };
   }
