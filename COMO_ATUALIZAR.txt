@@ -36,6 +36,7 @@ ARQUIVOS NOVOS
 app/src/main/assets/pedidos.js
 app/src/main/assets/desafios.js
 app/src/main/assets/corridas.js
+app/src/main/assets/duplicadas.js
 app/src/main/assets/mapa-ligacoes.js
 
 ARQUIVOS ALTERADOS
