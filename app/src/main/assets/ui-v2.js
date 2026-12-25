@@ -440,6 +440,7 @@
     const list = origFiltered(routeOnly ? (e) => isChapterRouteEntry(e, chapterRouteFilter) : null);
     if (!printMode && !targetedEntryId && tab === 'catalog' && coll === 'appearance') return list.filter((e) => appearanceMatches(e, appearanceFilter));
     if (!printMode && !targetedEntryId && tab === 'catalog' && challengeFilter && $('category').value === 'Desafios') return list.filter((e) => e.challengeGroup === challengeFilter);
+    if (!printMode && !targetedEntryId && tab === 'catalog' && challengeFilter && /^(Corridas|Desafios de corrida)$/.test($('category').value)) return list.filter((e) => e.raceGroup === challengeFilter || e.raceSeries === challengeFilter);
     const subset = ALL_COLLS.get(coll)?.subset;
     if (!printMode && !targetedEntryId && tab === 'catalog' && subset) return list.filter((e) => e[subset]);
     if (printMode || targetedEntryId || tab !== 'catalog' || ui.showPlaces || $('category').value || $('search').value.trim()) return list;
@@ -829,6 +830,16 @@
       const all = DATA.entries.filter((e) => e.challengeGroup);
       const chip = (gname, label) => { const l = gname ? all.filter((e) => e.challengeGroup === gname) : all; return `<button type="button" class="v2-chip ${gname === challengeFilter ? 'on' : ''}" data-v2-chal="${esc(gname)}" aria-pressed="${gname === challengeFilter}">${esc(label)} <small>${fmt(l.filter(isDone).length)}/${fmt(l.length)}</small></button>`; };
       box.innerHTML += `<div class="v2-chipgrid" role="group" aria-label="Grupo de desafios">${chip('', 'Todos')}${CHALLENGE_GROUPS.map((x) => chip(x, x)).join('')}</div>`;
+    }
+    if (text && (cat === 'Corridas' || cat === 'Desafios de corrida')) {
+      const all = DATA.entries.filter((e) => e.cat === cat);
+      const chip = (gname, label, key) => { const l = gname ? all.filter((e) => e[key] === gname) : all; if (gname && !l.length) return ''; return `<button type="button" class="v2-chip ${gname === challengeFilter ? 'on' : ''}" data-v2-chal="${esc(gname)}" aria-pressed="${gname === challengeFilter}">${esc(label)} <small>${fmt(l.filter(isDone).length)}/${fmt(l.length)}</small></button>`; };
+      const ORD = window.LEONIDA_RACE_GROUPS || []; const minT = (key, v) => all.filter((e) => e[key] === v).map((e) => e.title).sort()[0] || '';
+      const lugares = [...new Set(all.map((e) => e.raceGroup).filter(Boolean))].sort((a, b) => (ORD.indexOf(a) + 1 || 99) - (ORD.indexOf(b) + 1 || 99) || minT('raceGroup', a).localeCompare(minT('raceGroup', b)));
+      box.innerHTML += `<div class="v2-chipgrid" role="group" aria-label="Lugar">${chip('', 'Todas', 'raceGroup')}${lugares.map((x) => chip(x, x.replace(/ \(.*\)$/, ''), 'raceGroup')).join('')}</div>`;
+      const curLugar = all.find((e) => e.raceGroup === challengeFilter || e.raceSeries === challengeFilter)?.raceGroup;
+      const series = [...new Set(all.filter((e) => e.raceGroup === curLugar).map((e) => e.raceSeries).filter(Boolean))].sort((a, b) => minT('raceSeries', a).localeCompare(minT('raceSeries', b)));
+      if (series.length > 1) box.innerHTML += `<div class="v2-chipgrid" role="group" aria-label="Série">${series.map((x) => chip(x, x, 'raceSeries')).join('')}</div>`;
     }
   }
   $('category').addEventListener('change', () => { challengeFilter = ''; setTimeout(drawCatGuide); });
