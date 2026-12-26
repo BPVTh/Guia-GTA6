@@ -96,12 +96,98 @@
   }
   const s4 = find('e0245'); if (s4) s4.title = 'Estúdio Sound4Sound';
 
+  /* Operações: nome em português e sem o nome da gangue na frente (a gangue fica nos dados) */
+  const OP_PT = {
+    e0229: 'Cabanas de pesca', e0230: 'Parque de Trailers Sunrise', e0231: 'Hotel Manatee', e0233: 'Depósito June',
+    e0234: 'Motel La Cascara', e0236: 'Depósito clandestino', e0237: 'Ferro-velho da Oficina Nova', e0238: 'Plantação de maconha',
+    e0240: 'Casa segura em Watson Bay', e0241: 'Laboratório de metanfetamina Farm Fix', e0242: 'Esconderijo dos motoqueiros',
+    e0243: 'Garagem Hog Stars', e0244: 'Materiais de Construção Irons', e0246: 'Boca de fumo em La Perle',
+    e0247: 'Comércio ilegal de tênis', e0249: 'Apartamentos Parlor', e0250: 'Boca de fumo no Lado Sul',
+    e0251: 'Centro comunitário Kamar Devon', e0255: 'Fachada de animais exóticos', e0260: 'Fachada de importação de charutos',
+    e0261: 'Depósito e Logísticas Chatfield', e0264: 'Fachada de metanfetamina no posto', e0266: 'Sala dos fundos de fachada para maconha',
+    e0267: 'Hangar de barcos da Mineradora Carter', e0268: 'Depósito de mercadorias ilícitas',
+  };
+  const GANG_OPS = [
+    ['Kingfishers', 229, 231], ['Kolt & Associates', 232, 236], ['M7', 237, 238], ['La Polilla Negra', 239, 240],
+    ['Final Chapter', 241, 244], ['San4San', 245, 249], ['PTT Youngin$', 250, 251], ['Irmãos Guardia', 252, 254],
+    ['Outros criminosos', 255, 267], ['PTT Youngin$', 268, 268],
+  ];
+  window.LEONIDA_OP_GROUPS = ['Kingfishers', 'Kolt & Associates', 'M7', 'La Polilla Negra', 'Final Chapter', 'San4San', 'PTT Youngin$', 'Irmãos Guardia', 'Outros criminosos'];
+  for (const e of DATA.entries.filter((x) => x.cat === 'Operações criminosas')) {
+    const n = /^e0(\d+)$/.test(e.id) ? Number(e.id.slice(2)) : 0;
+    const g = (GANG_OPS.find(([, a, b]) => n >= a && n <= b) || [])[0];
+    if (!g) continue;
+    e.raceGroup = g;
+    e.facts = Object.assign({}, e.facts || {}, { Gangue: g });
+    if (!e.nameEN && OP_PT[e.id]) e.nameEN = e.title;
+    if (OP_PT[e.id]) e.title = OP_PT[e.id];
+    e.searchAlias = [e.searchAlias, e.nameEN, g].filter(Boolean).join(' ');
+  }
+  // O depósito da PTT Youngin$ é a operação exclusiva da Edição Ultimate
+  merge('e0268', ['x-ult-ptt'], { edition: 'Ultimate' });
+  const ptt = find('e0268');
+  if (ptt) { ptt.title = 'Depósito de mercadorias ilícitas (Edição Ultimate)'; ptt.facts = Object.assign({}, ptt.facts, { 'Edição': 'Só na Ultimate' }); }
+
+  /* Cofres: o código (Cofres e códigos) e o ponto do mapa (Cofres) eram o mesmo cofre */
+  [
+    ['gta-poi-edxbd2sy', 'e0272'], ['gta-poi-z8pnkg9b', 'e0273'], ['gta-poi-yz1e17yb', 'e0274'], ['gta-poi-wgasx43s', 'e0276'],
+    ['gta-poi-hdagaws2', 'e0277'], ['gta-poi-xwk72183', 'e0278'], ['gta-poi-dkpb5238', 'e0280'], ['gta-poi-bz9ztkt9', 'e0281'],
+    ['gta-poi-bc7nw3dc', 'e0282'], ['gta-poi-x9cjaqs3', 'e0283'], ['gta-poi-tvaeqqck', 'e0284'], ['gta-poi-hwkajh0z', 'e0285'],
+    ['gta-poi-nc3fg4q7', 'e0286'], ['gta-poi-y0aq56x4', 'e0287'], ['gta-poi-smz76907', 'e0290'], ['gta-poi-bb90ht1b', 'e0298'],
+    ['gta-poi-xztf4dg1', 'e0306'], ['gta-poi-jcjv2gvz', 'e0320'],
+  ].forEach(([k, d]) => merge(k, [d]));
+  const SAFE_PT = {
+    'gta-poi-xwk72183': 'Cofre: Casa segura em Watson Bay', 'gta-poi-m998w9jp': 'Cofre: Fachada de animais exóticos',
+    'gta-poi-f14vchm8': 'Cofre: Depósito de drogas', 'gta-poi-gk5k41ca': 'Cofre: Payline Loans', 'gta-poi-vmtscra2': 'Cofre: Casa do fanático por armas',
+    'gta-poi-xvmy6dzf': 'Cofre: Casa do gamer de realidade virtual', 'gta-poi-qw50cgpv': 'Cofre do depósito da marina',
+    'gta-poi-yfq7bw3c': 'Cofre: Stormy', 'gta-poi-ezwppbdm': 'Cofre do escritório do último andar', 'gta-poi-gm6bcbpy': 'Cofre da casa',
+    'gta-poi-maq6r4qt': 'Cofre da garagem', 'gta-poi-zm7s0gdn': 'Cofre (código 44017)', 'gta-poi-h76mh3ay': 'Cofre: Quarto 115',
+    'gta-poi-p4ky5cy9': 'Cofre: Prairie Court', 'gta-poi-bb1jc9r6': 'Cofre do escritório',
+  };
+  for (const e of DATA.entries) {
+    if (e.cat !== 'Cofres') continue;
+    if (SAFE_PT[e.id]) e.title = SAFE_PT[e.id];
+    else e.title = e.title.replace(/^Safe: (.+?) #(\d+)$/, 'Cofre: $1 · nº $2').replace(/^Safe - /, 'Cofre: ').replace(/^Safe\b/, 'Cofre');
+  }
+
+  /* Liga cada operação aos cofres dela, e cada cofre à operação */
+  const ops = DATA.entries.filter((e) => e.cat === 'Operações criminosas' && /^e0\d+$/.test(e.id));
+  const cofres = DATA.entries.filter((e) => e.cat === 'Cofres');
+  for (const op of ops) {
+    const nome = norm(op.title);
+    const seus = cofres.filter((c) => norm(c.title.replace(/^Cofre[^:]*:\s*/, '')) === nome);
+    if (!seus.length) continue;
+    op.relatedPoints = [...new Set([...(op.relatedPoints || []), ...seus.map((c) => c.id)])];
+    op.relatedTitle = op.relatedTitle || 'O cofre desta operação';
+    op.relatedNote = op.relatedNote || 'O cofre conta à parte, na coleção Cofres. Abra-o durante a operação.';
+    for (const c of seus) {
+      c.relatedPoints = [...new Set([...(c.relatedPoints || []), op.id])];
+      c.relatedTitle = c.relatedTitle || 'Operação onde fica este cofre';
+    }
+  }
+
   /* Veículos de destaque que estavam também em "Veículos" (mesmo ponto no mapa) */
   const dest = new Map(DATA.entries.filter((e) => e.cat === 'Veículos de destaque' && e.pinId).map((e) => [e.pinId, e]));
   for (const v of DATA.entries.filter((e) => e.cat === 'Veículos' && /^e0\d+$/.test(e.id) && e.pinId)) {
     const d = dest.get(v.pinId);
     if (d) merge(d.id, [v.id]);
   }
+
+  /* Murais 1010: a lista da história e a do mapa eram os mesmos 5 murais */
+  [['e0213', 'gta-poi-j1esckrh'], ['e0214', 'gta-poi-dxchb3y1'], ['e0215', 'gta-poi-t1r6vnz5'], ['e0216', 'gta-poi-hc2b010f'], ['e0217', 'gta-poi-yg7ekkn7']]
+    .forEach(([k, d]) => { const pt = find(d)?.title; merge(k, [d]); const e = find(k); if (e && pt) { e.nameEN = e.nameEN || e.title; e.title = pt; } });
+
+  /* Revistas: as que ficam nas casas do Jason e da Lucia também estavam na lista do mapa */
+  [['e0139', 'gta-poi-sahtt4qn'], ['e0140', 'gta-poi-vhv6x2r3'], ['e0141', 'gta-poi-mafey8a3'], ['e0142', 'gta-poi-sdts1rzw'],
+    ['e0143', 'gta-poi-j9c4v7d1'], ['e0144', 'gta-poi-pfywg5qh'], ['e0145', 'gta-poi-gfc8er92'], ['e0146', 'gta-poi-mxxwk5en'], ['e0147', 'gta-poi-k6jjqcdh']]
+    .forEach(([k, d]) => { const pt = find(d)?.title; merge(k, [d]); const e = find(k); if (e) { if (pt) { e.nameEN = e.nameEN || e.title; e.title = pt; } e.cat = e.catOrig = 'Revistas'; } });
+
+  /* Resumos que repetiam uma coleção inteira */
+  merge('x-video-tenebrae', ['e0497', 'e0498']);
+  merge('g6io-side-brets-target-decks', ['e0479']);
+
+  /* Mistérios que sobraram vão para Segredos e easter eggs (uma lista só) */
+  for (const e of DATA.entries) if (e.cat === 'Mistérios') e.cat = e.catOrig = 'Segredos e easter eggs';
 
   /* O mesmo lugar listado em duas categorias de lugares */
   const LUGARES = /^(Bares|Boates|Fast food|Cafés e comida para viagem|Comida de rua|Lojas de conveniência|Postos de gasolina)$/;
@@ -132,9 +218,25 @@
     list.forEach((e, i) => { e.title = `${e.title} · ${String(i + 1).padStart(w, '0')} de ${list.length}`; });
   }
 
+  /* Dificuldade: roubos e operações pelo nível de segurança do jogo; corridas pelo prêmio (sobe com a dificuldade) */
+  const NIVEL = { Baixo: 'Fácil', Baixa: 'Fácil', 'Médio': 'Médio', 'Média': 'Médio', Alto: 'Difícil', Alta: 'Difícil' };
+  const CRIME = /^(Operações criminosas|Roubos rápidos|Bancos|Cofres-fortes bancários|Lojas de conveniência|Lojas de bebidas|Fast food|Empréstimos rápidos)$/;
+  for (const e of DATA.entries) {
+    if (CRIME.test(e.cat)) {
+      const n = e.facts && NIVEL[String(e.facts['Nível de segurança'] || '').trim()];
+      if (n) { e.diff = n; e.facts = Object.assign({ Dificuldade: n }, e.facts); }
+    } else if (e.cat === 'Corridas') {
+      const pr = Number(String(e.facts?.['Prêmio máximo'] || '').replace(/\D/g, '')) || 0;
+      const n = /Introdução/.test(e.title) ? 'Fácil' : !pr ? 'Médio' : pr <= 2500 ? 'Fácil' : pr <= 4000 ? 'Médio' : 'Difícil';
+      e.diff = n; e.facts = Object.assign({ Dificuldade: `${n} (pelo prêmio e pelo nível dos rivais)` }, e.facts || {});
+    }
+  }
+
   /* Quem apontava para uma ficha que saiu passa a apontar para a que ficou */
   window.LEONIDA_FUNDIDAS = alias;
   const fix = (id) => alias[id] || id;
+  const GUIA = window.LEONIDA_GUIA;
+  if (GUIA && GUIA.ROUTE) for (const r of Object.values(GUIA.ROUTE)) for (const st2 of r.steps || []) if (st2.ids) st2.ids = [...new Set(st2.ids.map(fix))];
   for (const e of DATA.entries) if (Array.isArray(e.relatedPoints)) e.relatedPoints = [...new Set(e.relatedPoints.map(fix))];
   for (const c of window.LEONIDA_CONTATOS || []) {
     for (const s of c.sections || []) {

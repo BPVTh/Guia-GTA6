@@ -115,6 +115,7 @@
     return null;
   }
   function inRegion(p, e) {
+    if (e.zone && p.zone) return e.zone === p.zone;
     const codes = REGION[nt(e.region)] || [];
     return codes.includes(p.region);
   }
@@ -186,4 +187,48 @@
     if (n === 1) locatePoint(r.pins[0]);
     else try { mapView.fitBounds(L.latLngBounds(r.pins.map(p => [-p.y, p.x])), { padding: [30, 30] }); } catch (_) {}
   };
+})();
+
+/* Filtro do mapa organizado por tema (e sem a opção “Easter egg” repetida) */
+(function () {
+  const sel = document.getElementById('mapCategory');
+  if (!sel) return;
+  const TEMAS = [
+    ['Colecionáveis', ['card', 'meteorite', 'flamingo', 'doubloon', 'loot', 'scoop', 'waink', 'streetart', 'mural', 'bottle', 'watch', 'magazine', 'bookswap', 'playlist', 'package', 'underwater', 'treasure', 'weapon', 'clothing']],
+    ['Crime e dinheiro', ['gang', 'safe', 'bank', 'smash', 'store', 'fence', 'payday', 'towatm', 'kittylab']],
+    ['Corridas e acrobacias', ['race', 'drone', 'stunt', 'basejump', 'bridge', 'knife', 'hoop']],
+    ['Atividades e eventos', ['arcade', 'range', 'meditation', 'event', 'vehicle']],
+    ['Animais e pesca', ['hunting', 'fishing']],
+    ['Segredos', ['easteregg']],
+    ['Lugares e serviços', ['shop', 'food', 'hotel', 'transport', 'civic', 'leisure', 'nature', 'building', 'safehouse', 'other']],
+  ];
+  let done = false;
+  function regroup() {
+    if (done) return;
+    const opts = [...sel.querySelectorAll('option')];
+    if (opts.length < 10) return;
+    done = true;
+    const keep = sel.value;
+    for (const o of opts) if (o.value === 'gang') o.textContent = 'Operações criminosas';
+    const byVal = new Map(opts.map((o) => [o.value, o]));
+    const frag = document.createDocumentFragment();
+    const todos = byVal.get('') || new Option('Todas as categorias', '');
+    frag.append(todos);
+    const used = new Set(['']);
+    for (const [label, keys] of TEMAS) {
+      const g = document.createElement('optgroup'); g.label = label;
+      for (const k of keys) if (byVal.has(k)) { g.append(byVal.get(k)); used.add(k); }
+      if (g.children.length) frag.append(g);
+    }
+    const resto = opts.filter((o) => !used.has(o.value) && !o.value.startsWith('__type:') && o.value !== '__personal');
+    if (resto.length) { const g = document.createElement('optgroup'); g.label = 'Outros'; resto.forEach((o) => g.append(o)); frag.append(g); }
+    const fichas = document.createElement('optgroup'); fichas.label = 'Fichas do checklist sem ponto fixo';
+    for (const o of opts) if (o.value.startsWith('__type:') && o.value !== '__type:easter-egg') fichas.append(o);
+    if (fichas.children.length) frag.append(fichas);
+    if (byVal.has('__personal')) { const g = document.createElement('optgroup'); g.label = 'Seus pontos'; g.append(byVal.get('__personal')); frag.append(g); }
+    sel.replaceChildren(frag);
+    sel.value = byVal.has(keep) && keep !== '__type:easter-egg' ? keep : '';
+  }
+  regroup();
+  if (!done) new MutationObserver((m, obs) => { regroup(); if (done) obs.disconnect(); }).observe(sel, { childList: true, subtree: true });
 })();

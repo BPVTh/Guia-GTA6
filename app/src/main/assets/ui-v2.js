@@ -132,13 +132,35 @@
   const guideFor = (cat) => G.GUIDES[cat] || G.GUIDES[RENAME_BACK.get(cat)] || null;
   const groupFor = (cat) => groupOfCat.get(cat) || groupOfCat.get(RENAME_BACK.get(cat)) || 'completar';
 
+  // Temas: separam o que conta para os 100% em grupos fáceis de achar
+  const THEMES = [
+    ['historia', 'História e missões', ['História', 'Missões secundárias', 'Perdíveis', 'Estranhos e Malucos', 'Contatos e arcos', 'Eventos aleatórios', 'Edição Ultimate']],
+    ['pedidos', 'Pedidos dos contatos', ['Ache carros para o Wyman', 'Lista de desejos do Randy', 'Veículos para o Moses', 'Listas de alvos do Bret', 'Tesouros do Kenton', 'Laboratórios Kitty Litter']],
+    ['crime', 'Crime e dinheiro', ['Gangues', 'Bases de gangues', 'Operações criminosas', 'Cofres', 'Cofres e códigos', 'Bancos', 'Cofres-fortes bancários', 'Roubos rápidos', 'Lojas de conveniência', 'Lojas de bebidas', 'Fast food', 'Empréstimos rápidos', 'Equipamento']],
+    ['corridas', 'Corridas e acrobacias', ['Corridas', 'Desafios de corrida', 'Corridas de drone', 'Saltos acrobáticos', 'Acrobacias aéreas', 'Acrobacias', 'Base jumps']],
+    ['atividades', 'Desafios, esportes e jogos', ['Desafios', 'Atividades', 'Esportes e jogos', 'Estandes de tiro', 'Sinuca', 'Máquinas de fliperama', 'Videogames do jogo', 'Cestas de basquete', 'Meditação', 'Troféus e conquistas', 'Metas dos 100%', 'Atlas por região']],
+    ['colecionaveis', 'Colecionáveis', ['Cartas colecionáveis', 'Cartas colecionáveis — conjuntos', 'Meteoritos', 'Flamingos de cocaína', 'Dobrões de ouro', 'Caixas de saque amarelas', 'Contêineres da Scoop', 'WAiNK', 'Arte de rua do Ahol', 'Arte de rua do Ahol — conjuntos', 'Murais 1010', 'Murais', 'Mensagens em garrafas', 'Relógios de luxo', 'Revistas', 'Livros e revistas', 'Troca de livros', 'Descobertas subaquáticas', 'Música secreta', 'Playlists exclusivas']],
+    ['visual', 'Roupas e visual', ['Revistas de estilo', 'Roupas e acessórios encontrados']],
+    ['animais', 'Animais e pesca', ['Animais comuns', 'Animais raros e especiais', 'Animais lendários', 'Animais aquáticos', 'Aves', 'Caça', 'Peixes', 'Pontos de pesca', 'Fauna e pesca']],
+    ['veiculos', 'Veículos e armas', ['Veículos', 'Veículos de destaque', 'Melhores veículos por classe', 'Armas comuns', 'Armas únicas']],
+    ['segredos', 'Segredos e truques', ['Segredos e easter eggs', 'Mistérios', 'Cheats do modo história']],
+    ['outros', 'Outros', []],
+  ];
+  const themeOf = new Map();
+  for (const [t, , list] of THEMES) for (const c of list) themeOf.set(c, t);
+  const themeFor = (c) => themeOf.get(c) || themeOf.get(RENAME_BACK.get(c)) || 'outros';
+  window.LEONIDA_THEMES = THEMES;
+
   // Lista de categorias agrupada
   {
     const sel = $('category');
     const all = [...new Set(DATA.entries.map((e) => e.cat))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-    const groups = [['completar', 'Para completar'], ['lugares', 'Lugares e serviços'], ['dicas', 'Dicas e guias']];
-    sel.innerHTML = '<option value="">Todas as categorias</option>' + groups.map(([g, label]) =>
-      `<optgroup label="${label}">${all.filter((c) => groupFor(c) === g).map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</optgroup>`).join('');
+    const opts = (list) => list.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    const comp = all.filter((c) => groupFor(c) === 'completar');
+    sel.innerHTML = '<option value="">Todas as categorias</option>' +
+      THEMES.map(([t, label]) => { const l = comp.filter((c) => themeFor(c) === t); return l.length ? `<optgroup label="${label}">${opts(l)}</optgroup>` : ''; }).join('') +
+      `<optgroup label="Lugares e serviços (não contam)">${opts(all.filter((c) => groupFor(c) === 'lugares'))}</optgroup>` +
+      `<optgroup label="Dicas para ler">${opts(all.filter((c) => groupFor(c) === 'dicas'))}</optgroup>`;
   }
   if (typeof searchIndex !== 'undefined') { /* o índice de busca é recriado sob demanda */ }
 
@@ -153,6 +175,7 @@
   let coll = null;
   let appearanceFilter = '';
   let challengeFilter = '';
+  let diffFilter = '';
   const CHALLENGE_GROUPS = ['Combate', 'Crimes', 'Exploração', 'Condicionamento', 'Compras', 'Esportes', 'Sobrevivência', 'Veículos'];
   const appearanceTypes = window.LEONIDA_APARENCIA?.types || {};
   const appearanceMatches = (e, type = '') => Boolean(e.appearanceKind && (!type || (e.appearanceKinds || [e.appearanceKind]).includes(type)));
@@ -440,7 +463,7 @@
     const list = origFiltered(routeOnly ? (e) => isChapterRouteEntry(e, chapterRouteFilter) : null);
     if (!printMode && !targetedEntryId && tab === 'catalog' && coll === 'appearance') return list.filter((e) => appearanceMatches(e, appearanceFilter));
     if (!printMode && !targetedEntryId && tab === 'catalog' && challengeFilter && $('category').value === 'Desafios') return list.filter((e) => e.challengeGroup === challengeFilter);
-    if (!printMode && !targetedEntryId && tab === 'catalog' && challengeFilter && /^(Corridas|Desafios de corrida)$/.test($('category').value)) return list.filter((e) => e.raceGroup === challengeFilter || e.raceSeries === challengeFilter);
+    if (!printMode && !targetedEntryId && tab === 'catalog' && (challengeFilter || diffFilter) && /^(Corridas|Desafios de corrida|Operações criminosas|Roubos rápidos|Bancos|Cofres-fortes bancários|Lojas de conveniência|Lojas de bebidas|Fast food|Empréstimos rápidos)$/.test($('category').value)) return list.filter((e) => (!challengeFilter || e.raceGroup === challengeFilter || e.raceSeries === challengeFilter) && (!diffFilter || e.diff === diffFilter));
     const subset = ALL_COLLS.get(coll)?.subset;
     if (!printMode && !targetedEntryId && tab === 'catalog' && subset) return list.filter((e) => e[subset]);
     if (printMode || targetedEntryId || tab !== 'catalog' || ui.showPlaces || $('category').value || $('search').value.trim()) return list;
@@ -831,18 +854,34 @@
       const chip = (gname, label) => { const l = gname ? all.filter((e) => e.challengeGroup === gname) : all; return `<button type="button" class="v2-chip ${gname === challengeFilter ? 'on' : ''}" data-v2-chal="${esc(gname)}" aria-pressed="${gname === challengeFilter}">${esc(label)} <small>${fmt(l.filter(isDone).length)}/${fmt(l.length)}</small></button>`; };
       box.innerHTML += `<div class="v2-chipgrid" role="group" aria-label="Grupo de desafios">${chip('', 'Todos')}${CHALLENGE_GROUPS.map((x) => chip(x, x)).join('')}</div>`;
     }
-    if (text && (cat === 'Corridas' || cat === 'Desafios de corrida')) {
+    if (text && (cat === 'Corridas' || cat === 'Desafios de corrida' || cat === 'Operações criminosas')) {
       const all = DATA.entries.filter((e) => e.cat === cat);
       const chip = (gname, label, key) => { const l = gname ? all.filter((e) => e[key] === gname) : all; if (gname && !l.length) return ''; return `<button type="button" class="v2-chip ${gname === challengeFilter ? 'on' : ''}" data-v2-chal="${esc(gname)}" aria-pressed="${gname === challengeFilter}">${esc(label)} <small>${fmt(l.filter(isDone).length)}/${fmt(l.length)}</small></button>`; };
-      const ORD = window.LEONIDA_RACE_GROUPS || []; const minT = (key, v) => all.filter((e) => e[key] === v).map((e) => e.title).sort()[0] || '';
+      const ORD = (cat === 'Operações criminosas' ? window.LEONIDA_OP_GROUPS : window.LEONIDA_RACE_GROUPS) || []; const minT = (key, v) => all.filter((e) => e[key] === v).map((e) => e.title).sort()[0] || '';
       const lugares = [...new Set(all.map((e) => e.raceGroup).filter(Boolean))].sort((a, b) => (ORD.indexOf(a) + 1 || 99) - (ORD.indexOf(b) + 1 || 99) || minT('raceGroup', a).localeCompare(minT('raceGroup', b)));
-      box.innerHTML += `<div class="v2-chipgrid" role="group" aria-label="Lugar">${chip('', 'Todas', 'raceGroup')}${lugares.map((x) => chip(x, x.replace(/ \(.*\)$/, ''), 'raceGroup')).join('')}</div>`;
+      box.innerHTML += `<div class="v2-chipgrid" role="group" aria-label="Grupo">${chip('', 'Todas', 'raceGroup')}${lugares.map((x) => chip(x, x.replace(/ \(.*\)$/, ''), 'raceGroup')).join('')}</div>`;
       const curLugar = all.find((e) => e.raceGroup === challengeFilter || e.raceSeries === challengeFilter)?.raceGroup;
       const series = [...new Set(all.filter((e) => e.raceGroup === curLugar).map((e) => e.raceSeries).filter(Boolean))].sort((a, b) => minT('raceSeries', a).localeCompare(minT('raceSeries', b)));
       if (series.length > 1) box.innerHTML += `<div class="v2-chipgrid" role="group" aria-label="Série">${series.map((x) => chip(x, x, 'raceSeries')).join('')}</div>`;
     }
+    if (text) {
+      const allD = DATA.entries.filter((e) => e.cat === cat && e.diff);
+      if (allD.length) {
+        const base = allD.filter((e) => !challengeFilter || e.raceGroup === challengeFilter || e.raceSeries === challengeFilter);
+        const dchip = (d, label) => { const l = d ? base.filter((e) => e.diff === d) : base; if (d && !l.length) return ''; return `<button type="button" class="v2-chip v2-diff-${d ? norm(d) : 'todas'} ${d === diffFilter ? 'on' : ''}" data-v2-diff="${esc(d)}" aria-pressed="${d === diffFilter}">${esc(label)} <small>${fmt(l.filter(isDone).length)}/${fmt(l.length)}</small></button>`; };
+        box.innerHTML += `<p class="v2-muted v2-chiplabel">Dificuldade</p><div class="v2-chipgrid" role="group" aria-label="Dificuldade">${dchip('', 'Todas')}${dchip('Fácil', 'Fácil')}${dchip('Médio', 'Médio')}${dchip('Difícil', 'Difícil')}</div>`;
+      }
+    }
   }
-  $('category').addEventListener('change', () => { challengeFilter = ''; setTimeout(drawCatGuide); });
+  $('category').addEventListener('change', () => { challengeFilter = ''; diffFilter = ''; setTimeout(drawCatGuide); });
+  document.addEventListener('click', (ev) => {
+    const c = ev.target.closest('[data-v2-diff]');
+    if (!c) return;
+    diffFilter = c.dataset.v2Diff;
+    catalogLimit = CATALOG_PAGE_SIZE;
+    render();
+    drawCatGuide();
+  });
   document.addEventListener('click', (ev) => {
     const c = ev.target.closest('[data-v2-chal]');
     if (!c) return;
@@ -927,11 +966,26 @@
       </section>`;
     home.querySelector('[data-v2-go-colls]').onclick = () => setTab('collections');
   }
+  // Seções das Coleções por tema: cartões grandes para as principais e botões para o resto do tema
+  const TILE_THEME = { 'secret-missions': 'historia', encounters: 'historia', appearance: 'visual', fauna: 'animais', goals: 'atividades', atlas: 'atividades' };
+  function themedColls() {
+    const tiles = [...GUIDES.filter((c) => ALL_COLLS.has(c.key)), ...COLLECTIBLES];
+    const seen = new Set();
+    const comp = [...catCount.keys()].filter((c) => groupFor(c) === 'completar');
+    return THEMES.map(([t, label]) => {
+      const mine = tiles.filter((c) => !seen.has(c.key) && (TILE_THEME[c.key] || themeFor(c.key)) === t);
+      mine.forEach((c) => seen.add(c.key));
+      const extra = comp.filter((c) => themeFor(c) === t && !['Metas dos 100%', 'Atlas por região'].includes(c) && !tiles.some((x) => x.key === c)).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      extra.forEach((c) => ensureColl(c));
+      if (!mine.length && !extra.length) return '';
+      const chips = extra.map((c) => { const l = DATA.entries.filter((e) => e.cat === c); return `<button type="button" class="v2-chip" data-v2-coll="${esc(c)}">${esc(c)} <small>${fmt(l.filter(isDone).length)}/${fmt(l.length)}</small></button>`; }).join('');
+      return `<h3 class="v2-section">${esc(label)}</h3>${mine.length ? `<div class="v2-tiles">${mine.map(tileHTML).join('')}</div>` : ''}${chips ? `<div class="v2-chipgrid v2-theme-chips">${chips}</div>` : ''}`;
+    }).join('');
+  }
   function drawColls() {
     colls.innerHTML = `<div class="v2-titles v2-pagehead"><h2>Coleções</h2><p>Guias e colecionáveis com o seu progresso</p></div>
       <button type="button" class="v2-ctile" data-v2-contact=""><span class="v2-cava v2-cava-big">${svg(ICON.people)}</span><span class="v2-row-text"><b>Contatos e missões</b><small>Quem entrega cada missão e os pedidos de cada um</small></span>${svg(ICON.chevron)}</button>
-      <h3 class="v2-section">Guias</h3><div class="v2-tiles">${GUIDES.filter((c) => ALL_COLLS.has(c.key)).map(tileHTML).join('')}</div>
-      <h3 class="v2-section">Colecionáveis</h3><div class="v2-tiles">${COLLECTIBLES.map(tileHTML).join('')}</div>
+      ${themedColls()}
       <h3 class="v2-section">Lugares e serviços</h3><p class="v2-muted v2-sectionnote">Referência para achar no mapa. Não contam para os 100%.</p>
       <div class="v2-chipgrid">${PLACES.map((c) => `<button type="button" class="v2-chip" data-v2-coll="${esc(c.key)}">${esc(c.label)} <small>${fmt(catCount.get(c.key))}</small></button>`).join('')}</div>
       <h3 class="v2-section">Dicas e guias</h3><p class="v2-muted v2-sectionnote">Textos para ler: mecânicas, dinheiro, controles e plano para os 100%.</p>
