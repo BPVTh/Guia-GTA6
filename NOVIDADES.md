@@ -1,4 +1,4 @@
-## 1.9.0
+## 1.9.1
 
 - **Ler telas do jogo:** na Lista (ou no menu ⋯), toque em “Ler telas do jogo”, escolha fotos ou prints das listas do mapa do jogo (Roubos, Exploração, Colecionáveis…) e o app marca sozinho o que aparece em “Concluídos” ou “Já foi roubado”. A leitura é feita no próprio celular, sem internet, e nada é marcado antes de você confirmar.
 - **Operações de gangue:** nas listas em que o jogo mostra o concluído com ✓ no ícone (Kolt e Associados, M7…), o app tenta ver o ✓; quando não tem certeza, deixa o item para você marcar na confirmação.
