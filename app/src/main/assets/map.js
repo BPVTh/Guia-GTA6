@@ -176,7 +176,13 @@ function setGuideDone(entry, done) {
   save();
 }
 
+// Tipo de marcação do ponto (marcacoes.js): '' atividade, 'local' lugar fixo, 'roubo' roubável que continua lá, 'unico' roubo que conclui
+function pointMark(point) {
+  try { return window.leonidaMarcaPonto ? window.leonidaMarcaPonto(point) : ''; } catch { return ''; }
+}
+
 function pointDone(point, found) {
+  if (pointMark(point) === 'local') return false;
   const entry = guideByPin.get(point.id);
   return found.has(point.id) || Boolean(entry && isDone(entry));
 }
@@ -288,7 +294,11 @@ function showPoint(point) {
   selectedPoint = point;
   const entry = guideByPin.get(point.id);
   const found = pointDone(point, new Set(mapProgress.found));
-  const completedCounter = entry?.target > 0 && isDone(entry);
+  const mark = pointMark(point);
+  const completedCounter = mark === 'local' || (entry?.target > 0 && isDone(entry));
+  const doneLabel = mark === 'roubo' ? (found ? '✓ Já roubado (desmarcar)' : 'Marcar como roubado')
+    : mark === 'unico' ? (found ? '✓ Roubo concluído (desmarcar)' : 'Marcar roubo concluído')
+    : (found ? 'Desmarcar concluído' : 'Marcar concluído');
   const stepText = s => typeof s === 'string' ? s : (s?.text || '');
   const steps = (entry?.steps || []).map(stepText).filter(Boolean);
   const where = entry?.where || point.place || '';
@@ -297,7 +307,7 @@ function showPoint(point) {
   const facts = entry ? Object.entries(entry.facts || {}).filter(([k]) => !/^Onde|^Local/i.test(k)) : [];
   const row = (label, value) => value ? `<div class="pd-row"><span class="label">${esc(label)}</span><p>${esc(value)}</p></div>` : '';
   const actions = `<div class="pd-actions">` +
-    (completedCounter ? '' : `<button type="button" id="pointFound" class="pd-main">${found ? 'Desmarcar concluído' : 'Marcar concluído'}</button>`) +
+    (completedCounter ? '' : `<button type="button" id="pointFound" class="pd-main">${doneLabel}</button>`) +
     (entry ? `<button type="button" id="pointGuide">Abrir ficha completa</button>` : '') +
     (point.id.startsWith('personal-') ? '<button type="button" id="pointDelete">Remover ponto pessoal</button>' : '') +
     `<button type="button" id="pointClose">Voltar à lista</button></div>`;
@@ -311,7 +321,10 @@ function showPoint(point) {
     (entry?.reward ? row('Recompensa', entry.reward) : '') +
     (entry?.code ? row('Código', entry.code) : '') +
     (facts.length ? `<dl class="entry-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '') +
-    (!entry ? `<p class="pd-note">Este ponto ainda não tem ficha própria no guia. Use o WAiNK no local para confirmar o que é.</p>` : '');
+    (mark === 'local' ? `<p class="pd-note">Lugar fixo do mapa: continua lá, então não tem o que concluir.</p>` : '') +
+    (mark === 'roubo' ? `<p class="pd-note">O lugar continua no mapa depois do roubo e pode ser roubado de novo; a marca só lembra que você já roubou aqui.</p>` : '') +
+    (mark === 'unico' ? `<p class="pd-note">Depois de roubado conta como feito, mas o lugar continua no mapa com a marca ✓.</p>` : '') +
+    (!entry && mark !== 'local' ? `<p class="pd-note">Este ponto ainda não tem ficha própria no guia. Use o WAiNK no local para confirmar o que é.</p>` : '');
   $('mapDetail').hidden = false;
   if (!completedCounter) $('pointFound').onclick = () => {
     if (entry && !entry.target) {
@@ -362,7 +375,7 @@ function mapPointButton(point, found) {
   button.type = 'button';
   button.className = 'atlas-point-button';
   button.innerHTML = mapIconMarkup(point.mapIconKey || mapIconFor(point), completed) +
-    `<span>${esc(pointLabel(point))}<small>${esc([pointCategory(point), point.district || pinRegion(point), completed ? 'Concluído' : ''].filter(Boolean).join(' · '))}</small></span>`;
+    `<span>${esc(pointLabel(point))}<small>${esc([pointCategory(point), point.district || pinRegion(point), completed ? (pointMark(point) === 'roubo' ? 'Já roubado' : pointMark(point) === 'unico' ? 'Roubo concluído' : 'Concluído') : ''].filter(Boolean).join(' · '))}</small></span>`;
   button.onclick = () => locatePoint(point);
   return button;
 }
@@ -393,7 +406,7 @@ function refreshMapResults(resetLimit = true) {
     return matchesCategory && (!region || pinRegion(point) === region) &&
       query.every(word => (point.searchText || normalizedText(point.name)).includes(word));
   });
-  matches = hideDone ? filtered.filter(point => !pointDone(point, found)) : filtered;
+  matches = hideDone ? filtered.filter(point => pointMark(point) === 'roubo' || pointMark(point) === 'unico' || !pointDone(point, found)) : filtered;
   if (selectedPoint && !matches.includes(selectedPoint)) {
     $('mapDetail').hidden = true;
     selectedPoint = undefined;
@@ -510,7 +523,7 @@ function redrawMarkers() {
       continue;
     }
     const completed = pointDone(point, found);
-    const title = `${pointLabel(point)} · ${pointCategory(point)}${completed ? ' · Concluído' : ''}`;
+    const title = `${pointLabel(point)} · ${pointCategory(point)}${completed ? (pointMark(point) ? ' · Já roubado' : ' · Concluído') : ''}`;
     const icon = L.divIcon({
       className: 'atlas-pin',
       html: mapIconMarkup(point.mapIconKey || mapIconFor(point), completed),

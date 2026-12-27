@@ -1,3 +1,9 @@
+## 1.7.3
+
+- **Lugares fixos não se concluem mais:** posto de gasolina, recarga elétrica, Pay 'n' Spray, bares e boates (como Delights e Jack of Hearts), restaurantes, lojas de roupa, salões, oficinas, transporte, hospitais e afins não têm mais o botão de concluir, nem no mapa nem no checklist. Marcações antigas de concluído nesses lugares foram limpas.
+- **Já roubado:** loja de conveniência, loja de bebidas, lanchonete, loja de penhor e caixa eletrônico ganham o botão “Marcar como roubado”. O lugar continua no mapa, com um ✓ no ícone.
+- **Roubo concluído:** joalheria, banco e financeira contam como feitos depois do roubo, mas também continuam no mapa com o ✓, mesmo com o filtro de pendentes ligado.
+
 ## 1.7.2
 
 - **Ficha do ponto no mapa:** ao tocar num ponto, a gaveta mostra só aquele ponto, sem a lista inteira embaixo: foto (nos veículos), onde fica, como liberar, como pegar ou fazer passo a passo, recompensa e código, com os botões Marcar concluído, Abrir ficha completa e Voltar à lista. Mais 152 pontos que estavam sem ficha foram ligados à ficha de mesmo nome.
