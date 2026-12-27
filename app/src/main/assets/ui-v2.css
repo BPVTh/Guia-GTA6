@@ -589,3 +589,4 @@ body.v2 .v3-check:not(.on) { background: none; }
 body.v2 .v3-check { border: 2px solid rgba(255,255,255,.4); }
 body.v2 .v3-check.on { border-color: #ff4fa3; background: #ff4fa3; }
 body.v2 .v3-search input { background: none; border: 0; box-shadow: none; padding: 0; }
+.v3-group.v3-sub2 { margin: 5px 0 5px 6px; background: rgba(255,255,255,.015); } .v3-group.v3-sub2 > summary { padding: 9px 10px; } .v3-group.v3-sub2 .v3-gt b { font-size: .88rem; }

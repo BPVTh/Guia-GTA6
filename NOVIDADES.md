@@ -1,3 +1,7 @@
+## 1.8.2
+
+- **Lista em três níveis:** atividade → condado → bairro. Exemplo: Crime e dinheiro → Vice City → Balsero. Cada nível mostra quantas já foram concluídas; o que não tem lugar fixo fica em “Vários lugares ou sem lugar fixo”, dentro de cada atividade.
+
 ## 1.8.1
 
 - **Localização conferida de novo, ficha por ficha:** o bairro de cada ponto agora também considera o nome do próprio ponto quando ele diz o bairro (por exemplo, saltos e pontes do “Distrito Vice-Dale (oeste)”). As 40 fichas em que o texto citava um lugar e o ponto do mapa outro foram conferidas uma a uma, com fontes. Exemplos: a entrega noturna de avião é em Port Gellhorn (não é dos Kingfishers nem em Grassrivers); o Pegassi Tempesta do Randy fica no Tallaloko; o Declasse Vamos do Moses passou a apontar para a garagem de Grayson (o ponto antigo era outro Vamos, em Capri); 8 carros do Randy ganharam ponto no mapa; as revistas da casa do Jason e de Bayside deixaram de apontar para exemplares em lojas. Não sobrou nenhuma ficha com aviso de conflito.

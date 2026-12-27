@@ -139,7 +139,7 @@
   for (const [t, , l] of THEMES) for (const c of l) temaDe.set(c, t);
   const RENAME = G.RENAME || {};
   const tema = (c) => temaDe.get(c) || temaDe.get(RENAME[c]) || 'outros';
-  const COUNTY_ORDER = ['Condado de Vice-Dale', 'Vice Beach', 'Condado de Kelly', 'Condado de Lummox', 'Condado de Leonard', 'Condado de Mariana', 'Leonida Keys'];
+  const COUNTY_ORDER = ['Vice City', 'Vice Beach', 'Condado de Vice-Dale', 'Condado de Mariana', 'Condado de Kelly', 'Condado de Leonard', 'Condado de Lummox'];
   const SEM_LUGAR = 'Vários lugares ou sem lugar fixo';
   let listaBase = null;
   function baseLista() {
@@ -178,22 +178,41 @@
     const busca = palavras.length > 0;
     const html = THEMES.filter(([t]) => porTema.has(t)).map(([t, nome]) => {
       const lt = porTema.get(t);
-      const porBairro = new Map();
-      for (const e of lt) { const b = e.hood || SEM_LUGAR; (porBairro.get(b) || porBairro.set(b, []).get(b)).push(e); }
-      const bairros = [...porBairro.keys()].sort((a, b) => {
-        if (a === SEM_LUGAR) return 1; if (b === SEM_LUGAR) return -1;
-        const ca = COUNTY_ORDER.indexOf(porBairro.get(a)[0].county), cb = COUNTY_ORDER.indexOf(porBairro.get(b)[0].county);
-        return (ca - cb) || a.localeCompare(b, 'pt-BR');
-      });
+      // Atividade → condado → bairro
+      const porCondado = new Map();
+      for (const e of lt) {
+        const c = e.hood ? (e.county || 'Outros lugares') : SEM_LUGAR;
+        if (!porCondado.has(c)) porCondado.set(c, new Map());
+        const b = e.hood || SEM_LUGAR;
+        const m = porCondado.get(c);
+        (m.get(b) || m.set(b, []).get(b)).push(e);
+      }
+      const ordemC = (c) => { const i = COUNTY_ORDER.indexOf(c); return c === SEM_LUGAR ? 99 : i < 0 ? 50 : i; };
+      const condados = [...porCondado.keys()].sort((a, b) => (ordemC(a) - ordemC(b)) || a.localeCompare(b, 'pt-BR'));
       const keyT = `lista:${t}`;
-      renders.set(keyT, () => bairros.map((b) => {
-        const lb = porBairro.get(b).sort((x, y) => (x.cat.localeCompare(y.cat, 'pt-BR')) || ((x.order || 0) - (y.order || 0)));
-        const keyB = `lista:${t}:${b}`;
-        renders.set(keyB, () => lb.map((e) => linha(e, e.cat)).join(''));
-        return grupo(keyB, b, b === SEM_LUGAR ? '' : lb[0].county || '', lb, renders.get(keyB), 'v3-sub');
+      renders.set(keyT, () => condados.map((c) => {
+        const mb = porCondado.get(c);
+        const keyC = `lista:${t}:c:${c}`;
+        const lc = [...mb.values()].flat();
+        if (c === SEM_LUGAR) {
+          const ls = lc.sort((x, y) => (x.cat.localeCompare(y.cat, 'pt-BR')) || ((x.order || 0) - (y.order || 0)));
+          renders.set(keyC, () => ls.map((e) => linha(e, e.cat)).join(''));
+          return grupo(keyC, c, '', ls, renders.get(keyC), 'v3-sub');
+        }
+        const bairros = [...mb.keys()].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        renders.set(keyC, () => bairros.map((b) => {
+          const lb = mb.get(b).sort((x, y) => (x.cat.localeCompare(y.cat, 'pt-BR')) || ((x.order || 0) - (y.order || 0)));
+          const keyB = `lista:${t}:c:${c}:${b}`;
+          renders.set(keyB, () => lb.map((e) => linha(e, e.cat)).join(''));
+          return grupo(keyB, b, '', lb, renders.get(keyB), 'v3-sub v3-sub2');
+        }).join(''));
+        return grupo(keyC, c, `${fmt(bairros.length)} ${bairros.length === 1 ? 'bairro' : 'bairros'}`, lc, renders.get(keyC), 'v3-sub');
       }).join(''));
-      if (busca) { openSet.add(keyT); for (const b of bairros) openSet.add(`lista:${t}:${b}`); }
-      return grupo(keyT, nome, `${fmt(bairros.length)} ${bairros.length === 1 ? 'lugar' : 'lugares'}`, lt, renders.get(keyT));
+      if (busca) {
+        openSet.add(keyT);
+        for (const c of condados) { openSet.add(`lista:${t}:c:${c}`); for (const b of porCondado.get(c).keys()) openSet.add(`lista:${t}:c:${c}:${b}`); }
+      }
+      return grupo(keyT, nome, ((n) => `${fmt(n)} ${n === 1 ? 'condado' : 'condados'}`)(condados.filter((c) => c !== SEM_LUGAR).length), lt, renders.get(keyT));
     }).join('');
     $('v3ListaBody').innerHTML = html || `<p class="v2-empty">${busca ? 'Nada encontrado com esse filtro.' : 'Tudo concluído por aqui.'}</p>`;
     if (busca) { openSet.clear(); for (const k of ui.open || []) openSet.add(k); }
