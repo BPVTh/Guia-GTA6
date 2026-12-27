@@ -1,3 +1,19 @@
+## 1.8.0
+
+- **Abas novas embaixo:** Mapa (abre primeiro), Lista, Roteiro, Desafios e Troféus. Início, Contatos, Coleções, Busca geral e Backup ficam no menu ⋯ do topo.
+- **Lista:** tudo que dá para concluir ou marcar, separado por atividade (Crime e dinheiro, Colecionáveis, Corridas…) e, dentro de cada uma, por bairro (Port Gellhorn, Balsero…), com contagem em cada nível. Dá para marcar direto na lista, filtrar por nome e ver só os pendentes. Lojas e caixas roubáveis aparecem como “Já roubado”; lugares fixos não entram.
+- **Roteiro:** saiu a etapa do caiaque e da moto bônus; a meditação na casa do Jason ficou, porque conta para o troféu e a casa some depois do capítulo 1.
+- **Desafios:** os 80 desafios do jogo, em 8 grupos (Combate, Crimes, Exploração…), com a recompensa de cada grupo e o passo a passo de cada desafio.
+- **Troféus:** o roteiro da platina em 5 etapas no topo e os 55 troféus com contagem e passo a passo.
+
+### Também nesta versão (antes chamada 1.7.4)
+
+- **Localização conferida em todas as fichas:** o bairro de cada ponto agora vem da posição dele no mapa, e a ficha usa o bairro do seu ponto. Assim o filtro de região e o mapa sempre batem (ex.: a Maibatsu Sanchez, que o filtro punha no Clube de Lama e o mapa mostrava em Bonanza). 1.732 pontos tiveram o bairro corrigido, 283 fichas tiveram o “onde fica” acertado e 6 eventos passaram a apontar para o ponto certo. Nas 21 fichas em que o texto detalhado cita outro lugar, aparece um aviso para conferir no jogo.
+- **Categorias com caixa de marcar:** em Filtros, “Mostrar no mapa” lista todas as categorias por grupo (Atividades, Colecionáveis, Crime e dinheiro, Lugares e serviços, Outros), com botões Todas e Nenhuma. A escolha fica salva.
+- **Mostrar/esconder concluídos:** botão direto no mapa. Quando aparecem, os concluídos ficam apagados.
+- **Mapa limpo:** a legenda dos ícones e a lista de pontos embaixo do mapa saíram. Sem ponto escolhido, a gaveta mostra só a linha de status; ao tocar num ponto, aparece só a ficha dele (com o botão Fechar); a lista só aparece enquanto você busca algo. Ao tocar num lugar vazio do mapa, aparece só o bairro e o condado, sem a lista de pendentes por perto.
+- **Atividades no mesmo lugar viram um ícone só:** provas que largam do mesmo ponto (como as corridas do Clube de Lama e de Vice City) mostram um ícone com o número; o toque abre a lista com todas.
+
 ## 1.7.3
 
 - **Lugares fixos não se concluem mais:** posto de gasolina, recarga elétrica, Pay 'n' Spray, bares e boates (como Delights e Jack of Hearts), restaurantes, lojas de roupa, salões, oficinas, transporte, hospitais e afins não têm mais o botão de concluir, nem no mapa nem no checklist. Marcações antigas de concluído nesses lugares foram limpas.

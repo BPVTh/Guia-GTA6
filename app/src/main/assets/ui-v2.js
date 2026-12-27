@@ -770,7 +770,7 @@
 
   window.addEventListener('popstate', (ev) => {
     if (sheetOpen) { reallyCloseSheet(); return; }
-    const st = ev.state || { v: 'home' };
+    const st = ev.state || { v: 'map' };
     fromPop = true;
     try {
       if (st.coll) openColl(st.coll, st.appearanceType || '');
@@ -1132,7 +1132,7 @@
         <div class="v2-btnrow"><button type="button" class="v2-primary" data-browse="${r.n}">Checklist do capítulo</button><button type="button" data-alerts="${r.n}">Itens perdíveis</button></div>
       </article>`;
     }).join('');
-    route.innerHTML = `<div class="v2-titles v2-pagehead"><h2>Roteiro</h2><p>Missões, tarefas vinculadas a cada capítulo e oportunidades com prazo. Passeios e atividades sem prazo continuam disponíveis nas Coleções e no Checklist geral.</p></div>${cards}
+    route.innerHTML = `<div class="v2-titles v2-pagehead"><h2>Roteiro</h2><p>Missões, tarefas vinculadas a cada capítulo e oportunidades com prazo. Atividades sem prazo ficam na aba Lista.</p></div>${cards}
 `;
   }
   $('route').addEventListener('toggle', (ev) => {
@@ -1234,9 +1234,9 @@
   document.body.classList.add('v2');
   refreshHeader();
   refreshChips();
-  history.replaceState({ v: 'home', coll: null }, '');
-  cur = { v: 'map', coll: null };
+  history.replaceState({ v: 'map', coll: null }, '');
+  cur = { v: 'home', coll: null };
   fromPop = true;
-  try { setTab('home'); } finally { fromPop = false; }
-  cur = { v: 'home', coll: null, target: '' };
+  try { setTab('map'); } finally { fromPop = false; }
+  cur = { v: 'map', coll: null, target: '' };
 })();

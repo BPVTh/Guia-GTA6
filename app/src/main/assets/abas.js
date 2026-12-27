@@ -1,0 +1,250 @@
+/* Guia de Leonida — abas de baixo: Mapa · Lista · Roteiro · Desafios · Troféus.
+   Início, Contatos, Coleções e Progresso/backup ficam no menu ⋯ do topo. */
+(function () {
+  'use strict';
+  if (typeof DATA === 'undefined' || !document.querySelector('.v2-bottom')) return;
+  const $ = (id) => document.getElementById(id);
+  const svg = (d) => `<svg class="v2-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const I = {
+    map: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z M9 4v14 M15 6v14',
+    list: 'M10 6h10 M10 12h10 M10 18h10 M4 6l1.2 1.2L7.5 5 M4 12l1.2 1.2 2.3-2.2 M4 18l1.2 1.2 2.3-2.2',
+    route: 'M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M18 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M8 18h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16',
+    flag: 'M5 21V4 M5 4h11l-2 4 2 4H5',
+    trophy: 'M8 4h8v5a4 4 0 0 1-8 0V4z M8 6H4.5a3 3 0 0 0 3.5 4 M16 6h3.5a3 3 0 0 1-3.5 4 M12 13v4 M8 20h8 M9.5 17h5',
+    home: 'M3 11 12 4l9 7 M5 10v10h14V10 M10 20v-6h4v6',
+    people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5',
+    grid: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z',
+    chart: 'M4 20V10 M10 20V4 M16 20v-7 M22 20H2',
+    search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M21 21l-5-5',
+  };
+  const fmt = (n) => Number(n).toLocaleString('pt-BR');
+  const G = window.LEONIDA_GUIA || {};
+  const byId = new Map(DATA.entries.map((e) => [e.id, e]));
+  const marca = (e) => (window.leonidaMarcaEntrada ? window.leonidaMarcaEntrada(e) : '');
+
+  /* ---------- barra de baixo ---------- */
+  const bottom = document.querySelector('.v2-bottom');
+  bottom.innerHTML = [
+    ['map', I.map, 'Mapa'], ['lista', I.list, 'Lista'], ['route', I.route, 'Roteiro'],
+    ['desafios', I.flag, 'Desafios'], ['trofeus', I.trophy, 'Troféus'],
+  ].map(([v, d, t]) => `<button type="button" data-v2-go="${v}">${svg(d)}<span>${t}</span></button>`).join('');
+
+  /* ---------- telas novas ---------- */
+  const anchor = document.querySelector('#v2colls') || document.querySelector('main > *');
+  const mk = (id) => { const s = document.createElement('section'); s.id = id; s.className = 'v2-screen v3-screen'; s.hidden = true; return s; };
+  const telaLista = mk('v3lista'), telaDesafios = mk('v3desafios'), telaTrofeus = mk('v3trofeus');
+  anchor.after(telaLista, telaDesafios, telaTrofeus);
+  const TELAS = { lista: telaLista, desafios: telaDesafios, trofeus: telaTrofeus };
+
+  const prevSetTab = setTab;
+  window.setTab = setTab = function (t) {
+    prevSetTab(t);
+    for (const [k, el] of Object.entries(TELAS)) el.hidden = k !== t;
+    if (t === 'lista') drawLista();
+    if (t === 'desafios') drawDesafios();
+    if (t === 'trofeus') drawTrofeus();
+  };
+
+  /* ---------- menu ⋯ ---------- */
+  const oldMore = $('v2More');
+  const more = oldMore.cloneNode(true);
+  more.setAttribute('aria-label', 'Mais opções');
+  oldMore.replaceWith(more);
+  const menu = document.createElement('div');
+  menu.className = 'v3-menu';
+  menu.hidden = true;
+  menu.innerHTML = [
+    ['home', I.home, 'Início e progresso geral'], ['contacts', I.people, 'Contatos e missões'],
+    ['collections', I.grid, 'Coleções, lugares e dicas'], ['search', I.search, 'Busca geral'], ['sources', I.chart, 'Backup e sobre o guia'],
+  ].map(([v, d, t]) => `<button type="button" data-v3-menu="${v}">${svg(d)}<span>${t}</span></button>`).join('');
+  document.body.append(menu);
+  more.addEventListener('click', (ev) => { ev.stopPropagation(); menu.hidden = !menu.hidden; });
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-v3-menu]');
+    if (b) { menu.hidden = true; setTab(b.dataset.v3Menu); return; }
+    if (!menu.hidden && !ev.target.closest('.v3-menu')) menu.hidden = true;
+  });
+
+  /* ---------- peças comuns ---------- */
+  const UI_KEY = 'leonida-abas-v1';
+  let ui = {};
+  try { ui = JSON.parse(localStorage.getItem(UI_KEY) || '{}') || {}; } catch { ui = {}; }
+  const saveUI = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch { /* sem armazenamento */ } };
+  const openSet = new Set(ui.open || []);
+  const lembrarAberto = (key, aberto) => { if (aberto) openSet.add(key); else openSet.delete(key); ui.open = [...openSet].slice(-60); saveUI(); };
+
+  function checkLabel(e) {
+    const m = marca(e);
+    if (m === 'roubo') return isDone(e) ? 'Já roubado' : 'Marcar como roubado';
+    if (m === 'unico') return isDone(e) ? 'Roubo concluído' : 'Marcar roubo concluído';
+    return isDone(e) ? 'Concluído' : 'Marcar concluído';
+  }
+  function linha(e, sub) {
+    const feito = isDone(e);
+    const contador = e.target > 0;
+    const prog = contador ? `${fmt(Math.min(state[e.id]?.count || 0, e.target))}/${fmt(e.target)}` : '';
+    return `<div class="v3-row${feito ? ' is-done' : ''}" data-v3-row="${esc(e.id)}">
+      ${contador ? `<span class="v3-count">${prog}</span>` : `<button type="button" class="v3-check${feito ? ' on' : ''}" data-v3-check="${esc(e.id)}" aria-label="${esc(checkLabel(e))}: ${esc(e.title)}">${feito ? '✓' : ''}</button>`}
+      <button type="button" class="v3-open" data-v2-entry="${esc(e.id)}"><b>${esc(e.title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>
+    </div>`;
+  }
+  document.addEventListener('click', (ev) => {
+    const c = ev.target.closest('[data-v3-check]');
+    if (!c) return;
+    ev.stopPropagation();
+    const e = byId.get(c.dataset.v3Check);
+    if (!e) return;
+    setGuideDone(e, !isDone(e));
+    try { refreshMapResults(false); } catch (_) { /* mapa ainda não aberto */ }
+    const row = c.closest('.v3-row');
+    const feito = isDone(e);
+    row.classList.toggle('is-done', feito);
+    c.classList.toggle('on', feito);
+    c.textContent = feito ? '✓' : '';
+    c.setAttribute('aria-label', `${checkLabel(e)}: ${e.title}`);
+    atualizarContagens(row);
+  }, true);
+  function atualizarContagens(row) {
+    for (const d of [...document.querySelectorAll('.v3-screen details')].filter((x) => x.contains(row))) {
+      const ids = (d.dataset.ids || '').split(',').filter(Boolean);
+      const n = ids.filter((id) => byId.get(id) && isDone(byId.get(id))).length;
+      const out = d.querySelector(':scope > summary .v3-n');
+      if (out) out.textContent = `${fmt(n)}/${fmt(ids.length)}`;
+    }
+    const tela = row.closest('.v3-screen');
+    if (tela === telaLista) cabecalhoLista();
+    if (tela === telaDesafios) drawDesafios(true);
+    if (tela === telaTrofeus) drawTrofeus(true);
+  }
+  function grupo(key, titulo, sub, lista, render, cls = '') {
+    const n = lista.filter(isDone).length;
+    const aberto = openSet.has(key);
+    return `<details class="v3-group ${cls}" data-key="${esc(key)}" data-ids="${lista.map((e) => e.id).join(',')}"${aberto ? ' open' : ''}>
+      <summary><span class="v3-gt"><b>${esc(titulo)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="v3-n">${fmt(n)}/${fmt(lista.length)}</span></summary>
+      <div class="v3-gbody" data-render="${esc(key)}">${aberto ? render() : ''}</div></details>`;
+  }
+  const renders = new Map();
+  document.addEventListener('toggle', (ev) => {
+    const d = ev.target;
+    if (!d.matches?.('.v3-group')) return;
+    lembrarAberto(d.dataset.key, d.open);
+    const body = d.querySelector(':scope > .v3-gbody');
+    if (d.open && !body.childElementCount && renders.has(d.dataset.key)) body.innerHTML = renders.get(d.dataset.key)();
+  }, true);
+
+  /* ---------- 2. Lista: atividade → bairro → fichas ---------- */
+  const FORA = new Set(['Desafios', 'Troféus e conquistas', 'Metas dos 100%', 'Atlas por região']);
+  const THEMES = window.LEONIDA_THEMES || [['outros', 'Outros', []]];
+  const temaDe = new Map();
+  for (const [t, , l] of THEMES) for (const c of l) temaDe.set(c, t);
+  const RENAME = G.RENAME || {};
+  const tema = (c) => temaDe.get(c) || temaDe.get(RENAME[c]) || 'outros';
+  const COUNTY_ORDER = ['Condado de Vice-Dale', 'Vice Beach', 'Condado de Kelly', 'Condado de Lummox', 'Condado de Leonard', 'Condado de Mariana', 'Leonida Keys'];
+  const SEM_LUGAR = 'Vários lugares ou sem lugar fixo';
+  let listaBase = null;
+  function baseLista() {
+    if (listaBase) return listaBase;
+    listaBase = DATA.entries.filter((e) => e.group === 'completar' && e.kind !== 'atlas' && !FORA.has(e.cat) && marca(e) !== 'local');
+    return listaBase;
+  }
+  function cabecalhoLista() {
+    const l = baseLista();
+    const n = l.filter(isDone).length;
+    const h = telaLista.querySelector('.v3-total');
+    if (h) h.innerHTML = `<div class="v2-bar"><i style="width:${l.length ? 100 * n / l.length : 0}%"></i></div><small>${fmt(n)} de ${fmt(l.length)} concluídas</small>`;
+  }
+  function drawLista() {
+    if (!telaLista.querySelector('.v3-head')) {
+      telaLista.innerHTML = `<div class="v3-head v2-pagehead"><h2>Lista</h2><p>Tudo que dá para concluir ou marcar, por atividade e por bairro.</p><div class="v3-total"></div>
+        <div class="v3-tools"><label class="v3-search">${svg(I.search)}<input type="search" id="v3ListaQ" placeholder="Filtrar a lista" autocomplete="off"></label>
+        <button type="button" id="v3ListaPend" aria-pressed="false">Só pendentes</button></div></div><div id="v3ListaBody"></div>`;
+      $('v3ListaQ').addEventListener('input', () => { clearTimeout(drawLista.t); drawLista.t = setTimeout(corpoLista, 200); });
+      $('v3ListaPend').addEventListener('click', () => { ui.pend = !ui.pend; saveUI(); corpoLista(); });
+    }
+    cabecalhoLista();
+    corpoLista();
+  }
+  function corpoLista() {
+    $('v3ListaPend').setAttribute('aria-pressed', String(Boolean(ui.pend)));
+    $('v3ListaPend').textContent = ui.pend ? '✓ Só pendentes' : 'Só pendentes';
+    const q = norm($('v3ListaQ').value || '');
+    const palavras = q.split(/\s+/).filter(Boolean);
+    let l = baseLista();
+    if (palavras.length) l = l.filter((e) => { const t = norm(`${e.title} ${e.cat} ${e.hood || ''} ${e.where || ''} ${e.searchAlias || ''}`); return palavras.every((w) => t.includes(w)); });
+    if (ui.pend) l = l.filter((e) => !isDone(e));
+    const porTema = new Map();
+    for (const e of l) { const t = tema(e.cat); (porTema.get(t) || porTema.set(t, []).get(t)).push(e); }
+    renders.clear();
+    const busca = palavras.length > 0;
+    const html = THEMES.filter(([t]) => porTema.has(t)).map(([t, nome]) => {
+      const lt = porTema.get(t);
+      const porBairro = new Map();
+      for (const e of lt) { const b = e.hood || SEM_LUGAR; (porBairro.get(b) || porBairro.set(b, []).get(b)).push(e); }
+      const bairros = [...porBairro.keys()].sort((a, b) => {
+        if (a === SEM_LUGAR) return 1; if (b === SEM_LUGAR) return -1;
+        const ca = COUNTY_ORDER.indexOf(porBairro.get(a)[0].county), cb = COUNTY_ORDER.indexOf(porBairro.get(b)[0].county);
+        return (ca - cb) || a.localeCompare(b, 'pt-BR');
+      });
+      const keyT = `lista:${t}`;
+      renders.set(keyT, () => bairros.map((b) => {
+        const lb = porBairro.get(b).sort((x, y) => (x.cat.localeCompare(y.cat, 'pt-BR')) || ((x.order || 0) - (y.order || 0)));
+        const keyB = `lista:${t}:${b}`;
+        renders.set(keyB, () => lb.map((e) => linha(e, e.cat)).join(''));
+        return grupo(keyB, b, b === SEM_LUGAR ? '' : lb[0].county || '', lb, renders.get(keyB), 'v3-sub');
+      }).join(''));
+      if (busca) { openSet.add(keyT); for (const b of bairros) openSet.add(`lista:${t}:${b}`); }
+      return grupo(keyT, nome, `${fmt(bairros.length)} ${bairros.length === 1 ? 'lugar' : 'lugares'}`, lt, renders.get(keyT));
+    }).join('');
+    $('v3ListaBody').innerHTML = html || `<p class="v2-empty">${busca ? 'Nada encontrado com esse filtro.' : 'Tudo concluído por aqui.'}</p>`;
+    if (busca) { openSet.clear(); for (const k of ui.open || []) openSet.add(k); }
+  }
+
+  /* ---------- 4. Desafios ---------- */
+  function drawDesafios(soContagem) {
+    const l = DATA.entries.filter((e) => e.cat === 'Desafios').sort((a, b) => (a.order || 0) - (b.order || 0));
+    const n = l.filter(isDone).length;
+    if (soContagem && telaDesafios.querySelector('.v3-total')) {
+      telaDesafios.querySelector('.v3-total').innerHTML = `<div class="v2-bar"><i style="width:${100 * n / (l.length || 1)}%"></i></div><small>${fmt(n)} de ${fmt(l.length)} desafios</small>`;
+      return;
+    }
+    const grupos = new Map();
+    for (const e of l) { const g = e.challengeGroup || 'Outros'; (grupos.get(g) || grupos.set(g, []).get(g)).push(e); }
+    renders.clear();
+    const html = [...grupos].map(([g, lg]) => {
+      const key = `desafio:${g}`;
+      renders.set(key, () => `<p class="v3-note">${esc(lg[0].reward || '')}</p>` + lg.map((e) => linha(e, `${e.nameEN ? e.nameEN + ' · ' : ''}${e.how || ''}`)).join(''));
+      return grupo(key, g, `${lg.length} desafios`, lg, renders.get(key));
+    }).join('');
+    telaDesafios.innerHTML = `<div class="v3-head v2-pagehead"><h2>Desafios</h2><p>Os desafios de Pausa → Progresso → Desafios. Cada grupo libera trapaças com 5 e com 10 concluídos.</p><div class="v3-total"></div></div>${html}`;
+    drawDesafios(true);
+  }
+
+  /* ---------- 5. Troféus ---------- */
+  function drawTrofeus(soContagem) {
+    const l = DATA.entries.filter((e) => e.cat === 'Troféus e conquistas').sort((a, b) => (a.order || 0) - (b.order || 0));
+    const n = l.filter(isDone).length;
+    if (soContagem && telaTrofeus.querySelector('.v3-total')) {
+      telaTrofeus.querySelector('.v3-total').innerHTML = `<div class="v2-bar"><i style="width:${100 * n / (l.length || 1)}%"></i></div><small>${fmt(n)} de ${fmt(l.length)} troféus</small>`;
+      return;
+    }
+    const plat = DATA.entries.filter((e) => e.cat === 'Dicas: roteiro da platina').sort((a, b) => a.id.localeCompare(b.id));
+    renders.clear();
+    const roteiro = plat.map((e, i) => `<details class="v3-plat"${i === 0 ? ' open' : ''}><summary><span class="v2-rnum">${i + 1}</span><b>${esc(((t) => t.charAt(0).toUpperCase() + t.slice(1))(e.title.replace(/^Platina \d+:\s*/, '')))}</b></summary>
+      <ol>${(e.steps || []).map((s) => `<li>${esc(s.text)}</li>`).join('')}</ol></details>`).join('');
+    const sub = (e) => (e.steps || []).map((s) => s.text).find((t) => !/^Código|^Objetivo/.test(t)) || e.how || '';
+    const perdiveis = l.filter((e) => e.alert);
+    const resto = l.filter((e) => !e.alert);
+    const blocos = [];
+    if (perdiveis.length) { renders.set('trofeu:perdiveis', () => perdiveis.map((e) => linha(e, sub(e))).join('')); blocos.push(grupo('trofeu:perdiveis', 'Atenção: dá para perder', '', perdiveis, renders.get('trofeu:perdiveis'))); }
+    renders.set('trofeu:todos', () => resto.map((e) => linha(e, sub(e))).join(''));
+    if (!openSet.has('trofeu:todos') && !ui.trofeuVisto) { openSet.add('trofeu:todos'); ui.trofeuVisto = 1; saveUI(); }
+    blocos.push(grupo('trofeu:todos', 'Todos os troféus', 'Toque no nome para ver o passo a passo', resto, renders.get('trofeu:todos')));
+    telaTrofeus.innerHTML = `<div class="v3-head v2-pagehead"><h2>Troféus</h2><p>Os 55 troféus da platina, com o passo a passo de cada um.</p><div class="v3-total"></div></div>
+      <h3 class="v2-section">Roteiro da platina</h3><div class="v3-plats">${roteiro}</div>
+      <h3 class="v2-section">Troféus</h3>${blocos.join('')}`;
+    drawTrofeus(true);
+  }
+
+  /* ---------- começa no mapa ---------- */
+  if (!$('mapSection').hidden) bottom.querySelector('[data-v2-go="map"]').classList.add('active');
+})();

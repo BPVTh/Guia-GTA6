@@ -177,6 +177,19 @@ function setGuideDone(entry, done) {
 }
 
 // Tipo de marcação do ponto (marcacoes.js): '' atividade, 'local' lugar fixo, 'roubo' roubável que continua lá, 'unico' roubo que conclui
+const MAP_HIDDEN = 'leonida-map-hidden-kinds-v1';
+let mapHiddenCache = null;
+function mapHiddenKinds() {
+  if (!mapHiddenCache) {
+    try { mapHiddenCache = new Set(JSON.parse(localStorage.getItem(MAP_HIDDEN) || '[]')); } catch { mapHiddenCache = new Set(); }
+  }
+  return mapHiddenCache;
+}
+function setMapHiddenKinds(set) {
+  mapHiddenCache = new Set(set);
+  try { localStorage.setItem(MAP_HIDDEN, JSON.stringify([...mapHiddenCache])); } catch { /* sem armazenamento */ }
+}
+
 function pointMark(point) {
   try { return window.leonidaMarcaPonto ? window.leonidaMarcaPonto(point) : ''; } catch { return ''; }
 }
@@ -310,7 +323,7 @@ function showPoint(point) {
     (completedCounter ? '' : `<button type="button" id="pointFound" class="pd-main">${doneLabel}</button>`) +
     (entry ? `<button type="button" id="pointGuide">Abrir ficha completa</button>` : '') +
     (point.id.startsWith('personal-') ? '<button type="button" id="pointDelete">Remover ponto pessoal</button>' : '') +
-    `<button type="button" id="pointClose">Voltar à lista</button></div>`;
+    `<button type="button" id="pointClose">${$('mapQuery').value.trim() ? 'Voltar à lista' : 'Fechar'}</button></div>`;
   $('mapDetail').innerHTML =
     `<div class="atlas-detail-heading">${mapIconMarkup(point.mapIconKey || mapIconFor(point), found)}<div><h3>${esc(pointLabel(point))}</h3><p>${esc([pointCategory(point), area].filter(Boolean).join(' · '))}</p></div></div>` +
     actions +
@@ -370,6 +383,12 @@ function locatePoint(point) {
 }
 
 function mapPointButton(point, found) {
+  const btn = mapPointButtonBase(point, found);
+  if (pointDone(point, found)) btn.classList.add('is-done');
+  return btn;
+}
+
+function mapPointButtonBase(point, found) {
   const button = document.createElement('button');
   const completed = pointDone(point, found);
   button.type = 'button';
@@ -400,7 +419,10 @@ function refreshMapResults(resetLimit = true) {
   const region = $('mapRegion').value;
   const hideDone = $('mapPending').checked;
   const found = new Set(mapProgress.found);
+  const hiddenKinds = mapHiddenKinds();
+  const freeLook = !category && !query.length;
   const filtered = [...pins, ...mapProgress.custom].filter(point => {
+    if (freeLook && hiddenKinds.has(point.kind)) return false;
     const matchesCategory = contentType ? typeOfPoint(point) === contentType :
       !category || point.kind === category || (category === '__personal' && point.id.startsWith('personal-'));
     return matchesCategory && (!region || pinRegion(point) === region) &&
@@ -448,9 +470,12 @@ function showMapGroup(group, position, found) {
   const panel = document.createElement('div');
   panel.className = 'atlas-stack';
   const heading = document.createElement('strong');
-  heading.textContent = `${group.length} pontos aqui: escolha um`;
+  const spread = Math.max(...group.map(p => Math.hypot(p.x - group[0].x, p.y - group[0].y)));
+  const samePlace = spread < 1.5;
+  const sameKind = group.every(p => pointCategory(p) === pointCategory(group[0]));
+  heading.textContent = samePlace && sameKind ? `${group.length} × ${pointCategory(group[0])} neste lugar: escolha um` : `${group.length} pontos aqui: escolha um`;
   panel.append(heading);
-  if (mapView.getZoom() < mapView.getMaxZoom()) {
+  if (!samePlace && mapView.getZoom() < mapView.getMaxZoom()) {
     const zoomIn = document.createElement('button');
     zoomIn.type = 'button';
     zoomIn.className = 'atlas-zoom-in';
@@ -489,7 +514,27 @@ function redrawMarkers() {
   const size = zoom < 1 ? 44 : zoom < 5 ? 30 : 24;
   const cells = new Map();
   const groupList = [];
+  // Pilhas: pontos do mesmo tipo de ícone praticamente no mesmo lugar (ex.: as provas que largam do mesmo ponto)
+  // viram um ícone só, que nunca se separa com zoom; o toque abre a lista.
+  const stacks = new Map();
+  const stackOf = new Map();
   for (const point of matches) {
+    if (point.id.startsWith('personal-')) continue;
+    const key = point.mapIconKey || mapIconFor(point);
+    const ck = `${key}:${Math.round(point.x / 1.5)}:${Math.round(point.y / 1.5)}`;
+    let st = null;
+    for (let dx = -1; dx <= 1 && !st; dx++) for (let dy = -1; dy <= 1 && !st; dy++) {
+      for (const cand of stacks.get(`${key}:${Math.round(point.x / 1.5) + dx}:${Math.round(point.y / 1.5) + dy}`) || []) {
+        if (Math.hypot(cand[0].x - point.x, cand[0].y - point.y) < 1.5) { st = cand; break; }
+      }
+    }
+    if (st) { st.push(point); stackOf.set(point, st); continue; }
+    st = [point]; stackOf.set(point, st);
+    stacks.set(ck, [...(stacks.get(ck) || []), st]);
+  }
+  for (const point of matches) {
+    const st = stackOf.get(point);
+    if (st && st[0] !== point) continue;
     const position = L.latLng(-point.y, point.x);
     if (!visible.contains(position)) continue;
     const pixel = mapView.project(position);
@@ -500,16 +545,34 @@ function redrawMarkers() {
         if (Math.abs(g.px - pixel.x) < size && Math.abs(g.py - pixel.y) < size) { hit = g; break; }
       }
     }
-    if (hit) { hit.points.push(point); continue; }
-    const g = { px: pixel.x, py: pixel.y, points: [point] };
+    const members = st || [point];
+    if (hit) { hit.points.push(...members); hit.items += 1; continue; }
+    const g = { px: pixel.x, py: pixel.y, points: [...members], items: 1 };
     groupList.push(g);
     const key = `${cx}:${cy}`;
     cells.set(key, [...(cells.get(key) || []), g]);
   }
-  const groups = new Map(groupList.map((g, i) => [i, g.points]));
-  for (const group of groups.values()) {
+  for (const g of groupList) {
+    const group = g.points;
     const point = group[0];
     const position = [-point.y, point.x];
+    if (g.items === 1 && group.length > 1) {
+      // Pilha: um ícone com o número de atividades dentro
+      const doneCount = group.filter(p => pointDone(p, found)).length;
+      const allDone = doneCount === group.length;
+      const key = point.mapIconKey || mapIconFor(point);
+      const title = `${group.length} × ${pointCategory(point)} no mesmo lugar${doneCount ? ` · ${doneCount} concluídos` : ''}`;
+      const icon = L.divIcon({
+        className: `atlas-pin atlas-pile${allDone ? ' is-done' : ''}`,
+        html: mapIconMarkup(key, allDone) + `<span class="atlas-pile-count">${doneCount && !allDone ? `${doneCount}/` : ''}${group.length}</span>`,
+        iconSize: [32, 38],
+        iconAnchor: [16, 37],
+      });
+      const marker = L.marker(position, { icon, title, riseOnHover: true }).addTo(markers);
+      marker.getElement().setAttribute('aria-label', title);
+      marker.on('click', () => showMapGroup(group, position, found));
+      continue;
+    }
     if (group.length > 1) {
       const title = `${group.length} pontos próximos`;
       const icon = L.divIcon({ className: 'marker-group atlas-group', html: String(group.length), iconSize: [36, 36] });
@@ -525,7 +588,7 @@ function redrawMarkers() {
     const completed = pointDone(point, found);
     const title = `${pointLabel(point)} · ${pointCategory(point)}${completed ? (pointMark(point) ? ' · Já roubado' : ' · Concluído') : ''}`;
     const icon = L.divIcon({
-      className: 'atlas-pin',
+      className: `atlas-pin${completed ? ' is-done' : ''}`,
       html: mapIconMarkup(point.mapIconKey || mapIconFor(point), completed),
       iconSize: [32, 38],
       iconAnchor: [16, 37],
