@@ -1,3 +1,26 @@
+## 1.7.1
+
+- **Códigos em todas as fichas:** cofres, teclados, portas e garagens com código mostram o código e onde está a pista (ex.: garagem da Nancy 6156, Vanessa 92665, Red Apple 360782, Frogswater 120113, casa de festa de Key Lento 092319, Black Eagle 789987/031462, Brooks 6823, Kingpin 0300, La Cascara 6969, Pelican Valley CLEAVES/0072/0212). Onde o código muda a cada jogo (lojas, bancos, penhores, agências), a ficha diz isso e como descobrir; nos cofres soltos aparecem os códigos que jogadores já viram naquela área.
+- **Mapa: ícones sobrepostos:** dá para aproximar bem mais o mapa, e os ícones que se encostam viram um grupo. Ao tocar no grupo aparece a lista para escolher qual abrir, com o botão “Aproximar para separar”.
+- **Mulher fantasma (La Llorona) corrigida:** fica no Condado de Lummox, perto do Monte Kalaga, na estrada ao norte da Killtelligence Provisions; o ponto do mapa e o passo a passo foram corrigidos, e a ficha repetida foi juntada.
+- **Grayson no condado certo:** Grayson é do Condado de Lummox (estava como Kelly).
+- **Fim dos textos genéricos:** nenhuma ficha diz mais só “siga o objetivo mostrado pelo jogo” ou “procure no ponto indicado”. As missões do Kirk, do Kenton, do Moses, da Andy, do Billy, do Dunk, do Papa Audacity, do Randy, do Tyrone, do Yasmani, do Pete, do Yago, da Shayna, do Kyle e do Bret, e as missões curtas da história (BuckMe, poupança, motel da Linda, salão, roupas, Lorena, joias do Yasmani, Zorrusso, Dia de piscina, Abe e as pendências), ganharam onde começar, como liberar, o passo a passo e a recompensa.
+- **Coleções explicadas:** cartas, meteoritos, dobrões, relógios, caixas amarelas, trocas de livros e revistas dizem como achar, como pegar, onde vender e o que conta para os 100%.
+- **Lojas, roubos e serviços:** lojas de conveniência e de bebidas, fast food, joalherias e penhores, agências de empréstimo, bancos, caixas eletrônicos, operações criminosas e os lugares de serviço (postos, Pay ’n’ Spray, oficinas, Ammu-Nation, roupas, salões, marinas…) têm o procedimento de cada tipo.
+- **Portal de Vice City:** cada subestação diz a posição na sequência, a letra, o botão e o botão equivalente do controle de PS2, além de como começar e terminar o segredo. A viagem de cogumelos também ganhou o passo a passo.
+- **Platina:** novo “Roteiro para a platina” em Coleções → Dicas, em 5 etapas (antes de tudo, durante a história, troféus de dinheiro e crime, o 100% depois dos créditos e os troféus escondidos).
+- **Troféus:** os 55 têm o passo a passo. Vários escondidos estavam com o gatilho errado ou incerto e foram corrigidos: In The Beginning…, Catch Me If You Can, Challenging Tank, Personal Best, Bad Luck, I Guess, The Truth Is Out There, Ten Pin e Let’s Go Bowling.
+- **Repetição juntada:** “Bancando a enfermeira” e “Play Nurse” eram a mesma missão e viraram uma só.
+
+- **Dodos Rising completo:** as 4 missões (Operação Chimpanzé, Irmãs do mar — a da orca no Oceanário —, Chamas gêmeas e Voa, Dodo!) agora têm onde começar, como liberar e o passo a passo inteiro, incluindo o Cristal da Rosebud e o resgate do Steve. A página da Yvonne em Contatos mostra como começar (Noah e Rosebud) e as 4 missões na ordem.
+- **Regiões corrigidas:** as regiões agora são os condados do jogo (Vice City, Vice Beach, Vice-Dale, Mariana, Kelly, Leonard e Lummox), e cada ficha usa o bairro que o próprio lugar dela informa. Emerald Springs, por exemplo, fica no Condado de Kelly. O filtro de região tem os bairros dentro de cada condado.
+- **Nomes dos lugares no mapa:** de longe aparecem os condados; chegando perto, os bairros. Lagos, rios e montes (Lago Leonida, Lago Tallaloko, Monte Kalaga, Pântano Buckskin, Rio Emerald…) também aparecem.
+- **Toque no mapa:** mostra o bairro e o condado, com botões “Só este bairro” e “Só o condado”.
+- **Nomes em português nos pontos do mapa:** os eventos aleatórios, caixas, cofres, esconderijos, contêineres, paraquedas e outros pontos que estavam em inglês agora aparecem em português (nomes próprios de lojas e lugares continuam como no jogo).
+- **Operações criminosas com o selo da gangue** no mapa. Dá para trocar pelo logo de cada gangue colocando as imagens em icons/gangues (veja o LEIA-ME.txt lá dentro).
+- **Passos não se marcam mais:** o passo a passo das fichas virou só instrução; marca-se a atividade inteira. O Roteiro continua com as marcações dele.
+- **Acrobacias da AudaCity separadas:** as 7 acrobacias viraram 7 fichas, cada uma com o passo a passo. A missão fica concluída sozinha quando as 7 estiverem marcadas.
+
 ## 1.7.0
 
 - **Perto daqui:** ao tocar num lugar do mapa, além da região aparecem os 12 pendentes mais perto, com um botão ✓ para marcar na hora. Se uma categoria do mapa estiver escolhida, a lista mostra só dela.

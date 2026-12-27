@@ -182,6 +182,76 @@
     searchAlias: `ultimate edition exclusivo ${title}`, noMap: true,
     ...(id === 'x-ult-classicos' ? { relatedPoints: ['gta-poi-js72sye9', 'gta-poi-dwvtcapg', 'gta-poi-t0sc574s', 'gta-poi-g2yhz6df', 'x-wyman-deviant'], relatedTitle: 'Primeira carcaça de cada projeto', relatedNote: 'Toque para ver onde fica. A lista completa está na página do Wyman.' } : {}) }));
 
+  /* ---------- Acrobacias da AudaCity: cada acrobacia é uma atividade ---------- */
+  const AU = 'Acrobacias da AudaCity';
+  const auBase = 'Missão 4 do Papa AudaCity. Libera pouco depois de “Largue seu emprego, venda sua casa”: a equipe manda os locais para o celular. A AudaCity entrega a moto (Sanchez AudaCity). Pode ser feita com Jason ou Lucia.';
+  const au = [
+    ['Estátua de Dalton Island', 'Dalton Island, Vice Beach', 'Dalton Island não tem estrada: chegue de balsa, barco ou helicóptero.', 'Com a moto, suba pelas costas da estátua dourada e use-a como rampa.', 'Se bater na aterrissagem, reinicie a acrobacia e tente de novo.'],
+    ['Leonida Power and Light', 'Leonida Power and Light, Vice City', 'Pegue a moto no marcador e siga para o norte até a rampa de terra.', 'Acelere e salte por cima do rio.', 'Se o trânsito atrapalhar, reinicie: os carros somem e a segunda tentativa fica mais fácil.'],
+    ['Estacionamento de Ocean Beach', 'Ocean Beach, Vice Beach', 'Entre no estacionamento e pegue o elevador até o terraço.', 'A rampa fica no lado sul do terraço.', 'Aterrisse no meio do beco: encostar nas paredes conta como falha.'],
+    ['Centro Médico St. Vitus', 'St. Vitus Medical Center, Vice City', 'Pegue o elevador que fica junto à rua até o terraço do estacionamento.', 'Siga a faixa de direção até a rampa do canto nordeste.', 'Endireite a moto antes da rampa para sair apontando mais ou menos para o norte.'],
+    ['Areeira Mastadon', 'Mastadon Sand Mill (obra), Vice City', 'Seja rápido dentro da obra: os operários chamam a polícia se você ficar parado.', 'Vá até a rampa de terra no canto nordeste e passe voando pelo buraco da placa.', 'Aterrisse na rodovia.'],
+    ['Centro (de paraquedas)', 'Centro, Vice City', 'Só aparece depois das 5 primeiras: continue jogando até a equipe mandar o local.', 'Entre na sala marcada, pegue o elevador até o terraço e ouça o Engenheiro.', 'Pegue o paraquedas, salte da ponta da rampa, abra o paraquedas, passe pelos marcadores entre os prédios e pouse perto do círculo, junto à multidão da praça.'],
+    ['VCIA (aeroporto)', 'Aeroporto Internacional de Vice City (lado oeste)', 'Só aparece depois das 5 primeiras.', 'Encontre o Engenheiro no lado oeste do aeroporto e leve a moto até a largada.', 'Encadeie os saltos por cima dos barcos sem perder velocidade e termine com o grande salto sobre o letreiro VICE CITY.'],
+  ];
+  au.forEach(([nome, onde, ...passos], i) => add({ id: `x-audacity-acrobacia-${i + 1}`, title: `Acrobacia ${i + 1} de 7: ${nome}`, cat: AU, catOrig: AU, where: onde,
+    chapter: 3, order: 700 + i, kind: 'side', group: 'completar', reward: 'DacityCoin (vendida na última missão, “AudaCity”).',
+    steps: [auBase, ...passos], noMap: true,
+    facts: { 'Contato': 'Papa AudaCity', 'Missão': 'Acrobacias da AudaCity (4ª de 6)', 'Acrobacia': `${i + 1} de 7`, ...(i >= 5 ? { 'Libera': 'Depois das 5 primeiras' } : {}) },
+    searchAlias: `audacity stunt ${i + 1} papa audacity acrobacia` }));
+  patch('g6io-side-audacity-stunts', {
+    title: 'Acrobacias da AudaCity (as 7)', relatedPoints: au.map((_, i) => `x-audacity-acrobacia-${i + 1}`), relatedTitle: 'As 7 acrobacias', relatedOpen: true,
+    relatedNote: 'Marque cada acrobacia quando fizer. Esta missão fica concluída sozinha quando as 7 estiverem marcadas.',
+    steps: ['Termine “Largue seu emprego, venda sua casa”. Pouco depois a equipe da AudaCity manda 5 locais para o celular.',
+      'Faça as 5 primeiras em qualquer ordem. Depois de um tempo jogando, chegam as 2 últimas (Centro e VCIA).',
+      'Com as 7 feitas, o Papa AudaCity chama para a próxima missão, “Como fisgar uma baleia”, no Sundown Airfield.'],
+  });
+  window.LEONIDA_FILHAS = Object.assign(window.LEONIDA_FILHAS || {}, { 'g6io-side-audacity-stunts': au.map((_, i) => `x-audacity-acrobacia-${i + 1}`) });
+
+  /* ---------- Dodos Rising: as 4 missões com passo a passo ---------- */
+  const DR = (t) => t;
+  patch('g6io-side-bring-out-the-chimp', { nameEN: 'Bring Out the Chimp', where: 'Rio sob a ponte entre Bluegrass e Lado Sul (marcador “Ajude a salvar os chimpanzés”)', order: 801,
+    unlock: 'Fale com o Noah, embaixo da tenda amarela ao lado da rodovia, ao sul do Aeroporto de Vice City, e troque contato com ele. O convite chega por mensagem.',
+    reward: 'Sem dinheiro (o pagamento de US$ 5.000 vem no fim da sequência).',
+    steps: DR(['Pode ser feita antes ou depois de “Irmãs do mar”.', 'Encontre o Noah e o companheiro no barco do rio, embaixo da ponte entre Bluegrass e Lado Sul. A missão pula para a noite.',
+      'Ao desembarcar, derrube o primeiro guarda por trás. Use golpes não letais para manter o perfil de criminoso profissional.',
+      'Abra a câmera do celular e fotografe as 7 jaulas de macacos marcadas, pegando o animal e parte da jaula.', 'Volte ao Noah, siga até o próximo recinto e derrube o guarda.',
+      'Fotografe os chimpanzés marcados no minimapa e volte ao Noah.', 'Proteja o Noah dos guardas que sobrarem pelo santuário.',
+      'Derrube os dois guardas perto do caminhão da SCOOP e do chimpanzé enjaulado. Suba na empilhadeira.',
+      'Vá devagar até os garfos entrarem embaixo da jaula, levante-a e siga o Noah até a doca. Desvie dos guardas desmaiados. Chegar à doca termina a missão.']),
+    facts: { 'Sequência': 'Dodos Rising · 1 de 4 (ou 2)', 'Contato': 'Noah' } });
+  patch('g6io-side-sisters-of-the-sea', { nameEN: 'Sisters of the Sea', where: 'Oceanário de Vice City (aquário), Catalan Key', order: 802,
+    unlock: 'Fale com a Rosebud (cabelo verde) no protesto em frente ao Oceanário de Vice City, em Catalan Key, ao norte de Key Lento. Aceite ajudar e troque contato: ela entra nos contatos do celular e manda o convite por mensagem (marcador “Ajude a libertar a orca”).',
+    reward: 'Cristal da Rosebud (opcional). Sem dinheiro.',
+    steps: DR(['Pode ser feita antes ou depois de “Operação Chimpanzé”. Leve uma arma não letal (taco ou taser).',
+      'Encontre a Rosebud ao lado da van colorida, no estacionamento ao sul do Oceanário. A missão pula para a noite. Siga-a por cima da cerca.',
+      'Derrube o guarda que te vê, espere as rondas passarem e suba as escadas até o tanque dos peixes-boi.',
+      'Opcional, Cristal da Rosebud: aceite o pedido dela, mergulhe no tanque dos peixes-boi (R1 / RB), nade até o fundo perto da borda, use o Foco para achar o brilho, pegue e volte para ela. Ela deixa você ficar com o cristal. Só dá para pegar nesta missão.',
+      'Siga-a pelo recinto dos golfinhos até as máquinas de venda. Derrube o guarda perto e saia até o guindaste e o caminhão vermelho.',
+      'Espere os funcionários terminarem de carregar a orca. Ameace ou derrube quem estiver bloqueando o caminhão.', 'Sente no banco do motorista e espere a Rosebud subir.',
+      'Siga o GPS até a beira-mar a nordeste de Key Lento e pare na área de soltura.', 'Na cena da soltura um policial vê vocês: continue dirigindo, fuja e perca o nível de procurado (troque por um carro mais rápido se precisar).']),
+    facts: { 'Sequência': 'Dodos Rising · 1 de 4 (ou 2)', 'Contato': 'Rosebud' } });
+  patch('g6io-side-twin-flames', { nameEN: 'Twin Flames', where: 'Posto de gasolina de Watson Bay → local de fracking a sudeste de Watson Bay', order: 803,
+    unlock: 'Libera depois de “Operação Chimpanzé” e “Irmãs do mar” (marcador “Feche o local de fracking”).', reward: 'Sem dinheiro.',
+    steps: DR(['Encontre o Tyler e o Steve junto ao caminhão no posto de Watson Bay. Sente no banco do motorista e espere os dois se esconderem nos banheiros químicos do reboque.',
+      'Dirija até o local de fracking a sudeste de Watson Bay. Diga ao guarda da entrada que está entregando banheiros químicos e estacione no lugar marcado.',
+      'Suba a escada de metal, passe pelo primeiro painel e aperte o alarme vermelho de emergência (Triângulo / Y).', 'Volte ao Tyler e ao Steve enquanto os funcionários saem e siga o Tyler até a área de perfuração.',
+      'Gire as duas válvulas certas da árvore de natal: primeiro a do cano preto com faixa vermelha (analógico esquerdo no sentido anti-horário); depois a segunda da esquerda na fileira de quatro, no cano rosa de baixo.',
+      'Volte à escada do alarme, suba a escada amarela em frente ao escritório, vire à esquerda na plataforma de cima e escolha “Recolher broca”. Desça para o chão depois da explosão.',
+      'Opcional: o Steve fica preso embaixo de um cano. Interaja com o cano, aperte X / A várias vezes para levantar, pegue o Steve e leve até o Tyler antes de sair.']),
+    facts: { 'Sequência': 'Dodos Rising · 3 de 4', 'Contato': 'Tyler e Steve' } });
+  patch('g6io-side-dodo-rise', { nameEN: 'Dodo, Rise!', where: 'Emerald Springs (Condado de Kelly), a leste de Port Gellhorn', order: 804,
+    unlock: 'Depois de “Chamas gêmeas”, um número desconhecido manda o último convite. Só com a Lucia.', reward: 'US$ 5.000 (chegam por mensagem da Yvonne depois do fim).',
+    steps: DR(['Leve colete, munição e itens de cura. Na entrada de Emerald Springs o guarda te dá uma bolsa vermelha. Siga as setas verdes.',
+      'Passe pela loja de presentes e pela ponte de madeira até o prédio de vidro. Derrube os guardas da entrada, resolva a pessoa lá dentro e pegue o ovo de dodô na incubadora.',
+      'Com o alarme tocando, use “Arrombar” na porta trancada perto do computador.', 'Pegue o aerobarco lá fora e siga pela água, pelos pântanos, até o trailer verde do Jeff.',
+      'Entregue o ovo ao Jeff, veja o dodô nascer e entre no carro dele rumo à torre de observação.', 'Na feira de frutas, interaja com a comida até o Jeff sugerir um Sprunk. Pegue uma lata na máquina verde e segure R1 / RB para dar ao pássaro.',
+      'Um homem rouba o dodô numa moto de trilha: pegue uma moto, persiga (use o Foco se precisar), derrube-o, pegue a bolsa vermelha com o dodô ferido e volte ao carro do Jeff.',
+      'Na clínica veterinária PetPep, em Capri, entre pela porta lateral do beco. Quando o veterinário tentar sedar a Lucia, aperte Quadrado / X várias vezes e derrube os agentes da Mutandis.',
+      'Dirija até a torre (pode ignorar os carros atrás). No estacionamento do centro de visitantes, lute junto com o parceiro até o objetivo virar “Leve o dodô até a Yvonne”.',
+      'Leve o dodô até a torre de concreto, suba a escada em espiral e entregue o pássaro à Yvonne. Isso encerra a sequência.']),
+    facts: { 'Sequência': 'Dodos Rising · 4 de 4', 'Personagem': 'Lucia', 'Contato': 'Yvonne' } });
+
   /* ---------- Videogames dentro do jogo ---------- */
   const V = 'Videogames do jogo';
   const VG = [

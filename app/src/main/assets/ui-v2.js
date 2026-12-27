@@ -135,7 +135,7 @@
   // Temas: separam o que conta para os 100% em grupos fáceis de achar
   const THEMES = [
     ['historia', 'História e missões', ['História', 'Missões secundárias', 'Perdíveis', 'Estranhos e Malucos', 'Contatos e arcos', 'Eventos aleatórios', 'Edição Ultimate']],
-    ['pedidos', 'Pedidos dos contatos', ['Ache carros para o Wyman', 'Lista de desejos do Randy', 'Veículos para o Moses', 'Listas de alvos do Bret', 'Tesouros do Kenton', 'Laboratórios Kitty Litter']],
+    ['pedidos', 'Pedidos dos contatos', ['Acrobacias da AudaCity', 'Ache carros para o Wyman', 'Lista de desejos do Randy', 'Veículos para o Moses', 'Listas de alvos do Bret', 'Tesouros do Kenton', 'Laboratórios Kitty Litter']],
     ['crime', 'Crime e dinheiro', ['Gangues', 'Bases de gangues', 'Operações criminosas', 'Cofres', 'Cofres e códigos', 'Bancos', 'Cofres-fortes bancários', 'Roubos rápidos', 'Lojas de conveniência', 'Lojas de bebidas', 'Fast food', 'Empréstimos rápidos', 'Equipamento']],
     ['corridas', 'Corridas e acrobacias', ['Corridas', 'Desafios de corrida', 'Corridas de drone', 'Saltos acrobáticos', 'Acrobacias aéreas', 'Acrobacias', 'Base jumps']],
     ['atividades', 'Desafios, esportes e jogos', ['Desafios', 'Atividades', 'Esportes e jogos', 'Estandes de tiro', 'Sinuca', 'Máquinas de fliperama', 'Videogames do jogo', 'Cestas de basquete', 'Meditação', 'Troféus e conquistas', 'Metas dos 100%', 'Atlas por região']],
@@ -360,7 +360,7 @@
   function refreshChips() {
     const chips = [];
     const add = (id, label) => chips.push(`<button type="button" class="v2-chip on" data-clear="${id}">${esc(label)} <span aria-hidden="true">✕</span></button>`);
-    if ($('region').value) add('region', $('region').value);
+    if ($('region').value) add('region', ($('region').selectedOptions[0]?.text || $('region').value).replace(/^· /, '').replace(/ \(tudo\)$/, ''));
     if ($('chapter').value) add('chapter', chapterRouteFilter === null ? $('chapter').selectedOptions[0].text : `Roteiro · capítulo ${chapterRouteFilter}`);
     if ($('category').value && !$('category').disabled && !coll) add('category', $('category').value);
     const pendingOn = $('completion').value === 'todo';
@@ -922,7 +922,7 @@
     const chList = chapterEntries(n);
     const chDone = chList.filter(isDone).length;
     const alerts = chList.filter((e) => e.alert && !isDone(e));
-    const going = DATA.entries.filter((e) => !isDone(e) && (stageCount(e) > 0 || (e.target > 0 && Number(state[e.id]?.count) > 0))).slice(0, 5);
+    const going = DATA.entries.filter((e) => !isDone(e) && (state[e.id]?.seen || (e.target > 0 && Number(state[e.id]?.count) > 0))).slice(0, 5);
     const done = DATA.entries.filter((e) => e.kind !== 'atlas' && e.group === 'completar' && isDone(e)).length;
     const row = (e, extra = '') => `<button type="button" class="v2-row" data-v2-entry="${e.id}"><span class="v2-row-text"><b>${esc(e.title)}</b><small>${extra || esc(e.region)}</small></span>${svg(ICON.chevron)}</button>`;
     const featured = ['fauna', 'goals', 'Veículos', 'appearance'].map((k) => ALL_COLLS.get(k)).filter(Boolean);
@@ -959,7 +959,7 @@
         <div class="v2-block-head"><h3>Não perca</h3><small>${alerts.length ? `${alerts.length} pendente${alerts.length > 1 ? 's' : ''}` : ''}</small></div>
         ${alerts.length ? `<div class="v2-rows v2-alerts">${alerts.slice(0, 6).map((e) => row(e, esc(e.alert))).join('')}</div>${alerts.length > 6 ? `<button type="button" class="v2-link" data-alerts="${n}">Ver os ${alerts.length} alertas</button>` : ''}` : '<p class="v2-empty">Nenhum item perdível pendente neste capítulo.</p>'}
       </section>
-      ${going.length ? `<section class="v2-block"><div class="v2-block-head"><h3>Continuar</h3></div><div class="v2-rows">${going.map((e) => row(e, e.target ? `${fmt(state[e.id]?.count || 0)} / ${fmt(e.target)}` : `${stageCount(e)} de ${(e.steps || []).length} etapas`)).join('')}</div></section>` : ''}
+      ${going.length ? `<section class="v2-block"><div class="v2-block-head"><h3>Continuar</h3></div><div class="v2-rows">${going.map((e) => row(e, e.target ? `${fmt(state[e.id]?.count || 0)} / ${fmt(e.target)}` : `${state[e.id]?.seen ? 'Vi, falta terminar' : ''}${''.slice(0, 0)}` || `${stageCount(e)} de ${(e.steps || []).length} etapas`)).join('')}</div></section>` : ''}
       <section class="v2-block">
         <div class="v2-block-head"><h3>Coleções</h3><button type="button" class="v2-link" data-v2-go-colls>Ver todas</button></div>
         <div class="v2-tiles">${featured.map(tileHTML).join('')}</div>

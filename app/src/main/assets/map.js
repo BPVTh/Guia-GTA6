@@ -206,7 +206,7 @@ function showOfflineMap() {
 
 function initializeMap() {
   const bounds = L.latLngBounds([-1024, 0], [0, 1024]);
-  mapView = L.map('mapCanvas', { crs: L.CRS.Simple, minZoom: -3, maxZoom: 4,
+  mapView = L.map('mapCanvas', { crs: L.CRS.Simple, minZoom: -3, maxZoom: 7,
     maxBounds: bounds.pad(0.30), preferCanvas: true, attributionControl: false });
   L.control.attribution({ prefix: false }).addTo(mapView);
   const tiles = new Set(cartography.tiles);
@@ -217,7 +217,7 @@ function initializeMap() {
         : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
     }
   });
-  new TileLayer('', { minZoom: -3, maxZoom: 4, minNativeZoom: 0, maxNativeZoom: cartography.maxNativeZoom, bounds, noWrap: true,
+  new TileLayer('', { minZoom: -3, maxZoom: 7, minNativeZoom: 0, maxNativeZoom: cartography.maxNativeZoom, bounds, noWrap: true,
     attribution: '<a href="https://github.com/fbritoferreira/gta6">Open GTA 6 Map</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>' }).addTo(mapView);
   mapView.fitBounds(bounds);
   $('mapReset').onclick = () => mapView.fitBounds(bounds);
@@ -400,12 +400,34 @@ function showMapGroup(group, position, found) {
   const panel = document.createElement('div');
   panel.className = 'atlas-stack';
   const heading = document.createElement('strong');
-  heading.textContent = `${group.length} pontos próximos`;
+  heading.textContent = `${group.length} pontos aqui: escolha um`;
+  panel.append(heading);
+  if (mapView.getZoom() < mapView.getMaxZoom()) {
+    const zoomIn = document.createElement('button');
+    zoomIn.type = 'button';
+    zoomIn.className = 'atlas-zoom-in';
+    zoomIn.textContent = 'Aproximar para separar';
+    zoomIn.onclick = () => {
+      mapView.closePopup();
+      const pts = L.latLngBounds(group.map(p => [-p.y, p.x]));
+      const target = Math.min(mapView.getMaxZoom(), Math.max(mapView.getBoundsZoom(pts.pad(0.6)), mapView.getZoom() + 2));
+      mapView.setView(pts.getCenter(), target);
+    };
+    panel.append(zoomIn);
+  }
   const list = document.createElement('div');
-  list.className = 'map-list';
-  list.replaceChildren(...group.map(point => mapPointButton(point, found)));
-  panel.append(heading, list);
-  L.popup({ maxWidth: 270 }).setLatLng(position).setContent(panel).openOn(mapView);
+  list.className = 'map-list atlas-stack-list';
+  list.replaceChildren(...group.map(point => {
+    const button = mapPointButton(point, found);
+    button.onclick = () => {
+      mapView.closePopup();
+      showPoint(point);
+      $('mapDetail').scrollIntoView({ block: 'nearest' });
+    };
+    return button;
+  }));
+  panel.append(list);
+  L.popup({ maxWidth: 290, autoPanPadding: [16, 16] }).setLatLng(position).setContent(panel).openOn(mapView);
 }
 
 function redrawMarkers() {
@@ -413,18 +435,30 @@ function redrawMarkers() {
   markers.clearLayers();
   const visible = mapView.getBounds().pad(0.1);
   const found = new Set(mapProgress.found);
-  const groups = new Map();
   const zoom = mapView.getZoom();
-  const size = zoom < 1 ? 48 : 34;
+  // Agrupa por distância real na tela (não por quadradinho fixo): dois ícones que
+  // se encostam sempre viram um grupo, e o toque no grupo deixa escolher qual abrir.
+  const size = zoom < 1 ? 44 : zoom < 5 ? 30 : 24;
+  const cells = new Map();
+  const groupList = [];
   for (const point of matches) {
     const position = L.latLng(-point.y, point.x);
     if (!visible.contains(position)) continue;
     const pixel = mapView.project(position);
-    const key = `${Math.floor(pixel.x / size)}:${Math.floor(pixel.y / size)}`;
-    const group = groups.get(key) || [];
-    group.push(point);
-    groups.set(key, group);
+    const cx = Math.floor(pixel.x / size), cy = Math.floor(pixel.y / size);
+    let hit = null;
+    for (let dx = -1; dx <= 1 && !hit; dx++) for (let dy = -1; dy <= 1 && !hit; dy++) {
+      for (const g of cells.get(`${cx + dx}:${cy + dy}`) || []) {
+        if (Math.abs(g.px - pixel.x) < size && Math.abs(g.py - pixel.y) < size) { hit = g; break; }
+      }
+    }
+    if (hit) { hit.points.push(point); continue; }
+    const g = { px: pixel.x, py: pixel.y, points: [point] };
+    groupList.push(g);
+    const key = `${cx}:${cy}`;
+    cells.set(key, [...(cells.get(key) || []), g]);
   }
+  const groups = new Map(groupList.map((g, i) => [i, g.points]));
   for (const group of groups.values()) {
     const point = group[0];
     const position = [-point.y, point.x];
@@ -434,7 +468,8 @@ function redrawMarkers() {
       const marker = L.marker(position, { icon, title }).addTo(markers);
       marker.getElement().setAttribute('aria-label', title);
       marker.on('click', () => {
-        if (zoom < mapView.getMaxZoom()) mapView.setView(position, zoom + 1);
+        // Grupo pequeno ou já bem perto: deixa escolher na hora; grupo grande e longe: aproxima.
+        if (group.length > 12 && zoom < 3) mapView.setView(position, Math.min(mapView.getMaxZoom(), zoom + 2));
         else showMapGroup(group, position, found);
       });
       continue;

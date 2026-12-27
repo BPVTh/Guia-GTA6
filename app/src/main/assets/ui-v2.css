@@ -486,3 +486,18 @@ body.v2-panel-on{overflow:hidden}
 .v2-cf-in input{width:76px;min-height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:16px;text-align:center}
 .v2-cf-bad{color:#ff6b81;font-size:12px;font-weight:700}.v2-cf-warn{color:#ffd166;font-size:12px;font-weight:700}.v2-cf-ok{color:#2bd67b;font-size:12px;font-weight:700}
 .v2-cf-reg{flex:1 1 100%}
+
+/* Nomes dos lugares no mapa */
+.v2-maplabel{background:none;border:0;pointer-events:none;white-space:nowrap}
+.v2-maplabel span{display:inline-block;transform:translate(-50%,-50%);font-weight:800;letter-spacing:.04em;text-shadow:0 0 3px #0b0820,0 0 6px #0b0820,0 1px 2px #000;color:#fff}
+.v2-ml-county span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#ffd6ea;opacity:.85}
+.v2-ml-hood span{font-size:11px;color:#e9e4ff;opacity:.9}
+.v2-ml-nature span{font-size:12px;font-style:italic;font-weight:700;color:#8fd3ff}
+
+.v2-steps-plain label{cursor:default}.v2-steps-plain li label{padding-left:4px}
+
+.v2-gang-pin img{border-radius:50%;object-fit:cover}
+/* escolher entre ícones sobrepostos */
+.atlas-stack { display: grid; gap: 8px; }
+.atlas-stack .atlas-zoom-in { min-height: 40px; border-radius: 10px; font-weight: 700; }
+.atlas-stack-list { max-height: 46vh; overflow: auto; grid-template-columns: 1fr !important; }

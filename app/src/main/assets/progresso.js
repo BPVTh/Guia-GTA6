@@ -11,14 +11,21 @@
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* sem armazenamento */ } };
   const fmtN = (n) => Number(n).toLocaleString('pt-BR');
 
-  /* ---------- 0. Regiões: os encontros aleatórios voltam a usar as regiões novas ---------- */
+  /* ---------- 0. Regiões: o que outro arquivo mudou volta para o condado certo; filtro por bairro ---------- */
   {
     const ZN = new Set([...(window.LEONIDA_ORDEM_REGIOES || []), window.LEONIDA_SEM_REGIAO]);
-    const OLD = { 'Leonida Keys': 'Leonida Keys', 'Vice-Dale / Hamlet': 'Hamlet', 'Vice Beach': 'Vice Beach', 'Grassrivers': 'Grassrivers', 'Port Gellhorn': 'Port Gellhorn', 'Vice City': 'Vice City', 'Mount Kalaga': 'Monte Kalaga', 'Vice City / Vice Beach': 'Vice City', 'Ambrosia / Belville': 'Ambrosia', 'Interior / Waning Sands': 'Leonard County (Waning Sands)', 'Lummox': 'Lummox', 'Ambrosia': 'Ambrosia' };
-    if (ZN.size > 1) for (const e of DATA.entries) {
-      if (ZN.has(e.region)) continue;
-      e.region = (e.zone && e.zone !== window.LEONIDA_SEM_REGIAO ? e.zone : OLD[e.region]) || e.zone || window.LEONIDA_SEM_REGIAO;
-    }
+    for (const e of DATA.entries) if (!ZN.has(e.region)) e.region = e.county || window.LEONIDA_SEM_REGIAO;
+    const prevF = filtered;
+    window.filtered = filtered = function () {
+      const sel = $('region');
+      const v = sel ? sel.value : '';
+      if (!v.startsWith('área:')) return prevF.apply(this, arguments);
+      sel.value = '';
+      let list;
+      try { list = prevF.apply(this, arguments); } finally { sel.value = v; }
+      const h = v.slice(5);
+      return list.filter((e) => e.hood === h);
+    };
   }
 
   /* ---------- 1. Histórico: registra cada marcação, de qualquer tela ---------- */
@@ -29,6 +36,12 @@
   function log(item) { hist.unshift({ ...item, t: Date.now() }); hist = hist.slice(0, 60); store(HKEY, hist); }
   const origSave = save;
   window.save = save = function () {
+    // Missão com atividades separadas (ex.: as 7 acrobacias): fica concluída quando todas estiverem
+    for (const [pai, filhas] of Object.entries(window.LEONIDA_FILHAS || {})) {
+      const p = byId.get(pai); if (!p) continue;
+      const all = filhas.every((id) => byId.get(id) && isDone(byId.get(id)));
+      if (all && !isDone(p)) state[pai] = { ...state[pai], done: true };
+    }
     const r = origSave.apply(this, arguments);
     if (!quiet) for (const e of DATA.entries) {
       const d = isDone(e);
@@ -184,6 +197,11 @@
   const prevCard = card;
   window.card = card = function (e) {
     let html = prevCard(e);
+    // Passos são instruções: só a atividade se marca (o Roteiro continua com as suas marcações)
+    html = html.replace(/<input type="checkbox" data-step="[^"]*" data-stage="[^"]*"[^>]*>/g, '')
+      .replace(/<span>\d+ \/ (\d+) etapas<\/span>/, (m, n) => `<span>${n} passos · são dicas, não precisa marcar</span>`)
+      .replace(/<p class="place">\d+\/\d+ etapas • /, '<p class="place">')
+      .replace('<ol class="step-list">', '<ol class="step-list v2-steps-plain">');
     if (e.group !== 'completar' || isDone(e)) return html;
     const on = Boolean(state[e.id]?.seen);
     const btn = `<div class="v2-seenrow"><button type="button" class="v2-seen ${on ? 'on' : ''}" data-v2-seen="${esc(e.id)}" aria-pressed="${on}">${on ? '👀 Vi, falta terminar' : '👀 Vi, mas não terminei'}</button></div>`;

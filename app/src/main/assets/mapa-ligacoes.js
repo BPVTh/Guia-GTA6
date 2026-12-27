@@ -148,7 +148,22 @@
   let focus = null;
   const original = refreshMapResults;
   window.refreshMapResults = function (resetLimit = true) {
+    const mr = $('mapRegion');
+    const hv = mr && mr.value.startsWith('área:') ? mr.value : '';
+    if (hv) mr.value = '';
     original(resetLimit);
+    if (hv) {
+      mr.value = hv;
+      if (!focus && mapView) {
+        const h = hv.slice(5), found = new Set(mapProgress.found);
+        matches = matches.filter((p) => p.hood === h);
+        $('mapStatus').textContent = `${matches.length.toLocaleString('pt-BR')} pontos em ${h}`;
+        $('mapResults').replaceChildren(...matches.slice(0, matchListLimit).map((p) => mapPointButton(p, found)));
+        $('mapMore').hidden = matches.length <= matchListLimit;
+        redrawMarkers();
+        return;
+      }
+    }
     if (focus && ($('mapQuery').value || $('mapCategory').value || $('mapRegion').value)) focus = null;
     if (!focus || !mapView) return;
     const found = new Set(mapProgress.found);

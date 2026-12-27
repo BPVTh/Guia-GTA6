@@ -1,0 +1,16 @@
+Logos das gangues no mapa
+=========================
+Coloque aqui as imagens (PNG quadrado, 256x256, fundo transparente) com estes nomes exatos:
+
+kingfishers.png    -> Kingfishers
+kolt.png           -> Kolt & Associates
+m7.png             -> M7
+polilla.png        -> La Polilla Negra
+finalchapter.png   -> Final Chapter
+san4san.png        -> San4San
+ptt.png            -> PTT Youngin$
+guardia.png        -> Irmãos Guardia
+outros.png         -> Outros criminosos
+
+Enquanto a imagem não existir, o mapa mostra um selo colorido com a sigla da gangue.
+Depois de colocar as imagens, publique uma versão nova (aumente o versaoCodigo).
