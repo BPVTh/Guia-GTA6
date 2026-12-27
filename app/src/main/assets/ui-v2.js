@@ -629,6 +629,7 @@
     setDrawer(DRAWER[Math.max(0, Math.min(2, i + (d < 0 ? 1 : -1)))]);
   });
   new MutationObserver(() => {
+    drawer.classList.toggle('v2-detail-mode', !$('mapDetail').hidden);
     if (!$('mapDetail').hidden) {
       if (drawer.dataset.state === 'peek') setDrawer('half');
       drawer.querySelector('.v2-drawer-body').scrollTop = 0;

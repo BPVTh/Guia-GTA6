@@ -267,17 +267,51 @@ function toggleAdding(enabled) {
   $('mapCanvas').style.cursor = enabled ? 'crosshair' : '';
 }
 
+function pointPhoto(point, entry) {
+  if (entry?.vehiclePhoto) return entry.vehiclePhoto;
+  const n = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const name = ` ${n(point.name)} `;
+  let best = null;
+  const tokens = new Set(n(point.name).split(' '));
+  for (const e of DATA.entries) {
+    if (!e.vehiclePhoto) continue;
+    for (const t of [e.title, e.nameEN, e.vehiclePhoto.name]) {
+      const k = n(t), kt = k.split(' ').filter(w => !/^\d+$/.test(w));
+      const ok = k.length > 6 && (name.includes(` ${k} `) || (kt.length >= 2 && kt.every(w => tokens.has(w))));
+      if (ok && (!best || k.length > best.k)) best = { k: k.length, photo: e.vehiclePhoto };
+    }
+  }
+  return best?.photo || null;
+}
+
 function showPoint(point) {
   selectedPoint = point;
   const entry = guideByPin.get(point.id);
   const found = pointDone(point, new Set(mapProgress.found));
   const completedCounter = entry?.target > 0 && isDone(entry);
-  const actions = (completedCounter ? '' :
-    `<button type="button" id="pointFound">${found ? 'Desmarcar concluído' : 'Marcar concluído'}</button>`) +
-    (entry ? ` <button type="button" id="pointGuide">Abrir passo a passo</button>` : '') +
-    (point.id.startsWith('personal-') ? ' <button type="button" id="pointDelete">Remover ponto pessoal</button>' : '');
-  $('mapDetail').innerHTML = `<div class="atlas-detail-heading">${mapIconMarkup(point.mapIconKey || mapIconFor(point), found)}<div><h3>${esc(pointLabel(point))}</h3><p>${esc([pointCategory(point), point.district || pinRegion(point)].filter(Boolean).join(' · '))}</p></div></div>` +
-    (entry ? entryFacts(entry) : '') + actions;
+  const stepText = s => typeof s === 'string' ? s : (s?.text || '');
+  const steps = (entry?.steps || []).map(stepText).filter(Boolean);
+  const where = entry?.where || point.place || '';
+  const area = [point.hood || point.district, point.county].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' · ');
+  const photo = pointPhoto(point, entry);
+  const facts = entry ? Object.entries(entry.facts || {}).filter(([k]) => !/^Onde|^Local/i.test(k)) : [];
+  const row = (label, value) => value ? `<div class="pd-row"><span class="label">${esc(label)}</span><p>${esc(value)}</p></div>` : '';
+  const actions = `<div class="pd-actions">` +
+    (completedCounter ? '' : `<button type="button" id="pointFound" class="pd-main">${found ? 'Desmarcar concluído' : 'Marcar concluído'}</button>`) +
+    (entry ? `<button type="button" id="pointGuide">Abrir ficha completa</button>` : '') +
+    (point.id.startsWith('personal-') ? '<button type="button" id="pointDelete">Remover ponto pessoal</button>' : '') +
+    `<button type="button" id="pointClose">Voltar à lista</button></div>`;
+  $('mapDetail').innerHTML =
+    `<div class="atlas-detail-heading">${mapIconMarkup(point.mapIconKey || mapIconFor(point), found)}<div><h3>${esc(pointLabel(point))}</h3><p>${esc([pointCategory(point), area].filter(Boolean).join(' · '))}</p></div></div>` +
+    actions +
+    (photo ? `<figure class="vehicle-photo pd-photo"><img src="vehicle-photos/${esc(photo.file)}" alt="${esc(photo.name || pointLabel(point))}" loading="lazy" decoding="async" width="384" height="216"><figcaption>${esc(photo.name || '')}</figcaption></figure>` : '') +
+    (where && point.hood && !String(where).includes(point.hood) ? row('Este ponto', area) + row('Onde costuma aparecer', where) : row('Onde fica', where || area)) +
+    (entry?.unlock ? row('Como liberar', entry.unlock) : '') +
+    (steps.length ? `<div class="pd-row"><span class="label">${/Veículo|Carro/i.test(entry.cat || '') ? 'Como pegar' : 'Como fazer'}</span><ol class="pd-steps">${steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>` : '') +
+    (entry?.reward ? row('Recompensa', entry.reward) : '') +
+    (entry?.code ? row('Código', entry.code) : '') +
+    (facts.length ? `<dl class="entry-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '') +
+    (!entry ? `<p class="pd-note">Este ponto ainda não tem ficha própria no guia. Use o WAiNK no local para confirmar o que é.</p>` : '');
   $('mapDetail').hidden = false;
   if (!completedCounter) $('pointFound').onclick = () => {
     if (entry && !entry.target) {
@@ -291,6 +325,7 @@ function showPoint(point) {
     if (matches.includes(point)) showPoint(point);
   };
   if (entry) $('pointGuide').onclick = () => showGuideEntry(entry);
+  $('pointClose').onclick = () => { $('mapDetail').hidden = true; selectedPoint = null; };
   if ($('pointDelete')) $('pointDelete').onclick = () => {
     if (!confirm(`Remover o ponto “${point.name}”?`)) return;
     mapProgress.custom = mapProgress.custom.filter(p => p.id !== point.id);
@@ -422,7 +457,7 @@ function showMapGroup(group, position, found) {
     button.onclick = () => {
       mapView.closePopup();
       showPoint(point);
-      $('mapDetail').scrollIntoView({ block: 'nearest' });
+      mapView.panTo([-point.y, point.x]);
     };
     return button;
   }));
@@ -486,7 +521,7 @@ function redrawMarkers() {
     marker.getElement().setAttribute('aria-label', title);
     marker.on('click', () => {
       showPoint(point);
-      $('mapDetail').scrollIntoView({ block: 'nearest' });
+      mapView.panTo([-point.y, point.x]);
     });
   }
 }

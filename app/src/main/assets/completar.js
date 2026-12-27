@@ -928,6 +928,10 @@
 
   /* =================== Eventos e Ultimate =================== */
   const E = {
+    e0362: {
+      title: 'Maibatsu Penumbra Dragão Azul (Blue Drake)',
+      relatedPoints: ['standout-vehicle-172', 'vehicle-spawn-124'],
+    },
     e0440: {
       title: 'Mulher fantasma (La Llorona) e o carro assombrado',
       where: 'Condado de Lummox, perto do Monte Kalaga: estrada de montanha logo ao norte da Killtelligence Provisions (loja do Bret), que passa sob um viaduto ferroviário, a oeste do Lago Tallaloko e ao norte do Reservatório Kalaga. Também aparece nas estradas secundárias ao redor de Grayson e na Sassafras Road.',
@@ -1131,9 +1135,35 @@
     }
     if (typeof pinByGuide !== 'undefined' && pointsById.get('random-event-092')) {
       const g = byId.get('e0440'); const pin = pointsById.get('random-event-092');
-      if (g) { pinByGuide.set('e0440', pin); if (typeof guideByPin !== 'undefined') guideByPin.set(pin.id, g); }
+      if (g) { pinByGuide.set('e0440', pin); if (typeof guideByPin !== 'undefined') for (const id of ['random-event-092', 'easter-egg-042', 'random-event-157', 'random-event-261']) if (pointsById.get(id)) guideByPin.set(id, g); }
     }
   } catch (_) { /* mapa ainda não carregado */ }
+  // Pontos do mapa sem ficha ligada: liga à ficha de mesmo nome (assim o ponto mostra o passo a passo).
+  try {
+    if (typeof guideByPin !== 'undefined' && typeof pointsById !== 'undefined') {
+      const n = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s*·\s*\d+ de \d+$/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      const porNome = new Map();
+      for (const e of DATA.entries) {
+        if (/^(Dicas|Troféus|Metas|Atlas)/.test(e.cat || '')) continue;
+        for (const t of [e.title, e.nameEN]) { const k = n(t); if (k.length > 5) porNome.set(k, [...(porNome.get(k) || []), e]); }
+      }
+      let ligados = 0;
+      const repet = new Map();
+      for (const p of pointsById.values()) for (const k of new Set([n(p.name), n(p.namePT)])) repet.set(k, (repet.get(k) || 0) + 1);
+      for (const p of pointsById.values()) {
+        if (guideByPin.has(p.id)) continue;
+        // nomes genéricos (caixa eletrônico, posto…) ficam de fora: só nomes próprios, com no máximo 3 pontos iguais
+        if ((repet.get(n(p.name)) || 0) > 3) continue;
+        const cands = [...new Set([...(porNome.get(n(p.name)) || []), ...(porNome.get(n(p.namePT)) || [])])].filter((c) => !c.target);
+        if (!cands.length || cands.length > 2) continue;
+        const e = cands.find((c) => c.county && c.county === p.county) || cands[0];
+        guideByPin.set(p.id, e); ligados++;
+        if (!pinByGuide.has(e.id)) pinByGuide.set(e.id, p);
+        e.relatedPoints = [...new Set([...(e.relatedPoints || []), p.id])];
+      }
+      window.LEONIDA_PINS_LIGADOS = ligados;
+    }
+  } catch (err) { console.warn(err); }
   // Fichas juntadas que outro script recriou depois: tira de novo, mantendo o progresso na que fica.
   const alias = window.LEONIDA_FUNDIDAS || {};
   const st = (typeof state !== 'undefined' && state) || null;

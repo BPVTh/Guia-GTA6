@@ -1,3 +1,8 @@
+## 1.7.2
+
+- **Ficha do ponto no mapa:** ao tocar num ponto, a gaveta mostra só aquele ponto, sem a lista inteira embaixo: foto (nos veículos), onde fica, como liberar, como pegar ou fazer passo a passo, recompensa e código, com os botões Marcar concluído, Abrir ficha completa e Voltar à lista. Mais 152 pontos que estavam sem ficha foram ligados à ficha de mesmo nome.
+- **Penumbra Dragão Azul (Blue Drake):** três fichas repetidas viraram uma só, com os dois pontos do mapa.
+
 ## 1.7.1
 
 - **Códigos em todas as fichas:** cofres, teclados, portas e garagens com código mostram o código e onde está a pista (ex.: garagem da Nancy 6156, Vanessa 92665, Red Apple 360782, Frogswater 120113, casa de festa de Key Lento 092319, Black Eagle 789987/031462, Brooks 6823, Kingpin 0300, La Cascara 6969, Pelican Valley CLEAVES/0072/0212). Onde o código muda a cada jogo (lojas, bancos, penhores, agências), a ficha diz isso e como descobrir; nos cofres soltos aparecem os códigos que jogadores já viram naquela área.

@@ -187,6 +187,7 @@
   merge('g6io-side-brets-target-decks', ['e0479']);
   merge('g6io-main-play-nurse', ['gta-mission-take-care-of-jason']);
   merge('e0440', ['gta-poi-wavj5n6w']);
+  merge('e0362', ['gta-poi-hhxm0be6', 'gta-poi-t6rz4bk3']);
 
   /* Mistérios que sobraram vão para Segredos e easter eggs (uma lista só) */
   for (const e of DATA.entries) if (e.cat === 'Mistérios') e.cat = e.catOrig = 'Segredos e easter eggs';
