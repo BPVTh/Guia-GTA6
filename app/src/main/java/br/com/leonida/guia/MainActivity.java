@@ -41,11 +41,13 @@ public final class MainActivity extends Activity {
     private static final int EXPORTAR = 101;
     private static final int VOZ_MAPA = 102;
     private static final int VOZ_CHECKLIST = 103;
+    private static final int LER_TELAS = 104;
     private static final int FUNDO = Color.parseColor("#100B2A");
 
     private WebView guia;
     private boolean guiaPronto;
     private boolean vozAberta;
+    private boolean leituraAberta;
     private String vozPendente;
     private String exportPendente;
     private ValueCallback<Uri[]> importCallback;
@@ -186,6 +188,46 @@ public final class MainActivity extends Activity {
         }
     }
 
+    /* ---------- Leitor das telas do jogo ---------- */
+
+    private void abrirFotos() {
+        if (leituraAberta) return;
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*");
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        leituraAberta = true;
+        try {
+            startActivityForResult(i, LER_TELAS);
+        } catch (ActivityNotFoundException e) {
+            leituraAberta = false;
+            Toast.makeText(this, "Seletor de fotos indisponível.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void receberFotos(int resultado, Intent dados) {
+        ArrayList<Uri> fotos = new ArrayList<>();
+        if (resultado == RESULT_OK && dados != null) {
+            if (dados.getClipData() != null) {
+                for (int k = 0; k < dados.getClipData().getItemCount() && fotos.size() < 40; k++) {
+                    Uri u = dados.getClipData().getItemAt(k).getUri();
+                    if (u != null) fotos.add(u);
+                }
+            } else if (dados.getData() != null) {
+                fotos.add(dados.getData());
+            }
+        }
+        if (fotos.isEmpty()) {
+            leituraAberta = false;
+            guia.evaluateJavascript("window.leonidaTelasLidas && window.leonidaTelasLidas(null)", null);
+            return;
+        }
+        guia.evaluateJavascript("window.leonidaLendoTelas && window.leonidaLendoTelas(" + fotos.size() + ")", null);
+        new LeitorDeTelas(this, fotos, json -> {
+            leituraAberta = false;
+            guia.evaluateJavascript("window.leonidaTelasLidas && window.leonidaTelasLidas(" + JSONObject.quote(json) + ")", null);
+        }).ler();
+    }
+
     /* ---------- Resultado das telas do Android ---------- */
 
     @Override
@@ -193,6 +235,10 @@ public final class MainActivity extends Activity {
         super.onActivityResult(codigo, resultado, dados);
         if (codigo == VOZ_MAPA || codigo == VOZ_CHECKLIST) {
             receberVoz(codigo, resultado, dados);
+            return;
+        }
+        if (codigo == LER_TELAS) {
+            receberFotos(resultado, dados);
             return;
         }
         if (codigo == IMPORTAR && importCallback != null) {
@@ -242,6 +288,12 @@ public final class MainActivity extends Activity {
         public void searchByVoice(String campo) {
             if ("mapQuery".equals(campo)) runOnUiThread(() -> iniciarVoz(VOZ_MAPA));
             else if ("search".equals(campo)) runOnUiThread(() -> iniciarVoz(VOZ_CHECKLIST));
+        }
+
+        /** Abre a galeria para escolher fotos ou prints das telas do jogo e lê o texto delas. */
+        @JavascriptInterface
+        public void lerTelas() {
+            runOnUiThread(MainActivity.this::abrirFotos);
         }
 
         /** Mantido por compatibilidade: o guia agora é todo offline e não abre site nenhum. */

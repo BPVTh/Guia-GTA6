@@ -1,3 +1,12 @@
+## 1.9.0
+
+- **Ler telas do jogo:** na Lista (ou no menu ⋯), toque em “Ler telas do jogo”, escolha fotos ou prints das listas do mapa do jogo (Roubos, Exploração, Colecionáveis…) e o app marca sozinho o que aparece em “Concluídos” ou “Já foi roubado”. A leitura é feita no próprio celular, sem internet, e nada é marcado antes de você confirmar.
+- **Operações de gangue:** nas listas em que o jogo mostra o concluído com ✓ no ícone (Kolt e Associados, M7…), o app tenta ver o ✓; quando não tem certeza, deixa o item para você marcar na confirmação.
+- **Pendentes no jogo:** se algo está marcado no app mas o jogo mostra como pendente, a confirmação oferece desmarcar (desligado por padrão).
+
+- **Ícones na Lista:** cada ficha mostra o mesmo ícone do mapa para o tipo de atividade (cofre, banco, corrida, carta, animal…).
+- **Marcar em um lugar marca em todos:** o que você marca na Lista aparece marcado no mapa, na ficha, no Roteiro e nas Coleções, e o contrário também. Desmarcar uma ficha agora também desmarca os pontos dela no mapa.
+
 ## 1.8.2
 
 - **Lista em três níveis:** atividade → condado → bairro. Exemplo: Crime e dinheiro → Vice City → Balsero. Cada nível mostra quantas já foram concluídas; o que não tem lugar fixo fica em “Vários lugares ou sem lugar fixo”, dentro de cada atividade.

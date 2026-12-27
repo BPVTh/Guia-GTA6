@@ -590,3 +590,26 @@ body.v2 .v3-check { border: 2px solid rgba(255,255,255,.4); }
 body.v2 .v3-check.on { border-color: #ff4fa3; background: #ff4fa3; }
 body.v2 .v3-search input { background: none; border: 0; box-shadow: none; padding: 0; }
 .v3-group.v3-sub2 { margin: 5px 0 5px 6px; background: rgba(255,255,255,.015); } .v3-group.v3-sub2 > summary { padding: 9px 10px; } .v3-group.v3-sub2 .v3-gt b { font-size: .88rem; }
+.v3-ico { flex: none; width: 28px; height: 28px; display: grid; place-items: center; }
+.v3-ico .atlas-symbol { width: 28px; height: 28px; }
+.v3-ico .atlas-symbol img, .v3-ico .atlas-symbol svg { width: 18px; height: 18px; }
+.v3-row.is-done .v3-ico { opacity: .45; filter: grayscale(.7); }
+body.v2 .v3-row .v3-check { width: 30px; height: 30px; min-height: 0 !important; max-height: 30px; padding: 0; align-self: center; flex: 0 0 30px; }
+/* Ler telas do jogo */
+.v3-ler { margin-top: 10px; width: 100%; min-height: 44px; font-size: .86rem; }
+.v3-leitor { position: fixed; inset: 0; z-index: 2000; background: rgba(5,2,16,.7); display: flex; align-items: flex-end; justify-content: center; }
+.v3-leitor[hidden] { display: none; }
+.v3-leitor-box { width: 100%; max-width: 560px; max-height: 86vh; overflow: auto; padding: 18px 16px 22px; border-radius: 20px 20px 0 0; background: #1d1640; border: 1px solid var(--line); }
+.v3-leitor-box h2 { margin: 0 0 8px; font-size: 1.15rem; }
+.v3-leitor-box h3 { margin: 16px 0 6px; font-size: .92rem; }
+.v3-leitor-row { display: flex; gap: 10px; align-items: flex-start; padding: 8px 2px; border-bottom: 1px solid var(--line); }
+.v3-leitor-row input { width: 22px; height: 22px; margin-top: 2px; accent-color: #ff4fa3; flex: none; }
+.v3-leitor-row span { display: grid; gap: 2px; }
+.v3-leitor-row small { color: var(--muted); font-size: .76rem; }
+.v3-leitor-sem { margin-top: 12px; font-size: .82rem; }
+.v3-leitor-acoes { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; position: sticky; bottom: -22px; padding: 10px 0; background: #1d1640; }
+.v3-leitor-acoes button { min-height: 44px; padding: 0 16px; }
+.v3-leitor-ok { background: #ff4fa3 !important; color: #fff !important; }
+.v3-leitor-ok:disabled { opacity: .5; }
+.v3-leitor-spin { width: 34px; height: 34px; margin: 18px auto; border-radius: 50%; border: 3px solid rgba(255,255,255,.2); border-top-color: #ff4fa3; animation: v3gira 0.9s linear infinite; }
+@keyframes v3gira { to { transform: rotate(360deg); } }

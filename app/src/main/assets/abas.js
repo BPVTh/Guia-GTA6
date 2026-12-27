@@ -55,13 +55,13 @@
   menu.hidden = true;
   menu.innerHTML = [
     ['home', I.home, 'Início e progresso geral'], ['contacts', I.people, 'Contatos e missões'],
-    ['collections', I.grid, 'Coleções, lugares e dicas'], ['search', I.search, 'Busca geral'], ['sources', I.chart, 'Backup e sobre o guia'],
+    ['ler', I.search, 'Ler telas do jogo (foto)'], ['collections', I.grid, 'Coleções, lugares e dicas'], ['search', I.search, 'Busca geral'], ['sources', I.chart, 'Backup e sobre o guia'],
   ].map(([v, d, t]) => `<button type="button" data-v3-menu="${v}">${svg(d)}<span>${t}</span></button>`).join('');
   document.body.append(menu);
   more.addEventListener('click', (ev) => { ev.stopPropagation(); menu.hidden = !menu.hidden; });
   document.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-v3-menu]');
-    if (b) { menu.hidden = true; setTab(b.dataset.v3Menu); return; }
+    if (b) { menu.hidden = true; if (b.dataset.v3Menu === 'ler') window.leonidaLerTelas?.(); else setTab(b.dataset.v3Menu); return; }
     if (!menu.hidden && !ev.target.closest('.v3-menu')) menu.hidden = true;
   });
 
@@ -79,13 +79,44 @@
     if (m === 'unico') return isDone(e) ? 'Roubo concluído' : 'Marcar roubo concluído';
     return isDone(e) ? 'Concluído' : 'Marcar concluído';
   }
+  // Ícone do tipo de atividade, o mesmo do mapa
+  let iconeCat = null;
+  const ICONE_FIXO = {
+    'Acrobacias': 'race', 'Acrobacias da AudaCity': 'race', 'Animais aquáticos': 'fish', 'Animais lendários': 'animal', 'Peixes': 'fish', 'Fauna e pesca': 'fish',
+    'Arte de rua do Ahol': 'paint', 'Arte de rua do Ahol — conjuntos': 'paint', 'Murais 1010': 'paint', 'Atividades': 'sport', 'Esportes e jogos': 'sport',
+    'Caixas de saque amarelas': 'box', 'Contêineres da Scoop': 'box', 'Cartas colecionáveis — conjuntos': 'card', 'Cofres e códigos': 'safe',
+    'Contatos e arcos': 'mission', 'Estranhos e Malucos': 'mission', 'Missões secundárias': 'mission', 'Edição Ultimate': 'star', 'Perdíveis': 'mission',
+    'Dobrões de ouro': 'gem', 'Equipamento': 'target', 'Gangues': 'target', 'Laboratórios Kitty Litter': 'lab', 'Listas de alvos do Bret': 'animal',
+    'Livros e revistas': 'book', 'Mensagens em garrafas': 'bottle', 'Melhores veículos por classe': 'car', 'Música secreta': 'music',
+    'Tesouros do Kenton': 'gem', 'Videogames do jogo': 'game', 'Cheats do modo história': 'secret', 'Metas dos 100%': 'star', 'Mistérios': 'secret',
+    'Desafios': 'star', 'Troféus e conquistas': 'star', 'Roubos rápidos': 'gem', 'Descobertas subaquáticas': 'boat',
+  };
+  function iconeKey(e) {
+    if (ICONE_FIXO[e.cat]) return ICONE_FIXO[e.cat];
+    if (!iconeCat) {
+      const cont = new Map();
+      for (const x of DATA.entries) {
+        const q = pinByGuide.get(x.id);
+        if (!q) continue;
+        const k = q.mapIconKey || mapIconFor(q);
+        const m = cont.get(x.cat) || cont.set(x.cat, new Map()).get(x.cat);
+        m.set(k, (m.get(k) || 0) + 1);
+      }
+      iconeCat = new Map([...cont].map(([c, m]) => [c, [...m].sort((a, b) => b[1] - a[1])[0][0]]));
+    }
+    if (iconeCat.has(e.cat)) return iconeCat.get(e.cat);
+    const p = pinByGuide.get(e.id);
+    return p ? (p.mapIconKey || mapIconFor(p)) : 'pin';
+  }
+  function icone(e) { try { return mapIconMarkup(iconeKey(e), false); } catch (_) { return ''; } }
+
   function linha(e, sub) {
     const feito = isDone(e);
     const contador = e.target > 0;
     const prog = contador ? `${fmt(Math.min(state[e.id]?.count || 0, e.target))}/${fmt(e.target)}` : '';
     return `<div class="v3-row${feito ? ' is-done' : ''}" data-v3-row="${esc(e.id)}">
       ${contador ? `<span class="v3-count">${prog}</span>` : `<button type="button" class="v3-check${feito ? ' on' : ''}" data-v3-check="${esc(e.id)}" aria-label="${esc(checkLabel(e))}: ${esc(e.title)}">${feito ? '✓' : ''}</button>`}
-      <button type="button" class="v3-open" data-v2-entry="${esc(e.id)}"><b>${esc(e.title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>
+      <span class="v3-ico" aria-hidden="true">${icone(e)}</span><button type="button" class="v3-open" data-v2-entry="${esc(e.id)}"><b>${esc(e.title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>
     </div>`;
   }
   document.addEventListener('click', (ev) => {
@@ -155,9 +186,10 @@
   }
   function drawLista() {
     if (!telaLista.querySelector('.v3-head')) {
-      telaLista.innerHTML = `<div class="v3-head v2-pagehead"><h2>Lista</h2><p>Tudo que dá para concluir ou marcar, por atividade e por bairro.</p><div class="v3-total"></div>
+      telaLista.innerHTML = `<div class="v3-head v2-pagehead"><h2>Lista</h2><p>Tudo que dá para concluir ou marcar, por atividade, condado e bairro.</p><div class="v3-total"></div>
         <div class="v3-tools"><label class="v3-search">${svg(I.search)}<input type="search" id="v3ListaQ" placeholder="Filtrar a lista" autocomplete="off"></label>
-        <button type="button" id="v3ListaPend" aria-pressed="false">Só pendentes</button></div></div><div id="v3ListaBody"></div>`;
+        <button type="button" id="v3ListaPend" aria-pressed="false">Só pendentes</button></div>
+        <button type="button" class="v3-ler" data-v3-ler>📷 Ler telas do jogo e marcar o que já fiz</button></div><div id="v3ListaBody"></div>`;
       $('v3ListaQ').addEventListener('input', () => { clearTimeout(drawLista.t); drawLista.t = setTimeout(corpoLista, 200); });
       $('v3ListaPend').addEventListener('click', () => { ui.pend = !ui.pend; saveUI(); corpoLista(); });
     }

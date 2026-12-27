@@ -168,6 +168,14 @@ function pointCategory(point) {
 }
 
 function setGuideDone(entry, done) {
+  if (!done && typeof mapProgress !== 'undefined' && typeof guideByPin !== 'undefined') {
+    const ids = new Set([...(entry.relatedPoints || []), ...(entry.encounterLocations || []).map(x => x.id)]);
+    const prim = pinByGuide.get(entry.id);
+    if (prim) ids.add(prim.id);
+    const antes = mapProgress.found.length;
+    mapProgress.found = mapProgress.found.filter(id => !ids.has(id) && guideByPin.get(id) !== entry);
+    if (mapProgress.found.length !== antes) saveMapProgress();
+  }
   state[entry.id] = {
     ...state[entry.id],
     done,
