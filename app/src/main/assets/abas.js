@@ -164,7 +164,15 @@
   }, true);
 
   /* ---------- 2. Lista: atividade → bairro → fichas ---------- */
-  const FORA = new Set(['Desafios', 'Troféus e conquistas', 'Metas dos 100%', 'Atlas por região']);
+  const FORA = new Set(['Desafios', 'Troféus e conquistas', 'Metas dos 100%', 'Atlas por região', 'Dicas: roteiro da platina']);
+  // Tipo de atividade mostrado na Lista: a categoria, separando o que o jogo trata como coisas diferentes
+  function subcat(e) {
+    const c = e.cat, t = String(e.title || '');
+    if (c === 'Acrobacias aéreas') return /^Voos de faca:/i.test(t) ? 'Voos de faca' : 'Pontes aéreas';
+    if (c === 'Contêineres da Scoop') return /^Caixa da Scoop/i.test(t) ? 'Caixas da Scoop' : 'Contêineres da Scoop';
+    if (c === 'Cartas colecionáveis') { const m = /^([^:]{3,40}):/.exec(t); return m ? `Cartas: ${m[1]}` : 'Cartas colecionáveis'; }
+    return (G.RENAME && G.RENAME[c]) || c;
+  }
   const THEMES = window.LEONIDA_THEMES || [['outros', 'Outros', []]];
   const temaDe = new Map();
   for (const [t, , l] of THEMES) for (const c of l) temaDe.set(c, t);
@@ -186,7 +194,7 @@
   }
   function drawLista() {
     if (!telaLista.querySelector('.v3-head')) {
-      telaLista.innerHTML = `<div class="v3-head v2-pagehead"><h2>Lista</h2><p>Tudo que dá para concluir ou marcar, por atividade, condado e bairro.</p><div class="v3-total"></div>
+      telaLista.innerHTML = `<div class="v3-head v2-pagehead"><h2>Lista</h2><p>Tudo que dá para concluir ou marcar, por tipo de atividade, condado e bairro.</p><div class="v3-total"></div>
         <div class="v3-tools"><label class="v3-search">${svg(I.search)}<input type="search" id="v3ListaQ" placeholder="Filtrar a lista" autocomplete="off"></label>
         <button type="button" id="v3ListaPend" aria-pressed="false">Só pendentes</button></div>
         <button type="button" class="v3-ler" data-v3-ler>📷 Ler telas do jogo e marcar o que já fiz</button></div><div id="v3ListaBody"></div>`;
@@ -204,13 +212,28 @@
     let l = baseLista();
     if (palavras.length) l = l.filter((e) => { const t = norm(`${e.title} ${e.cat} ${e.hood || ''} ${e.where || ''} ${e.searchAlias || ''}`); return palavras.every((w) => t.includes(w)); });
     if (ui.pend) l = l.filter((e) => !isDone(e));
+    // Grupo (só título) → tipo de atividade → condado → bairro
     const porTema = new Map();
-    for (const e of l) { const t = tema(e.cat); (porTema.get(t) || porTema.set(t, []).get(t)).push(e); }
+    for (const e of l) {
+      const t = tema(e.cat), sc = subcat(e);
+      if (!porTema.has(t)) porTema.set(t, new Map());
+      const m = porTema.get(t);
+      (m.get(sc) || m.set(sc, []).get(sc)).push(e);
+    }
     renders.clear();
     const busca = palavras.length > 0;
-    const html = THEMES.filter(([t]) => porTema.has(t)).map(([t, nome]) => {
-      const lt = porTema.get(t);
-      // Atividade → condado → bairro
+    const ordemC = (c) => { const i = COUNTY_ORDER.indexOf(c); return c === SEM_LUGAR ? 99 : i < 0 ? 50 : i; };
+    const porOrdem = (x, y) => ((x.order || 0) - (y.order || 0)) || x.title.localeCompare(y.title, 'pt-BR');
+    function blocoTipo(sc, lt) {
+      const keyT = `lista:tipo:${sc}`;
+      const sub = (e) => (e.hood ? `${e.hood} · ${e.county || ''}` : (e.where || '')).replace(/ · $/, '');
+      // Tipos pequenos: as fichas direto, com o bairro embaixo do nome
+      if (lt.length <= 12) {
+        const ls = lt.slice().sort((x, y) => (ordemC(x.hood ? x.county : SEM_LUGAR) - ordemC(y.hood ? y.county : SEM_LUGAR)) || (x.hood || '').localeCompare(y.hood || '', 'pt-BR') || porOrdem(x, y));
+        renders.set(keyT, () => ls.map((e) => linha(e, sub(e))).join(''));
+        if (busca) openSet.add(keyT);
+        return grupo(keyT, sc, `${fmt(lt.length)} ${lt.length === 1 ? 'item' : 'itens'}`, lt, renders.get(keyT));
+      }
       const porCondado = new Map();
       for (const e of lt) {
         const c = e.hood ? (e.county || 'Outros lugares') : SEM_LUGAR;
@@ -219,32 +242,35 @@
         const m = porCondado.get(c);
         (m.get(b) || m.set(b, []).get(b)).push(e);
       }
-      const ordemC = (c) => { const i = COUNTY_ORDER.indexOf(c); return c === SEM_LUGAR ? 99 : i < 0 ? 50 : i; };
       const condados = [...porCondado.keys()].sort((a, b) => (ordemC(a) - ordemC(b)) || a.localeCompare(b, 'pt-BR'));
-      const keyT = `lista:${t}`;
       renders.set(keyT, () => condados.map((c) => {
         const mb = porCondado.get(c);
-        const keyC = `lista:${t}:c:${c}`;
+        const keyC = `${keyT}:c:${c}`;
         const lc = [...mb.values()].flat();
         if (c === SEM_LUGAR) {
-          const ls = lc.sort((x, y) => (x.cat.localeCompare(y.cat, 'pt-BR')) || ((x.order || 0) - (y.order || 0)));
-          renders.set(keyC, () => ls.map((e) => linha(e, e.cat)).join(''));
+          const ls = lc.sort(porOrdem);
+          renders.set(keyC, () => ls.map((e) => linha(e, e.where || '')).join(''));
           return grupo(keyC, c, '', ls, renders.get(keyC), 'v3-sub');
         }
         const bairros = [...mb.keys()].sort((a, b) => a.localeCompare(b, 'pt-BR'));
         renders.set(keyC, () => bairros.map((b) => {
-          const lb = mb.get(b).sort((x, y) => (x.cat.localeCompare(y.cat, 'pt-BR')) || ((x.order || 0) - (y.order || 0)));
-          const keyB = `lista:${t}:c:${c}:${b}`;
-          renders.set(keyB, () => lb.map((e) => linha(e, e.cat)).join(''));
+          const lb = mb.get(b).sort(porOrdem);
+          const keyB = `${keyC}:${b}`;
+          renders.set(keyB, () => lb.map((e) => linha(e, e.where && e.where !== b ? e.where : '')).join(''));
           return grupo(keyB, b, '', lb, renders.get(keyB), 'v3-sub v3-sub2');
         }).join(''));
         return grupo(keyC, c, `${fmt(bairros.length)} ${bairros.length === 1 ? 'bairro' : 'bairros'}`, lc, renders.get(keyC), 'v3-sub');
       }).join(''));
       if (busca) {
         openSet.add(keyT);
-        for (const c of condados) { openSet.add(`lista:${t}:c:${c}`); for (const b of porCondado.get(c).keys()) openSet.add(`lista:${t}:c:${c}:${b}`); }
+        for (const c of condados) { openSet.add(`${keyT}:c:${c}`); for (const b of porCondado.get(c).keys()) openSet.add(`${keyT}:c:${c}:${b}`); }
       }
-      return grupo(keyT, nome, ((n) => `${fmt(n)} ${n === 1 ? 'condado' : 'condados'}`)(condados.filter((c) => c !== SEM_LUGAR).length), lt, renders.get(keyT));
+      const nC = condados.filter((c) => c !== SEM_LUGAR).length;
+      return grupo(keyT, sc, `${fmt(lt.length)} itens · ${fmt(nC)} ${nC === 1 ? 'condado' : 'condados'}`, lt, renders.get(keyT));
+    }
+    const html = THEMES.filter(([t]) => porTema.has(t)).map(([t, nome]) => {
+      const tipos = [...porTema.get(t).entries()].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
+      return `<h3 class="v2-section v3-tema">${esc(nome)}</h3>` + tipos.map(([sc, lt]) => blocoTipo(sc, lt)).join('');
     }).join('');
     $('v3ListaBody').innerHTML = html || `<p class="v2-empty">${busca ? 'Nada encontrado com esse filtro.' : 'Tudo concluído por aqui.'}</p>`;
     if (busca) { openSet.clear(); for (const k of ui.open || []) openSet.add(k); }

@@ -613,3 +613,4 @@ body.v2 .v3-row .v3-check { width: 30px; height: 30px; min-height: 0 !important;
 .v3-leitor-ok:disabled { opacity: .5; }
 .v3-leitor-spin { width: 34px; height: 34px; margin: 18px auto; border-radius: 50%; border: 3px solid rgba(255,255,255,.2); border-top-color: #ff4fa3; animation: v3gira 0.9s linear infinite; }
 @keyframes v3gira { to { transform: rotate(360deg); } }
+.v3-tema { margin: 18px 4px 4px; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }

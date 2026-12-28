@@ -1,3 +1,7 @@
+## 1.9.2
+
+- **Lista separada por tipo de atividade:** cada tipo tem o seu grupo, em vez de tudo junto: Saltos acrobáticos, Base jumps, Voos de faca, Pontes aéreas, Corridas, Corridas de drone, Meteoritos, Flamingos, Dobrões, Cestas de basquete… As cartas colecionáveis ficaram separadas por coleção (Dançarinas da NINE1NINE, Lendas do Ratface…), e as caixas e os contêineres da Scoop, cada um no seu. Dentro de cada tipo continua condado → bairro; tipos com até 12 itens mostram as fichas direto, com o bairro embaixo do nome.
+
 ## 1.9.1
 
 - **Ler telas do jogo:** na Lista (ou no menu ⋯), toque em “Ler telas do jogo”, escolha fotos ou prints das listas do mapa do jogo (Roubos, Exploração, Colecionáveis…) e o app marca sozinho o que aparece em “Concluídos” ou “Já foi roubado”. A leitura é feita no próprio celular, sem internet, e nada é marcado antes de você confirmar.
