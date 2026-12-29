@@ -1,3 +1,17 @@
+## 1.9.7
+
+- **Naufrágios no mapa num ícone só:** os tesouros do Kenton de um mesmo naufrágio às vezes viravam dois ícones (ex.: um com 4 e outro com 2), porque ficam um pouco espalhados. Agora cada naufrágio é um ícone só, com o total de tesouros (ex.: Nuestra Señora Lujuriosa · 6). O toque mostra “Nuestra Señora Lujuriosa: 6 tesouros do Kenton (x achados)” e a lista dos 6.
+- **Relógios com a cor no nome:** em vez de “Crowex Ambassador · 1 de 4”, cada relógio mostra a versão e o lugar, por exemplo “Crowex Ambassador — Dourado e branco (Little Cuba)”. Na Lista, os relógios ficam agrupados por modelo (Crowex Ambassador · 6 versões), com as versões dentro. Seis relógios estão sem cor confirmada nas fontes e aparecem como “cor não confirmada”.
+- **Sorteio direcionado:** sem filtro de tipo nem de lugar, o sorteio sugere o que está mais perto de fechar. Ele escolhe o condado com a maior porcentagem já feita e, dentro dele, o tipo de atividade com menos coisas faltando, e explica o motivo (ex.: “Condado de Lummox está 83% feito. Ali, em Roubos rápidos, falta só esta”). “🎲 Outro” passa para a próxima sugestão. Com filtro, continua sorteando entre o que falta naquele filtro.
+- **Coleções grandes agrupadas por tipo na Lista:** em vez de condado e bairro, cada coleção grande abre por categoria:
+  - **Veículos e veículos de destaque:** pela classe (Muscle, Super, Cupê, SUV, Moto de trilha, Helicóptero, Iate…). A Lista do Randy também.
+  - **Armas comuns e únicas:** pela classe (Pistola, Revólver, Submetralhadora, Escopeta, Fuzil de assalto, Fuzil de precisão, Arma branca…).
+  - **Animais comuns e raros:** pela aba do jogo (Animais de caça, Cães e gatos, Mamíferos, Répteis e anfíbios).
+  - **Caça:** por espécie.
+  - **WAiNK:** por tipo de lugar (Peewees, Sem Descarga, Estátuas e monumentos, Faróis e torres, Destroços e carcaças, Estádios, Casas e construções, Natureza e outros).
+
+  Dentro de cada tipo, cada item mostra o bairro embaixo do nome. Cartas, relógios e tesouros do Kenton continuam agrupados por pessoa, modelo e naufrágio.
+
 ## 1.9.6
 
 - **Roteiro atualiza na hora:** você marcava uma ficha (por exemplo, os turistas desaparecidos ou o Kyle) e, ao voltar para o Roteiro, o ✓ e a contagem do passo não apareciam até sair da aba. Agora o Roteiro se atualiza sempre que você volta para ele.

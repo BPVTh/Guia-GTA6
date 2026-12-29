@@ -275,7 +275,7 @@
           const keyN = `${keyT}:n:${nome}`;
           renders.set(keyN, () => ln.map((e) => linha(e, e.hood || '')).join(''));
           if (abrir) openSet.add(keyN);
-          return grupo(keyN, nome, ln[0].wreckLabel === 'pessoas' ? (ln.length > 1 && ln.every((x) => /lugar \d de/.test(x.title)) ? `a mesma carta em ${ln.length} lugares` : `${ln.length} ${ln.length === 1 ? 'versão' : 'versões'}`) : (ln[0].hood || ''), ln, renders.get(keyN), 'v3-sub');
+          return grupo(keyN, nome, (ln[0].wreckLabel === 'pessoas' || ln[0].wreckLabel === 'modelos') ? (ln.length > 1 && ln.every((x) => /lugar \d de/.test(x.title)) ? `a mesma carta em ${ln.length} lugares` : `${ln.length} ${ln.length === 1 ? 'versão' : 'versões'}`) : (ln[0].wreckLabel === 'tipos' ? '' : (ln[0].hood || '')), ln, renders.get(keyN), 'v3-sub');
         }).join(''));
         if (abrir) openSet.add(keyT);
         return grupo(keyT, sc, `${fmt(lt.length)} itens · ${porN.size} ${lt[0].wreckLabel || 'naufrágios'}`, lt, renders.get(keyT));

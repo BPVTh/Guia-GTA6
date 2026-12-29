@@ -98,6 +98,81 @@
   }
   window.LEONIDA_PROVAS = PROVAS;
 
+  /* ---------- Lista: coleções grandes agrupadas por tipo, não por bairro ---------- */
+  // Veículos e armas pela classe, animais pela aba do jogo, caça por espécie, WAiNK por tipo de lugar
+  const ANIMAL_TAB = { 'Hunting Animals': 'Animais de caça', Mammals: 'Mamíferos', 'Cats & Dogs': 'Cães e gatos', 'Reptiles & Amphibians': 'Répteis e anfíbios', 'Aquatic Animals': 'Animais aquáticos', Birds: 'Aves', Fish: 'Peixes', Other: 'Outros', 'Snapmatic extra': 'Extra do Snapmatic' };
+  const WAINK = [
+    [/peewees/i, 'Peewees'],
+    [/sem descarga|no flusher/i, 'Sem Descarga'],
+    [/carca[cç]a|destro[cç]os|carenagem|motor do c0|naufr[aá]gio|acidente|embarca[cç][aã]o|hovercraft/i, 'Destroços e carcaças'],
+    [/est[aá]dio|arena|anfiteatro/i, 'Estádios e arenas'],
+    [/farol|torre|radar|observat[oó]rio|perisc[oó]pio|roda-gigante|sky ride|olho do cais/i, 'Faróis, torres e mirantes altos'],
+    [/est[aá]tua|escultura|monumento|memorial|colosso|gigante|mascote|totem|topi[aá]ria|t-rex|herbie|peru|whale|golias|matriarca|biga|netuno|isca|[uú]bere|mostru[aá]rio|letreiro|placa|outdoor|chafariz|entrada triunfal|princess/i, 'Estátuas, monumentos e placas'],
+    [/casa|resid[eê]ncia|moradia|chal[eé]|cabana|pr[eé]dio|propriedade|curral|assembleia/i, 'Casas e construções'],
+  ];
+  const classe = (e) => (e.facts || {}).Classe || (e.facts || {}).Tipo || 'Outros';
+  const REGRA = {
+    'Veículos de destaque': classe, 'Veículos': classe, 'Lista de desejos do Randy': classe, 'Ache carros para o Wyman': classe,
+    'Armas comuns': classe, 'Armas únicas': classe,
+    'Animais comuns': (e) => ANIMAL_TAB[e.animalTab] || 'Outros', 'Animais raros e especiais': (e) => ANIMAL_TAB[e.animalTab] || 'Outros',
+    'Caça': (e) => String(e.title).replace(/ notável.*$/i, '').replace(/ · .*$/, '').trim(),
+    'WAiNK': (e) => (WAINK.find(([re]) => re.test(e.title)) || [, 'Natureza e outros lugares'])[1],
+  };
+  for (const [cat, f] of Object.entries(REGRA)) {
+    const l = DATA.entries.filter((e) => e.cat === cat);
+    if (l.length <= 12) continue;
+    const nomes = [...new Set(l.map(f))].sort((a, b) => (a === 'Outros') - (b === 'Outros') || a.localeCompare(b, 'pt-BR'));
+    if (nomes.length < 2) continue;
+    for (const e of l) { e.wreck = f(e); e.wreckOrder = nomes.indexOf(e.wreck); e.wreckLabel = 'tipos'; }
+  }
+
+  /* ---------- Relógios de luxo: a versão (cor) no nome, em vez de “1 de 4” ---------- */
+  // Fonte das cores: lista dos 34 relógios do Beebom (dez/2026). Onde a fonte não traz aquele lugar, fica “cor não confirmada”.
+  const RELOGIO = {
+    'gta-poi-zhtjz7sx': ['Novak Laurent Argonaut', 'Platina e safira', 'Catalan Key'],
+    'gta-poi-nrg3ztev': ['Novak Laurent Argonaut', 'Ouro rosé e azul', 'Rockridge'],
+    'gta-poi-b8tszreg': ['Novak Laurent Argonaut', 'Platina e diamante', 'Lado Sul'],
+    'gta-poi-m207jjja': ['Novak Laurent Argonaut', 'Aço e cinza', 'Capri'],
+    'gta-poi-bmh8abta': ['Novak Laurent Haute Grandeur', 'Ouro amarelo e branco opalino', 'Little Cuba'],
+    'gta-poi-vv0gveg2': ['Novak Laurent Haute Grandeur', '', 'Tequesta'],
+    'gta-poi-jybd973z': ['Novak Laurent Haute Grandeur', 'Platina e verde laqueado', 'Ocean Beach'],
+    'gta-poi-hvbgp0ez': ['Novak Laurent Haute Grandeur', 'Platina e azul laqueado', 'Millport'],
+    'gta-poi-k9kpva4j': ['Crowex Ambassador', 'Ouro rosé e pedra turquesa', 'Port Vice City'],
+    'gta-poi-nm6nvf07': ['Crowex Ambassador', 'Dourado e branco', 'Little Cuba'],
+    'gta-poi-ggjfdvqa': ['Crowex Ambassador', 'Dourado e diamante', 'Vespucci Island'],
+    'gta-poi-awnfm76z': ['Crowex Ambassador', 'Platina e diamante', 'Capri'],
+    'gta-poi-fcy0zg2w': ['B&G Ark Royal Ashore', 'Ouro branco e pavê de safiras', 'Balsero'],
+    'gta-poi-kq5yyzg4': ['B&G Ark Royal Ashore', 'Ouro rosé e azul', 'Lado Sul'],
+    'gta-poi-rc6kv513': ['B&G Ark Royal Ashore', '', 'Dalton Island'],
+    'gta-poi-q9qwfq2v': ['B&G Ark Royal Ashore', '', 'Washington Beach'],
+    'gta-poi-y9e5jqhv': ['B&G Ark Royal Ashore', 'Cerâmica preta', 'VCIA Terminals'],
+    'gta-poi-ezjx9da3': ['B&G Ark Royal Ashore', 'Ouro branco e pavê de esmeraldas', 'Capri'],
+    'gta-poi-vvz5s1zr': ['B&G Ark Royal Ashore', 'Aço azul', 'Belpoint'],
+    'gta-poi-kcppb1df': ['B&G Ark Royal Ashore', 'Ouro rosé e preto', 'Areias Poentes'],
+    'gta-poi-s95sg1nt': ['B&G Ark Royal Ashore Chrono', 'Ouro rosé e azul', 'Vespucci Island'],
+    'gta-poi-dcr0xpd5': ['B&G Ark Royal Ashore Chrono', 'Platina e azul', 'Capri'],
+    'gta-poi-vm40jsr3': ['B&G Ark Royal Quantum', 'Titânio e azul', 'Leaf Links'],
+    'gta-poi-d2p1rm0c': ['B&G Ark Royal Quantum', 'Titânio e preto', 'Watson Bay'],
+    'gta-poi-k2e5qvax': ['B&G Ark Royal Quantum', 'Titânio e cinza', 'Key Lento'],
+    'gta-poi-by85va6n': ['B&G Ark Royal Quantum', '', 'Capri'],
+    'gta-poi-mv2nay4h': ['B&G Ark Royal Quantum', '', 'Capri'],
+    'gta-poi-xhm8d92y': ['B&G Ark Royal Quantum', '', 'Ambrosia'],
+  };
+  const modelos = [...new Set(DATA.entries.filter((e) => e.cat === 'Relógios de luxo').map((e) => (RELOGIO[e.id] || [e.title.replace(/\s*["'“].*$/, '')])[0]))].sort();
+  for (const e of DATA.entries.filter((x) => x.cat === 'Relógios de luxo')) {
+    const r = RELOGIO[e.id];
+    const modelo = r ? r[0] : e.title.replace(/\s*["'“].*$/, '').trim();
+    if (r) {
+      const [, cor, lugar] = r;
+      e.title = cor ? `${modelo} — ${cor} (${lugar})` : `${modelo} — ${lugar} (cor não confirmada)`;
+      e.searchAlias = `${e.searchAlias || ''} ${modelo} ${cor} ${lugar}`;
+    }
+    // Na Lista, os relógios ficam agrupados por modelo, com as versões dentro
+    e.wreck = modelo;
+    e.wreckOrder = modelos.indexOf(modelo);
+    e.wreckLabel = 'modelos';
+  }
+
   // No mapa, o ponto da prova mostra os níveis para marcar ali mesmo
   if (typeof showPoint === 'function') {
     const prevShow = showPoint;

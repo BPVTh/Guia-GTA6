@@ -15,9 +15,27 @@
   for (const [t, , cats] of THEMES) for (const c of cats) temaDe.set(c, t);
   const COUNTIES = ['Vice City', 'Vice Beach', 'Condado de Vice-Dale', 'Condado de Mariana', 'Condado de Kelly', 'Condado de Leonard', 'Condado de Lummox'];
 
+  const elegivel = (e) => e.group === 'completar' && e.kind !== 'atlas' && !e.provaDe && !(e.target > 0) && !FORA.has(e.cat) && marca(e) !== 'local';
+  const tipo = (e) => (window.LEONIDA_GUIA?.RENAME || {})[e.cat] || e.cat;
+  // Sem filtro: começa pelo condado mais perto de fechar e, nele, pelo tipo de atividade com menos coisas faltando
+  function direcionado() {
+    const todos = DATA.entries.filter((e) => elegivel(e) && e.county && COUNTIES.includes(e.county) && !(e.cat === 'História' && /^\d+\./.test(e.title)));
+    const porCondado = new Map();
+    for (const e of todos) (porCondado.get(e.county) || porCondado.set(e.county, []).get(e.county)).push(e);
+    const condados = [...porCondado].map(([c, l]) => ({ c, l, feitos: l.filter(isDone).length })).filter((x) => x.feitos < x.l.length)
+      .sort((a, b) => (b.feitos / b.l.length) - (a.feitos / a.l.length) || (a.l.length - a.feitos) - (b.l.length - b.feitos));
+    const ordem = [];
+    for (const x of condados) {
+      const porTipo = new Map();
+      for (const e of x.l) (porTipo.get(tipo(e)) || porTipo.set(tipo(e), []).get(tipo(e))).push(e);
+      const tipos = [...porTipo].map(([t, l]) => ({ t, l, falta: l.filter((e) => !isDone(e)) })).filter((y) => y.falta.length)
+        .sort((a, b) => a.falta.length - b.falta.length || (b.l.length - b.falta.length) - (a.l.length - a.falta.length));
+      for (const y of tipos) for (const e of y.falta) ordem.push({ e, motivo: `${x.c} está ${Math.round(100 * x.feitos / x.l.length)}% feito (${x.feitos} de ${x.l.length}). Ali, em ${y.t}, ${y.falta.length === 1 ? 'falta só esta' : `faltam ${y.falta.length}`}${y.l.length > y.falta.length ? ` (você já fez ${y.l.length - y.falta.length})` : ''}.` });
+    }
+    return ordem;
+  }
   function candidatos() {
-    const base = DATA.entries.filter((e) => e.group === 'completar' && e.kind !== 'atlas' && !e.provaDe && !(e.target > 0)
-      && !FORA.has(e.cat) && marca(e) !== 'local' && !isDone(e));
+    const base = DATA.entries.filter((e) => elegivel(e) && !isDone(e));
     // História: só a próxima missão
     const hist = base.filter((e) => e.cat === 'História' && /^\d+\./.test(e.title)).sort((a, b) => parseInt(a.title, 10) - parseInt(b.title, 10));
     const outros = base.filter((e) => e.cat !== 'História' || !/^\d+\./.test(e.title));
@@ -52,7 +70,18 @@
   }
 
   function sortear() {
-    const l = candidatos();
+    let motivo = '';
+    let l;
+    if (!pref.tema && !pref.condado) {
+      const ordem = direcionado();
+      const prox = ordem.find((x) => !ultimos.includes(x.e.id)) || ordem[0];
+      if (prox) {
+        atual = prox.e; motivo = prox.motivo;
+        ultimos = [atual.id, ...ultimos].slice(0, 30);
+        return mostrar(atual, motivo, ordem.length);
+      }
+    }
+    l = candidatos();
     if (!l.length) {
       atual = null;
       abrir(`<h2>🎲 O que fazer agora?</h2>${filtros()}<p class="v3-note">Não sobrou nada com esse filtro. Troque o tipo ou o lugar.</p><div class="v3-leitor-acoes"><button type="button" data-sorteio-fechar>Fechar</button></div>`);
@@ -62,18 +91,21 @@
     const novos = l.filter((e) => !ultimos.includes(e.id));
     const pool = novos.length ? novos : l;
     atual = pool[Math.floor(Math.random() * pool.length)];
-    ultimos = [atual.id, ...ultimos].slice(0, 8);
-    const e = atual;
+    ultimos = [atual.id, ...ultimos].slice(0, 30);
+    return mostrar(atual, motivo, l.length);
+  }
+  function mostrar(e, motivo, total) {
     const onde = [e.hood, e.county].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(' · ') || e.where || '';
     const passos = (e.steps || []).slice(0, 3).map((s) => `<li>${esc(s.text)}</li>`).join('');
     const temPonto = !!pinByGuide.get(e.id);
     abrir(`<h2>🎲 O que fazer agora?</h2>${filtros()}
       <div class="v3-sorteio-card">
-        <small>${esc((window.LEONIDA_GUIA?.RENAME || {})[e.cat] || e.cat)}</small>
+        <small>${esc(tipo(e))}</small>
         <h3>${esc(e.title)}</h3>
         ${onde ? `<p class="v3-note">📍 ${esc(onde)}</p>` : ''}
         ${passos ? `<ol>${passos}</ol>` : ''}
-        <p class="v3-note">Sorteado entre ${fmt(l.length)} ${l.length === 1 ? 'coisa que falta' : 'coisas que faltam'}${pref.tema || pref.condado ? ' com esse filtro' : ''}.</p>
+        ${motivo ? `<p class="v3-note v3-sorteio-motivo">💡 ${esc(motivo)}</p>` : ''}
+        <p class="v3-note">${motivo ? 'Sugestão pelo que está mais perto de fechar.' : `Sorteado entre ${fmt(total)} ${total === 1 ? 'coisa que falta' : 'coisas que faltam'}${pref.tema || pref.condado ? ' com esse filtro' : ''}.`}</p>
       </div>
       <div class="v3-leitor-acoes v3-sorteio-acoes">
         <button type="button" data-sorteio-ficha>Ver ficha</button>

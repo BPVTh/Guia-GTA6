@@ -479,9 +479,11 @@ function showMapGroup(group, position, found) {
   panel.className = 'atlas-stack';
   const heading = document.createElement('strong');
   const spread = Math.max(...group.map(p => Math.hypot(p.x - group[0].x, p.y - group[0].y)));
-  const samePlace = spread < 1.5;
+  const wrecks = new Set(group.map(p => (guideByPin.get(p.id) || {}).wreck));
+  const naufragio = wrecks.size === 1 && (guideByPin.get(group[0].id) || {}).cat === 'Tesouros do Kenton' ? [...wrecks][0] : '';
+  const samePlace = spread < 1.5 || !!naufragio;
   const sameKind = group.every(p => pointCategory(p) === pointCategory(group[0]));
-  heading.textContent = samePlace && sameKind ? `${group.length} × ${pointCategory(group[0])} neste lugar: escolha um` : `${group.length} pontos aqui: escolha um`;
+  heading.textContent = naufragio ? `${naufragio}: ${group.length} tesouros do Kenton (${group.filter(p => guideByPin.get(p.id) && isDone(guideByPin.get(p.id))).length} achados)` : samePlace && sameKind ? `${group.length} × ${pointCategory(group[0])} neste lugar: escolha um` : `${group.length} pontos aqui: escolha um`;
   panel.append(heading);
   if (!samePlace && mapView.getZoom() < mapView.getMaxZoom()) {
     const zoomIn = document.createElement('button');
@@ -529,6 +531,14 @@ function redrawMarkers() {
   for (const point of matches) {
     if (point.id.startsWith('personal-')) continue;
     const key = point.mapIconKey || mapIconFor(point);
+    // Tesouros do Kenton: um ícone só por naufrágio, mesmo quando os itens ficam um pouco espalhados
+    const tesouro = guideByPin.get(point.id);
+    if (tesouro && tesouro.cat === 'Tesouros do Kenton' && tesouro.wreck) {
+      const wk = `naufragio:${tesouro.wreck}`;
+      const grupo = stacks.get(wk);
+      if (grupo) { grupo[0].push(point); stackOf.set(point, grupo[0]); } else { const novo = [point]; stackOf.set(point, novo); stacks.set(wk, [novo]); }
+      continue;
+    }
     const ck = `${key}:${Math.round(point.x / 1.5)}:${Math.round(point.y / 1.5)}`;
     let st = null;
     for (let dx = -1; dx <= 1 && !st; dx++) for (let dy = -1; dy <= 1 && !st; dy++) {
