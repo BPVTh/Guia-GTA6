@@ -192,6 +192,21 @@
   /* Mistérios que sobraram vão para Segredos e easter eggs (uma lista só) */
   for (const e of DATA.entries) if (e.cat === 'Mistérios') e.cat = e.catOrig = 'Segredos e easter eggs';
 
+  /* Segredos e easter eggs: a mesma coisa vinha de duas fontes; fica a ficha com o passo a passo de verdade */
+  const PORTAL = 'g6io-portal-portal-de-vice-city-';
+  [
+    [PORTAL + 'torre-badger-r-d', ['gta-poi-pztea0ah']], [PORTAL + 'subestacao-01', ['gta-poi-d87j18bw']], [PORTAL + 'subestacao-02', ['gta-poi-s5pt1gr4']],
+    [PORTAL + 'subestacao-03', ['gta-poi-xdk0q802']], [PORTAL + 'subestacao-04', ['gta-poi-ppewwd0m']], [PORTAL + 'subestacao-05', ['gta-poi-kmcmxxjx']],
+    [PORTAL + 'subestacao-06', ['gta-poi-j097f5kz']], [PORTAL + 'subestacao-07', ['gta-poi-xws9vwkw']], [PORTAL + 'subestacao-08', ['gta-poi-mfn05ce0']],
+    [PORTAL + 'subestacao-09', ['gta-poi-t5axb5pf']], [PORTAL + 'subestacao-10', ['gta-poi-sam7g90m']], [PORTAL + 'subestacao-11', ['gta-poi-acxn7ndm']],
+    [PORTAL + 'subestacao-12', ['gta-poi-na3qnvq3']], [PORTAL + 'reator-2', ['gta-poi-gnqfza40']],
+    ['lpg-presidents-bunker-russo-apartamento-de-jose', ['gta-poi-d8a8qcsx']], ['lpg-presidents-bunker-russo-escotilha-de-big-pine', ['gta-poi-ezcqh333']],
+    ['e0414', ['gta-poi-agxp9tbs']], ['e0462', ['gta-poi-pdmq90vt']], ['e0429', ['gta-poi-ekw16yzr']], ['e0436', ['gta-poi-g45bmf3p']],
+    ['e0434', ['gta-poi-k576rzxn']], ['e0457', ['gta-poi-z50mxjkf']], ['e0433', ['gta-poi-ad7bcba5']], ['e0463', ['gta-poi-ak1e1fdb']],
+    ['e0465', ['gta-poi-bswpgj3j']], ['e0461', ['gta-poi-hcxe1711']], ['e0464', ['gta-poi-ffs7mcvr']], ['e0416', ['gta-poi-f3f19wre']],
+    ['e0446', ['gta-poi-zx1ctvqp', 'gta-poi-v6d7mtr7', 'gta-poi-qk7d05qk']], ['e0406', ['gta-poi-fzvgardf']],
+  ].forEach(([k, d]) => merge(k, d));
+
   /* Meditações: cada lugar vinha de duas listas, com nomes diferentes (fica a ficha ligada ao ponto do mapa) */
   [
     ['gta-poi-t005ym8c', ['e0520']], ['gta-poi-ktdmz9mh', ['e0519', 'gta-poi-ysy08r04']], ['gta-poi-jwynnxpa', ['e0522']],

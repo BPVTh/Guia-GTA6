@@ -650,3 +650,6 @@ body.v2 .v2-rchap-d[open] .v2-rchev { transform: rotate(90deg); }
 body.v2 .v2-rchap-d:not([open]) .v2-rprog { margin-bottom: 0; }
 body.v2 .v2-rtools { display: flex; gap: 8px; margin: 0 0 12px; }
 body.v2 .v2-rtools button { flex: 1; min-height: 40px; font-size: .84rem; }
+.v3-naoperca{margin:10px 0}.v3-naoperca ul{margin:6px 0 0 18px;padding:0}
+.v3-semperda{margin:10px 0;font-size:.92em;opacity:.85}
+.v3-missao-passos{margin:8px 0}.v3-missao-passos>summary{cursor:pointer;font-weight:600;padding:6px 0}

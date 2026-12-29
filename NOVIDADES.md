@@ -1,3 +1,23 @@
+## 1.9.8
+
+- **Easter eggs com passo a passo de verdade:** os 107 segredos e easter eggs agora dizem onde ir, o que fazer e em que ordem, sem “passo 1, passo 2” genérico. Exemplos:
+  - **Portal de Vice City (o antigo):** começa na torre da Badger R&D (ligar a energia e o botão da TV), depois as 12 subestações em ordem, cada uma com a letra da fita rosa e a alavanca certa, e por fim o Reator 2 entre 19h e 6h.
+  - **Ritual em Capri:** onde fica o armazém, como pôr o corpo no contorno para as velas acenderem, a escada até a porta roxa e a luta: o demônio só morre com fogo (molotovs no caixote ou o galão da mesa).
+  - **Gato fantasma de Grayson (Gomez):** os 3 lugares onde o gato aparece (precisa vê-lo 2 vezes), a imobiliária aberta depois das 21h, a revista da tatuagem, a trilha até o cemitério de animais e a vela que traz o Gomez de volta.
+  - **Bruxa do pântano:** onde ouvir a reza à noite, os 3 encontros (desintoxicação, os sapos-cururu e a poção, e o fim) e quanto tempo esperar entre eles.
+  - **Evergreen / Lago Tallaloko:** as duas fotos de e-mail que liberam a cabana, o código 7304, a faca, a carta Ouro e o veículo do lado de fora.
+  - **Circles of Hell, Freddie, Navio fantasma, No Flushers, casa dos gatos** e os outros: todos com o passo a passo completo.
+- **Fichas duplicadas de segredos unidas:** o mesmo segredo vinha de duas fontes (uma detalhada e outra genérica). Agora fica uma ficha só, e o que você já tinha marcado continua marcado.
+- **“Onde fica” em cartas, armas, saltos e mais:** cerca de 650 fichas ganharam o lugar exato traduzido, por exemplo “No sofá do lado de fora do trailer” (Luta de quintal) ou “Dentro do trailer, numa prateleira do quarto” (iFred). Os saltos acrobáticos mostram o desafio de cada um (“Pouse fazendo um mortal para trás por cima do Thundergolf”). As cartas perderam o texto padrão repetido.
+- **Missões sem passo a passo no caminho:** nas missões, o que aparece primeiro é só o que dá para perder (“⚠ Não deixe passar”) ou “Nada perdível nesta missão: é só jogar”. O passo a passo da missão fica recolhido, para abrir só se travar.
+- **Sorteio respeita o capítulo e o que você já liberou:** o sorteio só sugere o que dá para fazer agora.
+  - **Capítulo:** no capítulo 1, só coisas do capítulo 1; no 2, o que é do 1 e do 2; e assim por diante. O capítulo vem da história marcada no app (a primeira missão que falta), ou do filtro “Capítulo”.
+  - **O que se perde não volta:** o que só existe num capítulo ou acaba numa missão (por exemplo, as revistas da casa de Key Lento antes de “Armadilha de turista”, as cartas do motel antes de “Checking Out”, “O rum da Shirley”) some do sorteio quando você passa daquele ponto.
+  - **Missões que liberam:** o que só abre depois de uma missão (ex.: “Depois de Coffee Break”, “Após Here, Kitty Kitty”, cofres-fortes depois de VCIA Takedown, coisas do pós-história) só entra depois que essa missão está marcada.
+  - **Ferramentas:** tesouros do Kenton e dobrões só entram depois de você ter o detector de metais (Island Dreams), e carros que pedem o clonador de chaves só depois de “Clonando chaves e fazendo grana”. O mesmo vale para pé de cabra, gazua, Slim Jim e bloqueador de tinta.
+
+  Por isso, marque as missões da história conforme jogar: é por elas que o sorteio sabe onde você está.
+
 ## 1.9.7
 
 - **Naufrágios no mapa num ícone só:** os tesouros do Kenton de um mesmo naufrágio às vezes viravam dois ícones (ex.: um com 4 e outro com 2), porque ficam um pouco espalhados. Agora cada naufrágio é um ícone só, com o total de tesouros (ex.: Nuestra Señora Lujuriosa · 6). O toque mostra “Nuestra Señora Lujuriosa: 6 tesouros do Kenton (x achados)” e a lista dos 6.
