@@ -361,7 +361,7 @@
     const chips = [];
     const add = (id, label) => chips.push(`<button type="button" class="v2-chip on" data-clear="${id}">${esc(label)} <span aria-hidden="true">✕</span></button>`);
     if ($('region').value) add('region', ($('region').selectedOptions[0]?.text || $('region').value).replace(/^· /, '').replace(/ \(tudo\)$/, ''));
-    if ($('chapter').value) add('chapter', chapterRouteFilter === null ? $('chapter').selectedOptions[0].text : `Roteiro · capítulo ${chapterRouteFilter}`);
+    if ($('chapter').value || chapterRouteFilter === 0) add('chapter', chapterRouteFilter === null ? $('chapter').selectedOptions[0].text : (chapterRouteFilter === 0 ? 'Roteiro · todos os capítulos' : `Roteiro · capítulo ${chapterRouteFilter}`));
     if ($('category').value && !$('category').disabled && !coll) add('category', $('category').value);
     const pendingOn = $('completion').value === 'todo';
     if ($('completion').value && !pendingOn) add('completion', $('completion').selectedOptions[0].text);
@@ -383,13 +383,20 @@
     }
     const b = ev.target.closest('[data-clear]');
     if (!b) return;
+    // Tirar o filtro do capítulo no checklist do Roteiro volta para o Roteiro (não abre o catálogo inteiro)
+    if (b.dataset.clear === 'chapter' && chapterRouteFilter !== null) {
+      chapterRouteFilter = null;
+      $('chapter').value = '';
+      setTab('route');
+      return;
+    }
     $(b.dataset.clear).value = '';
     $(b.dataset.clear).dispatchEvent(new Event('change', { bubbles: true }));
     refreshChips();
   });
   for (const id of ['region', 'chapter', 'category', 'completion', 'animalTab', ...Object.keys(DEFAULT_CHECKS)]) $(id).addEventListener('change', refreshChips);
   $('chapter').addEventListener('change', () => {
-    if (chapterRouteFilter !== null) chapterRouteFilter = $('chapter').value === '' ? null : Number($('chapter').value);
+    if (chapterRouteFilter !== null) chapterRouteFilter = $('chapter').value === '' ? 0 : Number($('chapter').value);
   }, true);
   $('clearFilters').addEventListener('click', () => { chapterRouteFilter = null; appearanceFilter = ''; }, true);
   $('clearFilters').addEventListener('click', () => setTimeout(refreshChips));
@@ -460,7 +467,7 @@
   const origFiltered = filtered;
   filtered = function () {
     const routeOnly = tab === 'catalog' && chapterRouteFilter !== null && !targetedEntryId;
-    const list = origFiltered(routeOnly ? (e) => isChapterRouteEntry(e, chapterRouteFilter) : null);
+    const list = origFiltered(routeOnly ? (e) => (chapterRouteFilter === 0 ? [1, 2, 3, 4, 5].some((n) => isChapterRouteEntry(e, n)) : isChapterRouteEntry(e, chapterRouteFilter)) : null);
     if (!printMode && !targetedEntryId && tab === 'catalog' && coll === 'appearance') return list.filter((e) => appearanceMatches(e, appearanceFilter));
     if (!printMode && !targetedEntryId && tab === 'catalog' && challengeFilter && $('category').value === 'Desafios') return list.filter((e) => e.challengeGroup === challengeFilter);
     if (!printMode && !targetedEntryId && tab === 'catalog' && (challengeFilter || diffFilter) && /^(Corridas|Desafios de corrida|Operações criminosas|Roubos rápidos|Bancos|Cofres-fortes bancários|Lojas de conveniência|Lojas de bebidas|Fast food|Empréstimos rápidos)$/.test($('category').value)) return list.filter((e) => (!challengeFilter || e.raceGroup === challengeFilter || e.raceSeries === challengeFilter) && (!diffFilter || e.diff === diffFilter));
@@ -774,7 +781,7 @@
     fromPop = true;
     try {
       if (st.coll) openColl(st.coll, st.appearanceType || '');
-      else if (st.v === 'catalog' && Number.isInteger(st.routeChapter)) browse(st.routeChapter);
+      else if (st.v === 'catalog' && Number.isInteger(st.routeChapter)) { if (st.routeChapter === 0) { browse(1); $('chapter').value = ''; chapterRouteFilter = 0; render(); } else browse(st.routeChapter); }
       else if (st.v === 'catalog') { coll = null; appearanceFilter = ''; chapterRouteFilter = null; if (!st.target) targetedEntryId = ''; if ($('category').value && cur.coll) $('category').value = ''; setTab('catalog'); render(); }
       else if (st.v === 'contacts') { curContact = st.contact || ''; setTab('contacts'); }
       else setTab(st.v);
@@ -815,7 +822,7 @@
   function drawListHead() {
     const c = coll ? ALL_COLLS.get(coll) : null;
     const v = cur.v;
-    const title = v === 'fauna' ? 'Animais' : v === 'goals' ? 'Metas dos 100%' : c ? c.label : targetedEntryId ? 'Ficha' : chapterRouteFilter !== null ? `Roteiro · capítulo ${chapterRouteFilter}` : 'Checklist';
+    const title = v === 'fauna' ? 'Animais' : v === 'goals' ? 'Metas dos 100%' : c ? c.label : targetedEntryId ? 'Ficha' : chapterRouteFilter !== null ? (chapterRouteFilter === 0 ? 'Roteiro · todos os capítulos' : `Roteiro · capítulo ${chapterRouteFilter}`) : 'Checklist';
     $('v2ListTitle').textContent = title;
     updateListSub();
     $('v2Back').hidden = !(c || v === 'fauna' || v === 'goals' || targetedEntryId);

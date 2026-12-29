@@ -1,3 +1,8 @@
+## 1.9.5
+
+- **Roteiro sem atividades soltas:** no checklist de um capítulo, tocar no ✕ de “Roteiro · capítulo N” abria o catálogo inteiro, com Motocross, Mountain bike, Passeios com o parceiro, Atlas… Agora esse ✕ volta para o Roteiro. Se você escolher “todos os capítulos” nos filtros, aparecem só as fichas do roteiro de todos os capítulos, sem atividades sem prazo.
+- **Corridas no Roteiro só quando importam:** o único passo com corrida é o do Yago, porque a “Corrida contra o Yago” tem prazo (ampulheta). Agora ele diz exatamente quais são as outras três do arco dele: “Participe de uma corrida de rua”, “Engarrafado” e “Mano a mano”. As outras corridas não têm prazo e ficam na aba Lista.
+
 ## 1.9.4
 
 - **🎲 Sorteio: “Não sei o que fazer”:** um botão na Lista (e no menu ⋯) sorteia uma coisa que ainda falta, com filtro opcional por tipo (colecionáveis, crime, corridas…) e por condado. Ele mostra onde fica e o começo do passo a passo, e tem os botões Ver ficha, Ver no mapa, “✓ Já fiz” (marca e sorteia outra) e Outro. Da história, só entra a próxima missão que falta. Os últimos sorteados não se repetem.
