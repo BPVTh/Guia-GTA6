@@ -1,3 +1,8 @@
+## 1.9.6
+
+- **Roteiro atualiza na hora:** você marcava uma ficha (por exemplo, os turistas desaparecidos ou o Kyle) e, ao voltar para o Roteiro, o ✓ e a contagem do passo não apareciam até sair da aba. Agora o Roteiro se atualiza sempre que você volta para ele.
+- **Capítulos recolhíveis no Roteiro:** cada capítulo abre e fecha com um toque no título, e no topo há “⊞ Abrir todos” e “⊟ Recolher todos”. Na primeira vez, só o capítulo atual vem aberto; depois o app lembra o que você deixou aberto. O capítulo fica com ✓ quando todas as fichas dele estão feitas.
+
 ## 1.9.5
 
 - **Roteiro sem atividades soltas:** no checklist de um capítulo, tocar no ✕ de “Roteiro · capítulo N” abria o catálogo inteiro, com Motocross, Mountain bike, Passeios com o parceiro, Atlas… Agora esse ✕ volta para o Roteiro. Se você escolher “todos os capítulos” nos filtros, aparecem só as fichas do roteiro de todos os capítulos, sem atividades sem prazo.

@@ -1107,6 +1107,12 @@
 
   /* ---------- 8e. Roteiro detalhado ---------- */
   const openRouteSteps = new Set();
+  // Capítulos abertos/recolhidos (fica salvo). Sem escolha salva: só o capítulo atual aberto
+  const ROUTE_KEY = 'leonida-roteiro-caps-v1';
+  let routeCaps = null;
+  try { routeCaps = JSON.parse(localStorage.getItem(ROUTE_KEY) || 'null'); } catch { routeCaps = null; }
+  const routeOpenChap = (n) => (routeCaps && n in routeCaps ? routeCaps[n] : n === (ui.chapter || 1));
+  const saveRouteCaps = () => { try { localStorage.setItem(ROUTE_KEY, JSON.stringify(routeCaps)); } catch { /* sem armazenamento */ } };
   function routeStepState(st, n) {
     const list = (st.ids || []).map((id) => byId.get(id)).filter((e) => isChapterRouteEntry(e, n));
     return { list, done: list.filter(isDone).length };
@@ -1129,26 +1135,44 @@
         </details>`;
       }).join('');
       const isCur = r.n === ui.chapter;
-      return `<article class="v2-rcard" id="v2route-${r.n}">
-        <div class="v2-rhead"><span class="v2-rchap">${r.n}</span><div><span class="v2-eyebrow">${esc(DATA.chapters[r.n])}</span><h2>${esc(r.title)}</h2><p class="v2-muted">Base: ${esc(r.base)}${isCur ? ' · <b class="v2-curtag">capítulo atual</b>' : ''}</p></div></div>
+      const aberto = routeOpenChap(r.n);
+      return `<article class="v2-rcard" id="v2route-${r.n}"><details class="v2-rchap-d" data-chap="${r.n}"${aberto ? ' open' : ''}><summary>
+        <div class="v2-rhead"><span class="v2-rchap">${allDone && allDone === all ? '✓' : r.n}</span><div><span class="v2-eyebrow">${esc(DATA.chapters[r.n])}</span><h2>${esc(r.title)}</h2><p class="v2-muted">Base: ${esc(r.base)}${isCur ? ' · <b class="v2-curtag">capítulo atual</b>' : ''}</p></div><span class="v2-rchev" aria-hidden="true">▸</span></div>
         <div class="v2-bar"><i style="width:${all ? 100 * allDone / all : 0}%"></i></div>
-        <p class="v2-muted v2-rprog">${allDone} de ${all} fichas do roteiro concluídas</p>
+        <p class="v2-muted v2-rprog">${allDone} de ${all} fichas do roteiro concluídas</p></summary>
         ${spec.intro ? `<p class="v2-rintro">${esc(spec.intro)}</p>` : ''}
         <p class="v2-warn"><b>Não deixe passar:</b> ${esc(r.stop)}</p>
         <div class="v2-rsteps">${steps}</div>
         <div class="v2-btnrow"><button type="button" class="v2-primary" data-browse="${r.n}">Checklist do capítulo</button><button type="button" data-alerts="${r.n}">Itens perdíveis</button></div>
-      </article>`;
+      </details></article>`;
     }).join('');
-    route.innerHTML = `<div class="v2-titles v2-pagehead"><h2>Roteiro</h2><p>Missões, tarefas vinculadas a cada capítulo e oportunidades com prazo. Atividades sem prazo ficam na aba Lista.</p></div>${cards}
+    route.innerHTML = `<div class="v2-titles v2-pagehead"><h2>Roteiro</h2><p>Missões, tarefas vinculadas a cada capítulo e oportunidades com prazo. Atividades sem prazo ficam na aba Lista.</p></div><div class="v2-rtools"><button type="button" data-route-all="1">⊞ Abrir todos</button><button type="button" data-route-all="0">⊟ Recolher todos</button></div>${cards}
 `;
   }
+  $('route').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-route-all]');
+    if (!b) return;
+    const abrir = b.dataset.routeAll === '1';
+    routeCaps = {};
+    for (const r of DATA.routes) routeCaps[r.n] = abrir;
+    saveRouteCaps();
+    for (const d of $('route').querySelectorAll('.v2-rchap-d')) d.open = abrir;
+  });
   $('route').addEventListener('toggle', (ev) => {
     const d = ev.target;
+    if (d.matches?.('.v2-rchap-d')) {
+      routeCaps = routeCaps || {};
+      routeCaps[d.dataset.chap] = d.open;
+      saveRouteCaps();
+      return;
+    }
     if (!d.matches?.('.v2-rstep')) return;
     if (d.open) openRouteSteps.add(d.dataset.key); else openRouteSteps.delete(d.dataset.key);
   }, true);
   renderRoutes = drawRoute;
   drawRoute();
+  // Voltar de uma ficha para o Roteiro: redesenha para os ✓ e contagens aparecerem na hora
+  new MutationObserver(() => { if (!$('route').hidden) drawRoute(); }).observe($('route'), { attributes: true, attributeFilter: ['hidden'] });
 
 
   /* ---------- 8f. Contatos: quem entrega cada missão ---------- */

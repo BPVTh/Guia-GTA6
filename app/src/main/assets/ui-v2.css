@@ -640,3 +640,13 @@ body.v2 .v3-sortear { margin-bottom: 8px; }
 .v3-sorteio-card ol { margin: 8px 0; padding-left: 20px; display: grid; gap: 4px; font-size: .88rem; }
 .v3-sorteio-acoes { flex-wrap: wrap; }
 .v3-sorteio-acoes button { flex: 1 1 40%; }
+
+/* Roteiro: capítulos recolhíveis */
+body.v2 .v2-rchap-d > summary { list-style: none; cursor: pointer; }
+body.v2 .v2-rchap-d > summary::-webkit-details-marker { display: none; }
+body.v2 .v2-rchap-d .v2-rhead { position: relative; }
+body.v2 .v2-rchev { margin-left: auto; align-self: center; font-size: 1.1rem; color: var(--muted); transition: transform .15s; }
+body.v2 .v2-rchap-d[open] .v2-rchev { transform: rotate(90deg); }
+body.v2 .v2-rchap-d:not([open]) .v2-rprog { margin-bottom: 0; }
+body.v2 .v2-rtools { display: flex; gap: 8px; margin: 0 0 12px; }
+body.v2 .v2-rtools button { flex: 1; min-height: 40px; font-size: .84rem; }
