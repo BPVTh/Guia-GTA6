@@ -153,8 +153,114 @@
     return null;
   }
 
+  /* ---------- cartas colecionáveis (Coleções) ---------- */
+  // Tela de uma carta aberta: nome em cima + “Carta bronze da lenda… do Los Santos Corkers.”
+  // Tela de uma coleção: “COLEÇÕES / VICE CITY FLAMINGOS” e os nomes impressos nas cartas que você já tem.
+  let cartasIdx = null;
+  function cartas() {
+    if (cartasIdx) return cartasIdx;
+    const sets = new Map();
+    for (const e of DATA.entries) {
+      if (e.cat !== 'Cartas colecionáveis') continue;
+      const pt = String(e.title).split(': ')[0];
+      const en = (/^(.*?) card\b/.exec(e.mapAlias || '') || [])[1] || pt;
+      const pessoa = String(e.title).split(': ').slice(1).join(': ').replace(/(?: — lugar| ·) \d de \d$/, '').replace(/\s*\([^)]*\)\s*$/, '');
+      const pessoaEN = ((/ card: (.*?)(?: \(|$)/.exec(e.mapAlias || '') || [])[1]) || pessoa;
+      const variante = n((/\(([^)]*)\)(?:(?: — lugar| ·) \d de \d)?$/.exec(e.title) || [])[1] || '');
+      const k = n(pt);
+      const set = sets.get(k) || sets.set(k, { nomes: new Set([n(pt), n(en), n(en).replace(/^the /, '')]), pessoas: new Map() }).get(k);
+      const chave = n(pessoa);
+      const p = set.pessoas.get(chave) || set.pessoas.set(chave, { nomes: new Set([chave, n(pessoaEN)]), cartas: [] }).get(chave);
+      p.cartas.push({ e, variante });
+    }
+    cartasIdx = [...sets.values()];
+    // Palavra que só um time/coleção tem (corkers, flamingos, manatees…)
+    const conta = new Map();
+    for (const st of cartasIdx) for (const w of new Set([...st.nomes].flatMap((x) => x.split(' ')))) conta.set(w, (conta.get(w) || 0) + 1);
+    for (const st of cartasIdx) st.marca = [...new Set([...st.nomes].flatMap((x) => x.split(' ')))].filter((w) => w.length >= 5 && conta.get(w) === 1).sort((a, b) => b.length - a.length)[0] || null;
+    return cartasIdx;
+  }
+  const VAR = [
+    [/\bbronze\b/, ['bronze']], [/\b(prateada|prata)\b/, ['prata']], [/\b(dourada|ouro)\b/, ['ouro']],
+    [/\bcor de rosa\b|\brosa\b/, ['rosa', 'rosa esmaecida', 'cor de rosa']], [/\broxa\b/, ['roxa']], [/\bvermelh/, ['vermelho profunda', 'vermelha']],
+    [/\bazul clara\b/, ['azul clara']], [/\bazul marinho\b/, ['azul marinho']], [/\bazul\b/, ['azul']], [/\blaranja clara\b/, ['laranja clara']],
+    [/\blaranja\b/, ['laranja']], [/\bverde\b/, ['verde', 'cerceta']], [/\bamarela\b/, ['amarela']], [/\bbranca\b/, ['branca']], [/\bbordo\b/, ['bordo']],
+  ];
+  function acharSet(txt) {
+    const t = ` ${txt} `, junto = txt.replace(/ /g, '');
+    let melhor = null;
+    for (const s of cartas()) for (const nm of s.nomes) if (nm.length >= 5 && (t.includes(` ${nm} `) || junto.includes(nm.replace(/ /g, ''))) && (!melhor || nm.length > melhor[1])) melhor = [s, nm.length];
+    if (melhor) return melhor[0];
+    // O OCR pode quebrar o nome do time com sujeira no meio: vale a palavra que só aquele time tem
+    const achados = cartas().filter((s) => s.marca && junto.includes(s.marca));
+    return achados.length === 1 ? achados[0] : null;
+  }
+  // Título de coleção numa linha só (o OCR às vezes erra uma letra: NARGOS)
+  function setDaLinha(t) {
+    let melhor = null;
+    for (const s of cartas()) for (const nm of s.nomes) if (nm.length >= 6) { const x = nota(t, nm); if (x >= 0.85 && (!melhor || x > melhor[1])) melhor = [s, x]; }
+    return melhor && melhor[0];
+  }
+  function acharPessoa(set, txt) {
+    const t = ` ${txt} `;
+    let melhor = null;
+    for (const p of set.pessoas.values()) for (const nm of p.nomes) {
+      if (nm.length < 3) continue;
+      const ok = t.includes(` ${nm} `) || (nm.length >= 8 && txt.split(' ').some((_, i, w) => nota(w.slice(i, i + nm.split(' ').length).join(' '), nm) >= 0.86));
+      if (ok && (!melhor || nm.length > melhor[1])) melhor = [p, nm.length];
+    }
+    return melhor && melhor[0];
+  }
+  function analisarCarta(img) {
+    const linhas = (img.lines || []).slice().sort((a, b) => (a.y - b.y) || (a.x - b.x));
+    const tudo = n(linhas.map((l) => l.t).join(' '));
+    const marcar = [];
+    // Uma carta aberta
+    const desc = /\bcarta (.{0,80}?)\b(do|da|dos|das)\b/.exec(tudo);
+    if (desc && /\b(jogador|jogadora|lenda|danca|dancarina|artista|lutador|lutadora|heroi|personagem|quadrinho|beisebol|basquete|futebol|hoquei|voltar)\b/.test(tudo)) {
+      const set = acharSet(tudo);
+      const p = set && acharPessoa(set, tudo);
+      if (p) {
+        const frase = (/\bcarta [^.]{0,120}/.exec(tudo) || [''])[0];
+        let opc = p.cartas;
+        if (opc.length > 1) {
+          const v = VAR.find(([re]) => re.test(frase));
+          const filtradas = v ? opc.filter((c) => v[1].includes(c.variante)) : [];
+          if (filtradas.length) opc = filtradas;
+        }
+        if (opc.length === 1 || opc.every((c) => /lugar \d de/.test(c.e.title))) {
+          marcar.push({ e: opc[0].e, nota: 1, motivo: 'carta aberta na coleção', certo: true });
+        } else {
+          for (const c of opc) marcar.push({ e: c.e, nota: 0.9, motivo: 'confira qual versão você tem', certo: false });
+        }
+        return { titulo: 'Cartas colecionáveis', marcar, conflitos: [], semFicha: [], vistos: marcar };
+      }
+    }
+    // Uma coleção aberta (grade de cartas)
+    let setGrade = null;
+    for (const l of linhas.slice(0, 6)) { setGrade = setDaLinha(n(l.t)); if (setGrade) break; }
+    if (setGrade || /\bcolecoes\b/.test(tudo)) {
+      const set = setGrade || acharSet(tudo);
+      if (!set) return null;
+      const usadas = new Set();
+      for (const l of linhas) {
+        const t = n(l.t);
+        if (!t || /colecoes|indisponivel/.test(t)) continue;
+        const p = acharPessoa(set, t);
+        if (!p || usadas.has(p)) continue;
+        usadas.add(p);
+        if (p.cartas.length === 1 || p.cartas.every((c) => /lugar \d de/.test(c.e.title))) marcar.push({ e: p.cartas[0].e, nota: 0.95, motivo: 'aparece na coleção', certo: true });
+        else for (const c of p.cartas) marcar.push({ e: c.e, nota: 0.9, motivo: 'tem versões: abra a carta no jogo e confira qual é', certo: false });
+      }
+      return { titulo: 'Cartas colecionáveis', marcar, conflitos: [], semFicha: [], vistos: marcar };
+    }
+    return null;
+  }
+
   /* ---------- análise de uma imagem ---------- */
   function analisar(img) {
+    const rc = analisarCarta(img);
+    if (rc) return rc;
     const r1 = analisar1(img, null);
     if (r1.titulo) return r1;
     // Sem título legível: descobre a lista pela categoria que mais aparece entre os nomes bem lidos.
@@ -237,7 +343,12 @@
     res.forEach((r, i) => {
       if (r.erro) { erros++; return; }
       for (const m of r.marcar) {
-        if (ja.has(m.e.id)) continue;
+        if (ja.has(m.e.id)) {
+          // Uma tela deu certeza e outra não: vale a certeza
+          const antes = itens.find((x) => x.e.id === m.e.id);
+          if (antes && m.certo && !antes.certo) Object.assign(antes, { motivo: m.motivo, certo: true, img: i, titulo: r.titulo });
+          continue;
+        }
         ja.add(m.e.id);
         itens.push({ tipo: isDone(m.e) ? 'ja' : 'marcar', e: m.e, motivo: m.motivo, certo: m.certo, img: i, titulo: r.titulo });
       }

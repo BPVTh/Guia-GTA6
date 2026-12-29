@@ -1,3 +1,12 @@
+## 1.9.4
+
+- **🎲 Sorteio: “Não sei o que fazer”:** um botão na Lista (e no menu ⋯) sorteia uma coisa que ainda falta, com filtro opcional por tipo (colecionáveis, crime, corridas…) e por condado. Ele mostra onde fica e o começo do passo a passo, e tem os botões Ver ficha, Ver no mapa, “✓ Já fiz” (marca e sorteia outra) e Outro. Da história, só entra a próxima missão que falta. Os últimos sorteados não se repetem.
+- **Cartas colecionáveis auditadas:** as cartas que parecem repetidas são as versões de cor ou raridade da mesma pessoa (Bronze, Prata e Ouro, ou três cores), e o jogo conta cada uma separado. As únicas repetidas de verdade são as 4 que aparecem em dois lugares, já marcadas como “lugar 1 de 2 / 2 de 2”.
+- **Cartas no mapa:** 146 cartas que não tinham ponto agora estão ligadas ao seu ponto (eram 275, agora são 421 de 484). Pontos repetidos da mesma carta no mesmo lugar saíram do mapa, e os outros lugares onde a mesma carta pode aparecer abrem a mesma ficha, então marcar num marca no outro.
+- **Cartas agrupadas por pessoa na Lista:** em cada time ou coleção, as versões da mesma pessoa ficam juntas, por exemplo “Anthony Herndon · 3 versões · 0/3”, com Bronze, Prata e Ouro dentro e o bairro de cada uma. Fica fácil ver qual versão falta, sem caçar carta por bairro.
+- **Ler telas: agora reconhece cartas.** Na tela de uma carta aberta (Coleções → time → carta), o leitor lê o nome e a frase do jogo (“Carta bronze…”, “especial prateada…”, “cor-de-rosa…”, “de novato…”) e marca a versão certa. Na tela de uma coleção (a grade de cartas), ele marca direto as cartas que só têm uma versão; quando a pessoa tem mais de uma versão, mostra todas desmarcadas para você conferir.
+- **Cor das cartas como no jogo:** “Rosa-esmaecida” passou a se chamar “Cor-de-rosa”, que é como o jogo escreve (por exemplo, a do Tusi Taufua).
+
 ## 1.9.3
 
 - **Tesouros do Kenton por naufrágio:** na Lista, os 41 tesouros ficam agrupados nos 7 naufrágios (Nuestra Señora de la Noche, Ética Laxa, Urca de Cinco Torres, Lujuriosa, Urca de Santa Sierra, Estreito de Belpoint e Ponto de mergulho de Bobcat), com a contagem de cada um. Cada tesouro passou a apontar para o seu ponto no mapa, e lá eles aparecem juntos num ícone só por naufrágio.

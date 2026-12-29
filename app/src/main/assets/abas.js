@@ -55,13 +55,13 @@
   menu.hidden = true;
   menu.innerHTML = [
     ['home', I.home, 'Início e progresso geral'], ['contacts', I.people, 'Contatos e missões'],
-    ['ler', I.search, 'Ler telas do jogo (foto)'], ['collections', I.grid, 'Coleções, lugares e dicas'], ['search', I.search, 'Busca geral'], ['sources', I.chart, 'Backup e sobre o guia'],
+    ['ler', I.search, 'Ler telas do jogo (foto)'], ['sortear', I.grid, 'Sortear o que fazer'], ['collections', I.grid, 'Coleções, lugares e dicas'], ['search', I.search, 'Busca geral'], ['sources', I.chart, 'Backup e sobre o guia'],
   ].map(([v, d, t]) => `<button type="button" data-v3-menu="${v}">${svg(d)}<span>${t}</span></button>`).join('');
   document.body.append(menu);
   more.addEventListener('click', (ev) => { ev.stopPropagation(); menu.hidden = !menu.hidden; });
   document.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-v3-menu]');
-    if (b) { menu.hidden = true; if (b.dataset.v3Menu === 'ler') window.leonidaLerTelas?.(); else setTab(b.dataset.v3Menu); return; }
+    if (b) { menu.hidden = true; if (b.dataset.v3Menu === 'ler') window.leonidaLerTelas?.(); else if (b.dataset.v3Menu === 'sortear') window.leonidaSortear?.(); else setTab(b.dataset.v3Menu); return; }
     if (!menu.hidden && !ev.target.closest('.v3-menu')) menu.hidden = true;
   });
 
@@ -227,7 +227,7 @@
         <div class="v3-tools"><label class="v3-search">${svg(I.search)}<input type="search" id="v3ListaQ" placeholder="Filtrar a lista" autocomplete="off"></label>
         <button type="button" id="v3ListaPend" aria-pressed="false">Só pendentes</button></div>
         <div class="v3-tools v3-abre"><button type="button" id="v3ListaAbre" aria-pressed="false">⊞ Abrir grupos</button><button type="button" id="v3ListaFecha">⊟ Recolher tudo</button></div>
-        <button type="button" class="v3-ler" data-v3-ler>📷 Ler telas do jogo e marcar o que já fiz</button></div><div id="v3ListaBody"></div>`;
+        <button type="button" class="v3-ler v3-sortear" data-sorteio>🎲 Não sei o que fazer: sortear uma atividade</button><button type="button" class="v3-ler" data-v3-ler>📷 Ler telas do jogo e marcar o que já fiz</button></div><div id="v3ListaBody"></div>`;
       $('v3ListaQ').addEventListener('input', () => { clearTimeout(drawLista.t); drawLista.t = setTimeout(corpoLista, 200); });
       $('v3ListaPend').addEventListener('click', () => { ui.pend = !ui.pend; saveUI(); corpoLista(); });
       $('v3ListaAbre').addEventListener('click', () => { ui.temasFechados = []; saveUI(); corpoLista(); });
@@ -275,7 +275,7 @@
           const keyN = `${keyT}:n:${nome}`;
           renders.set(keyN, () => ln.map((e) => linha(e, e.hood || '')).join(''));
           if (abrir) openSet.add(keyN);
-          return grupo(keyN, nome, ln[0].hood || '', ln, renders.get(keyN), 'v3-sub');
+          return grupo(keyN, nome, ln[0].wreckLabel === 'pessoas' ? (ln.length > 1 && ln.every((x) => /lugar \d de/.test(x.title)) ? `a mesma carta em ${ln.length} lugares` : `${ln.length} ${ln.length === 1 ? 'versão' : 'versões'}`) : (ln[0].hood || ''), ln, renders.get(keyN), 'v3-sub');
         }).join(''));
         if (abrir) openSet.add(keyT);
         return grupo(keyT, sc, `${fmt(lt.length)} itens · ${porN.size} ${lt[0].wreckLabel || 'naufrágios'}`, lt, renders.get(keyT));
