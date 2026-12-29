@@ -45,7 +45,11 @@
   };
   // Ponto na divisa: o texto e o mapa do jogo apontam o bairro vizinho
   const HOOD_PONTO = { 'vehicle-request-023': 'Leaf Links' };
-  const TITULO = { 'gta-poi-pmrpj380': 'Entrega noturna de avião' };
+
+  // Tesouros do Kenton: cada um no seu naufrágio, ligado ao ponto do mapa (a Lista agrupa por naufrágio)
+  const KENTON = [["Manopla de estanho", "treasure-039", "Nuestra Señora de la Noche", 0], ["Santinho de marfim", "treasure-040", "Nuestra Señora de la Noche", 0], ["Dobrão manchado", "treasure-041", "Nuestra Señora de la Noche", 0], ["Estátua serpentina", "treasure-042", "Nuestra Señora de la Noche", 0], ["Pedra preciosa roxa", "treasure-043", "Nuestra Señora de la Noche", 0], ["Cachimbo de dragão", "treasure-044", "Nuestra Señora de la Noche", 0], ["Castiçal antigo", "treasure-045", "Nuestra Señora de la Noche", 0], ["Caixa de rapé antiga", "treasure-046", "Nuestra Señora de la Ética Laxa", 1], ["Cálice de ouro", "treasure-047", "Nuestra Señora de la Ética Laxa", 1], ["Pingente dourado", "treasure-048", "Nuestra Señora de la Ética Laxa", 1], ["Colher cerimonial", "treasure-049", "Nuestra Señora de la Ética Laxa", 1], ["Dobrão gasto", "treasure-050", "Nuestra Señora de la Ética Laxa", 1], ["Disco cerimonial", "treasure-021", "Urca de Cinco Torres", 2], ["Luva de ouro", "treasure-022", "Urca de Cinco Torres", 2], ["Taça com olhos de jade", "treasure-023", "Urca de Cinco Torres", 2], ["Dobrão enferrujado", "treasure-024", "Urca de Cinco Torres", 2], ["Colar sagrado", "treasure-025", "Urca de Cinco Torres", 2], ["Máscara cerimonial antiga", "treasure-026", "Urca de Cinco Torres", 2], ["Faca cerimonial", "treasure-027", "Nuestra Señora Lujuriosa", 3], ["Dobrão reluzente", "treasure-028", "Nuestra Señora Lujuriosa", 3], ["Estatueta de ouro", "treasure-029", "Nuestra Señora Lujuriosa", 3], ["Caneco com brincos de jade", "treasure-030", "Nuestra Señora Lujuriosa", 3], ["Lhama de ouro", "treasure-031", "Nuestra Señora Lujuriosa", 3], ["Tigela cerimonial", "treasure-032", "Nuestra Señora Lujuriosa", 3], ["Dobrão desgastado", "treasure-033", "Urca de Santa Sierra", 4], ["Relógio de bolso ornamentado", "treasure-034", "Urca de Santa Sierra", 4], ["Sino do Santa Sierra", "treasure-035", "Urca de Santa Sierra", 4], ["Bússola divisora", "treasure-036", "Urca de Santa Sierra", 4], ["Cantil de bolso de prata", "treasure-037", "Urca de Santa Sierra", 4], ["Luneta de latão", "treasure-038", "Urca de Santa Sierra", 4], ["Cálice do amante", "treasure-010", "Estreito de Belpoint", 5], ["Bracelete antigo", "treasure-011", "Estreito de Belpoint", 5], ["Placa de ave", "treasure-012", "Estreito de Belpoint", 5], ["Lingote antigo", "treasure-013", "Estreito de Belpoint", 5], ["Peixe de ouro", "treasure-014", "Estreito de Belpoint", 5], ["Pirata de cerâmica", "treasure-015", "Ponto de mergulho de Bobcat", 6], ["Astrolábio", "treasure-016", "Ponto de mergulho de Bobcat", 6], ["Apito do capitão", "treasure-017", "Ponto de mergulho de Bobcat", 6], ["Ampulheta naval", "treasure-018", "Ponto de mergulho de Bobcat", 6], ["Relógio solar de marfim", "treasure-019", "Ponto de mergulho de Bobcat", 6], ["Fivela de pirata", "treasure-020", "Ponto de mergulho de Bobcat", 6]];
+  const TITULO = {
+    'gta-poi-e3kmxphq': 'Galeão naufragado', 'gta-poi-pmrpj380': 'Entrega noturna de avião' };
   // Ponto do mapa trocado (o ligado era outro carro ou outro exemplar) ou ligado pela primeira vez
   const RELIGAR = {
     'gta-poi-dgwj8fhd': 'vehicle-request-001',
@@ -89,6 +93,86 @@
       if (p && h) { p.hood = hood; p.county = (R.counties || {})[h[1]] || p.county; }
     }
     for (const [eid, pid] of Object.entries(RELIGAR)) ligar(byId.get(eid), pid);
+    // Descobertas subaquáticas: a Instalação Burg 1 só existia como cofre; o jogo conta 33 descobertas
+    if (!byId.has('subaq-burg-1')) {
+      const modelo = byId.get('gta-poi-fb3bw9dy');
+      if (modelo) {
+        const e = Object.assign({}, modelo, {
+          id: 'subaq-burg-1', title: 'Instalação Burg 1', mapAlias: 'Burg Facility 1',
+          searchAlias: 'Burg Facility 1 Instalação Burg 1 Mile Zero boia amarela',
+          locationKey: 'h1beaesn', pinId: 'easter-egg-022', region: 'Condado de Mariana',
+          relatedPoints: [], encounterLocations: [], genericSteps: false,
+        });
+        DATA.entries.splice(DATA.entries.indexOf(modelo), 0, e);
+        byId.set(e.id, e);
+        ligar(e, 'easter-egg-022');
+      }
+    }
+    // Meditações: um lugar por ficha, com o que conta no jogo (18 sessões; os 100% pedem 15)
+    const AMBOS = 'Medite como Jason. Depois troque para a Lucia, volte ao mesmo ponto e medite de novo: cada um conta uma sessão.';
+    const MEDIT = [
+      ['gta-poi-ktdmz9mh', 'Meditação na casa do Jason', 'Key Lento', 1, [
+        'Só no capítulo 1 (dá para perder): depois da conversa de manhã na cozinha, siga a Lucia até a varanda com os aparelhos de treino.',
+        'Aceite o convite dela para meditar e fique até o fim da sessão. Conta 1 meditação.',
+        'Se perder, a Lucia manda mensagem no capítulo 2 chamando para outro lugar (ficha “Meditação em Port Gellhorn”).']],
+      ['g6io-meditation-meditacao-alternativa-a-casa-de-jason', 'Meditação em Port Gellhorn (se perdeu a da casa do Jason)', 'Port Gellhorn', 1, [
+        'Só aparece se você perdeu a meditação na casa do Jason no capítulo 1.',
+        'No capítulo 2, a Lucia manda mensagem ao Jason chamando para meditar: siga o marcador até Port Gellhorn.',
+        'Medite até o fim da sessão. Conta 1 meditação, no lugar da da casa do Jason.'], 'meditation-011'],
+      ['gta-poi-t005ym8c', 'Meditação no pântano (Buckskin Swamp)', '', 2, [
+        'Vá ao píer de madeira junto à torre de observação, no meio do Pântano Buckskin. Barco ou aerobarco é o jeito mais fácil.', AMBOS]],
+      ['gta-poi-jwynnxpa', 'Meditação da areia suave (Capri)', '', 2, [
+        'Vá ao banco de areia pequeno na costa oeste de Capri, ao norte de Belpoint. Chegue nadando ou de barco.', AMBOS]],
+      ['gta-poi-npfds8m3', 'Meditação da pedra desgastada (Camp Moonflower)', '', 2, [
+        'Vá à beira do Rio Emerald, no Camp Moonflower (Emerald Springs).', AMBOS]],
+      ['gta-poi-g45yz4xy', 'Meditação das pedras vermelhas (Cânion Manifest)', '', 2, [
+        'No Cânion Manifest, perto de onde a ferrovia cruza a estrada. Deixe o carro fora dos trilhos.', AMBOS]],
+      ['gta-poi-bjeamwvz', 'Meditação da roda d’água (Moreau)', '', 2, [
+        'Vá à roda d’água velha no rio, ao lado das ruínas da Lawton Co. Paper Mill, no sul de Moreau.', AMBOS]],
+      ['gta-poi-z45m2rzs', 'Meditação do penhasco saliente (Monte Kalaga)', '', 2, [
+        'No Parque Nacional do Monte Kalaga: suba ao penhasco junto à torre que dá vista para a mina, ao norte do Reservatório Kalaga.', AMBOS]],
+      ['gta-poi-eqncfd3b', 'Meditação na cachoeira (Tallaloko)', '', 2, [
+        'A noroeste de Tallaloko, no rio de frente para a cachoeira.', AMBOS]],
+      ['gta-poi-hehgh6yw', 'Meditação à beira-mar (Waning Sands)', '', 2, [
+        'Vá às pedras na praia a leste de Waning Sands.', AMBOS]],
+      ['gta-poi-kygek9s4', 'Meditação da ascensão (topo do Monte Kalaga)', '', 1, [
+        'É a última: só aparece no mapa depois de você fazer todas as outras.',
+        'Suba ao círculo de pedras no topo do Monte Kalaga. Precisa do Jason e da Lucia; conta 1 meditação.']],
+    ];
+    for (const [id, titulo, , vale, passos, pino] of MEDIT) {
+      const e = byId.get(id);
+      if (!e) continue;
+      e.title = titulo;
+      e.sessoes = vale;
+      e.genericSteps = false;
+      e.steps = passos.map((text, i) => ({ id: `md${i + 1}`, text }));
+      e.success = vale === 2 ? 'Marque quando tiver meditado com o Jason e com a Lucia.' : 'Marque quando a sessão terminar.';
+      if (pino) ligar(e, pino);
+    }
+    const BURG = {
+      'subaq-burg-1': 'a oeste do Terminal Aéreo Mile Zero, ao sul de Riquezas Keys. Lá dentro tem um cofre com meteorito: código 80085 (ficha em Cofres e códigos)',
+      'gta-poi-fb3bw9dy': 'perto de Little Hardin Island. O computador da base dá a pista das outras instalações, todas marcadas por boias amarelas',
+      'gta-poi-cfnh51ap': 'em Wild Hog Point',
+      'gta-poi-gct3jkcw': 'em Southwind',
+      'gta-poi-xvazc5tx': 'a leste de Key Lento. No computador tem a mensagem com a pista do cofre da Instalação Burg 1',
+    };
+    for (const [eid, onde] of Object.entries(BURG)) {
+      const e = byId.get(eid);
+      if (!e) continue;
+      e.genericSteps = false;
+      e.steps = [
+        { id: 's01', text: `Procure a boia amarela no mar, ${onde}.` },
+        { id: 's02', text: 'Vista o equipamento de mergulho (Island Dreams ou barcos do Kenton) e mergulhe logo abaixo da boia.' },
+        { id: 's03', text: 'Entre na base submersa pela escotilha. A descoberta conta quando você chega nela.' },
+      ];
+    }
+    for (const [titulo, pid, naufragio, ordem] of KENTON) {
+      const e = DATA.entries.find((x) => x.cat === 'Tesouros do Kenton' && x.title === titulo);
+      if (!e) continue;
+      e.wreck = naufragio; e.wreckOrder = ordem;
+      e.where = `Naufrágio: ${naufragio}`;
+      ligar(e, pid);
+    }
     for (const [title, pid, txt] of RELIGAR_POR_TITULO) {
       const e = DATA.entries.find((x) => x.cat === 'Lista de desejos do Randy' && x.title === title);
       if (!e) continue;

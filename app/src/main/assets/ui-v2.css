@@ -614,3 +614,17 @@ body.v2 .v3-row .v3-check { width: 30px; height: 30px; min-height: 0 !important;
 .v3-leitor-spin { width: 34px; height: 34px; margin: 18px auto; border-radius: 50%; border: 3px solid rgba(255,255,255,.2); border-top-color: #ff4fa3; animation: v3gira 0.9s linear infinite; }
 @keyframes v3gira { to { transform: rotate(360deg); } }
 .v3-tema { margin: 18px 4px 4px; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+/* Lista: expandir/recolher tudo */
+body.v2 .v3-tools.v3-abre { margin-top: 8px; display: flex; gap: 8px; }
+body.v2 .v3-tools.v3-abre button { flex: 1; min-height: 40px; font-size: .84rem; }
+body.v2 .v3-temag > summary.v3-tema { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 12px 6px; margin: 10px 0 2px; border-bottom: 1px solid var(--line, rgba(255,255,255,.12)); }
+body.v2 .v3-temag > summary.v3-tema::-webkit-details-marker { display: none; }
+body.v2 .v3-temag > summary.v3-tema::before { content: '▸'; font-size: .9rem; transition: transform .15s; }
+body.v2 .v3-temag[open] > summary.v3-tema::before { transform: rotate(90deg); }
+body.v2 .v3-temag > summary .v3-tn { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 600; }
+
+body.v2 .v3-auto-conta { margin: 6px 0; font-size: .8rem; color: var(--muted); }
+
+body.v2 .v3-prova-niveis { margin: 8px 0 4px; }
+body.v2 .v3-prova-niveis .v3-row { padding: 6px 0; }

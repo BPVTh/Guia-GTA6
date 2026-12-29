@@ -134,7 +134,29 @@
     c.textContent = feito ? '✓' : '';
     c.setAttribute('aria-label', `${checkLabel(e)}: ${e.title}`);
     atualizarContagens(row);
+    atualizarContadores();
   }, true);
+  // Fichas-contador (ex.: Corridas únicas 3/40) que andam sozinhas: atualiza as que estão na tela
+  function atualizarContadores() {
+    const conta = window.LEONIDA_CONTA || {};
+    const mexidos = new Set();
+    for (const row of document.querySelectorAll('.v3-screen .v3-row[data-v3-row]')) {
+      const e = byId.get(row.dataset.v3Row);
+      if (!e || !conta[e.id]) continue;
+      const c = row.querySelector('.v3-count');
+      if (c) c.textContent = `${fmt(Math.min(state[e.id]?.count || 0, e.target))}/${fmt(e.target)}`;
+      row.classList.toggle('is-done', isDone(e));
+      mexidos.add(row);
+    }
+    for (const r of mexidos) atualizarContagens(r);
+    for (const d of telaLista.querySelectorAll('.v3-temag')) {
+      const ids = [...d.querySelectorAll(':scope > .v3-group')].flatMap((g) => (g.dataset.ids || '').split(',').filter(Boolean));
+      const n = ids.filter((id) => byId.get(id) && isDone(byId.get(id))).length;
+      const out = d.querySelector(':scope > summary .v3-tn');
+      if (out) out.textContent = out.textContent.replace(/[\d.]+\/[\d.]+$/, `${fmt(n)}/${fmt(ids.length)}`);
+    }
+  }
+  window.leonidaAtualizarContadores = atualizarContadores;
   function atualizarContagens(row) {
     for (const d of [...document.querySelectorAll('.v3-screen details')].filter((x) => x.contains(row))) {
       const ids = (d.dataset.ids || '').split(',').filter(Boolean);
@@ -157,8 +179,15 @@
   const renders = new Map();
   document.addEventListener('toggle', (ev) => {
     const d = ev.target;
+    if (d.matches?.('.v3-temag')) {
+      if (norm($('v3ListaQ')?.value || '')) return;
+      const f = new Set(ui.temasFechados || []);
+      if (d.open) f.delete(d.dataset.tema); else f.add(d.dataset.tema);
+      ui.temasFechados = [...f]; saveUI();
+      return;
+    }
     if (!d.matches?.('.v3-group')) return;
-    lembrarAberto(d.dataset.key, d.open);
+    if (!(d.closest('#v3ListaBody') && norm($('v3ListaQ')?.value || ''))) lembrarAberto(d.dataset.key, d.open);
     const body = d.querySelector(':scope > .v3-gbody');
     if (d.open && !body.childElementCount && renders.has(d.dataset.key)) body.innerHTML = renders.get(d.dataset.key)();
   }, true);
@@ -183,7 +212,7 @@
   let listaBase = null;
   function baseLista() {
     if (listaBase) return listaBase;
-    listaBase = DATA.entries.filter((e) => e.group === 'completar' && e.kind !== 'atlas' && !FORA.has(e.cat) && marca(e) !== 'local');
+    listaBase = DATA.entries.filter((e) => e.group === 'completar' && e.kind !== 'atlas' && !e.provaDe && !FORA.has(e.cat) && marca(e) !== 'local');
     return listaBase;
   }
   function cabecalhoLista() {
@@ -197,9 +226,18 @@
       telaLista.innerHTML = `<div class="v3-head v2-pagehead"><h2>Lista</h2><p>Tudo que dá para concluir ou marcar, por tipo de atividade, condado e bairro.</p><div class="v3-total"></div>
         <div class="v3-tools"><label class="v3-search">${svg(I.search)}<input type="search" id="v3ListaQ" placeholder="Filtrar a lista" autocomplete="off"></label>
         <button type="button" id="v3ListaPend" aria-pressed="false">Só pendentes</button></div>
+        <div class="v3-tools v3-abre"><button type="button" id="v3ListaAbre" aria-pressed="false">⊞ Abrir grupos</button><button type="button" id="v3ListaFecha">⊟ Recolher tudo</button></div>
         <button type="button" class="v3-ler" data-v3-ler>📷 Ler telas do jogo e marcar o que já fiz</button></div><div id="v3ListaBody"></div>`;
       $('v3ListaQ').addEventListener('input', () => { clearTimeout(drawLista.t); drawLista.t = setTimeout(corpoLista, 200); });
       $('v3ListaPend').addEventListener('click', () => { ui.pend = !ui.pend; saveUI(); corpoLista(); });
+      $('v3ListaAbre').addEventListener('click', () => { ui.temasFechados = []; saveUI(); corpoLista(); });
+      $('v3ListaFecha').addEventListener('click', () => {
+        ui.temasFechados = THEMES.map(([t]) => t);
+        for (const k of [...openSet]) if (k.startsWith('lista:')) openSet.delete(k);
+        ui.open = [...openSet]; saveUI();
+        corpoLista();
+        telaLista.querySelector('.v3-head')?.scrollIntoView({ block: 'start' });
+      });
     }
     cabecalhoLista();
     corpoLista();
@@ -222,16 +260,31 @@
     }
     renders.clear();
     const busca = palavras.length > 0;
+    const abrir = busca;
+    const fechados = new Set(ui.temasFechados || []);
     const ordemC = (c) => { const i = COUNTY_ORDER.indexOf(c); return c === SEM_LUGAR ? 99 : i < 0 ? 50 : i; };
     const porOrdem = (x, y) => ((x.order || 0) - (y.order || 0)) || x.title.localeCompare(y.title, 'pt-BR');
     function blocoTipo(sc, lt) {
       const keyT = `lista:tipo:${sc}`;
       const sub = (e) => (e.hood ? `${e.hood} · ${e.county || ''}` : (e.where || '')).replace(/ · $/, '');
+      // Tesouros do Kenton: por naufrágio, não por bairro
+      if (lt.length && lt.every((e) => e.wreck)) {
+        const porN = new Map();
+        for (const e of lt.slice().sort((x, y) => (x.wreckOrder - y.wreckOrder) || porOrdem(x, y))) (porN.get(e.wreck) || porN.set(e.wreck, []).get(e.wreck)).push(e);
+        renders.set(keyT, () => [...porN].map(([nome, ln]) => {
+          const keyN = `${keyT}:n:${nome}`;
+          renders.set(keyN, () => ln.map((e) => linha(e, e.hood || '')).join(''));
+          if (abrir) openSet.add(keyN);
+          return grupo(keyN, nome, ln[0].hood || '', ln, renders.get(keyN), 'v3-sub');
+        }).join(''));
+        if (abrir) openSet.add(keyT);
+        return grupo(keyT, sc, `${fmt(lt.length)} itens · ${porN.size} ${lt[0].wreckLabel || 'naufrágios'}`, lt, renders.get(keyT));
+      }
       // Tipos pequenos: as fichas direto, com o bairro embaixo do nome
       if (lt.length <= 12) {
         const ls = lt.slice().sort((x, y) => (ordemC(x.hood ? x.county : SEM_LUGAR) - ordemC(y.hood ? y.county : SEM_LUGAR)) || (x.hood || '').localeCompare(y.hood || '', 'pt-BR') || porOrdem(x, y));
         renders.set(keyT, () => ls.map((e) => linha(e, sub(e))).join(''));
-        if (busca) openSet.add(keyT);
+        if (abrir) openSet.add(keyT);
         return grupo(keyT, sc, `${fmt(lt.length)} ${lt.length === 1 ? 'item' : 'itens'}`, lt, renders.get(keyT));
       }
       const porCondado = new Map();
@@ -261,7 +314,7 @@
         }).join(''));
         return grupo(keyC, c, `${fmt(bairros.length)} ${bairros.length === 1 ? 'bairro' : 'bairros'}`, lc, renders.get(keyC), 'v3-sub');
       }).join(''));
-      if (busca) {
+      if (abrir) {
         openSet.add(keyT);
         for (const c of condados) { openSet.add(`${keyT}:c:${c}`); for (const b of porCondado.get(c).keys()) openSet.add(`${keyT}:c:${c}:${b}`); }
       }
@@ -270,10 +323,13 @@
     }
     const html = THEMES.filter(([t]) => porTema.has(t)).map(([t, nome]) => {
       const tipos = [...porTema.get(t).entries()].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
-      return `<h3 class="v2-section v3-tema">${esc(nome)}</h3>` + tipos.map(([sc, lt]) => blocoTipo(sc, lt)).join('');
+      const lt = tipos.flatMap(([, x]) => x);
+      const aberto = busca || !fechados.has(t);
+      return `<details class="v3-temag" data-tema="${esc(t)}"${aberto ? ' open' : ''}><summary class="v2-section v3-tema"><span>${esc(nome)}</span><span class="v3-tn">${fmt(tipos.length)} ${tipos.length === 1 ? 'tipo' : 'tipos'} · ${fmt(lt.filter(isDone).length)}/${fmt(lt.length)}</span></summary>`
+        + tipos.map(([sc, lx]) => blocoTipo(sc, lx)).join('') + '</details>';
     }).join('');
     $('v3ListaBody').innerHTML = html || `<p class="v2-empty">${busca ? 'Nada encontrado com esse filtro.' : 'Tudo concluído por aqui.'}</p>`;
-    if (busca) { openSet.clear(); for (const k of ui.open || []) openSet.add(k); }
+    if (abrir) { openSet.clear(); for (const k of ui.open || []) openSet.add(k); }
   }
 
   /* ---------- 4. Desafios ---------- */

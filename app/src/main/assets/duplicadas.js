@@ -192,6 +192,14 @@
   /* Mistérios que sobraram vão para Segredos e easter eggs (uma lista só) */
   for (const e of DATA.entries) if (e.cat === 'Mistérios') e.cat = e.catOrig = 'Segredos e easter eggs';
 
+  /* Meditações: cada lugar vinha de duas listas, com nomes diferentes (fica a ficha ligada ao ponto do mapa) */
+  [
+    ['gta-poi-t005ym8c', ['e0520']], ['gta-poi-ktdmz9mh', ['e0519', 'gta-poi-ysy08r04']], ['gta-poi-jwynnxpa', ['e0522']],
+    ['gta-poi-npfds8m3', ['g6io-meditation-meditacao-camp-moonflower']], ['gta-poi-g45yz4xy', ['g6io-meditation-meditacao-manifest-canyon']],
+    ['gta-poi-bjeamwvz', ['e0521']], ['gta-poi-z45m2rzs', ['g6io-meditation-meditacao-penhasco-de-mount-kalaga']],
+    ['gta-poi-eqncfd3b', ['e0524']], ['gta-poi-hehgh6yw', ['e0523']], ['gta-poi-kygek9s4', ['g6io-meditation-meditacao-ascent', 'e0444']],
+  ].forEach(([k, d]) => merge(k, d));
+
   /* O mesmo lugar listado em duas categorias de lugares */
   const LUGARES = /^(Bares|Boates|Fast food|Cafés e comida para viagem|Comida de rua|Lojas de conveniência|Postos de gasolina)$/;
   const seen = new Map();
