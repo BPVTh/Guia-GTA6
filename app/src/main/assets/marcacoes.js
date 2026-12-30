@@ -9,7 +9,13 @@
   const LANCHE = /burger shot|cluckin|pollo diablo|taco bomb|peewee|marbles|chacey|lucky plucker|bite house|up-n-atom|pizza this/i;
   const ROUBO_CAT = new Set(['Caixas eletrônicos', 'Lojas de conveniência', 'Lojas de bebidas', 'Fast food']);
   const UNICO_CAT = new Set(['Bancos', 'Empréstimos rápidos', 'Cofres-fortes bancários']);
-  const LOCAL_KIND = new Set(['shop', 'food', 'transport', 'civic', 'building', 'safehouse', 'leisure']);
+  // 'clothing' sem ficha: loja ou lugar onde se compra a roupa. As peças únicas encontradas no mundo têm ficha
+  // (Roupas e acessórios encontrados, Perdíveis) e continuam marcáveis.
+  const LOCAL_KIND = new Set(['shop', 'food', 'transport', 'civic', 'building', 'safehouse', 'leisure', 'clothing']);
+  // Como no mapa do Jean Ropke: locais e itens que reaparecem não têm o que concluir. Valem para pontos sem ficha;
+  // com ficha (arma da coleção, peixe, animal…), quem decide é a ficha.
+  const LOCAL_TYPE = new Set(['Arcade', 'Mini golf', 'Car Dealership', 'Car Meet', 'Clothing Souvenir', 'Clothing Sportswear',
+    'Armor Spawn', 'Vice City Portal', 'Fishing spot', 'Hunting', 'Weapon pickup']);
 
   function marcaEntrada(e) {
     if (!e) return '';
@@ -33,7 +39,7 @@
     if (k === 'smash') return PENHOR.test(nome) ? 'roubo' : 'unico';
     if (k === 'bank' || k === 'payday') return 'unico';
     if (k === 'fence') return PENHOR.test(nome) ? 'roubo' : 'local';
-    if (LOCAL_KIND.has(k)) return 'local';
+    if (LOCAL_KIND.has(k) || LOCAL_TYPE.has(p.type)) return 'local';
     return '';
   }
 

@@ -562,6 +562,7 @@
       ${sec(`Créditos <small>${fmt(total)} páginas de ${fmt(sites.length)} sites</small>`, `<p>Conteúdo reunido, traduzido e reescrito a partir destes sites:</p>
         <ul class="v2-credits">${sites.map(([h, list]) => `<li><b>${esc(h)}</b> <small>${fmt(list.length)} ${list.length === 1 ? 'página' : 'páginas'}</small></li>`).join('')}</ul>
         <p>Cartografia e pontos do mapa: Open GTA 6 Map, de fbritoferreira e colaboradores (licença CC BY 4.0). Mapa feito com Leaflet.</p>
+        <p>Imagem do mapa (dia e noite), fotos dos locais, divisão das categorias e a rede de estradas e vias de água usada na Rota: mapa do Jean Ropke (jeanropke.github.io/GTAVIMap), feito a partir do mapa oficial da Rockstar Games.</p>
         <details class="v2-about v2-about-inner"><summary>Lista completa das páginas</summary><div class="v2-about-body"><ul class="v2-credits v2-credits-full">${sites.map(([h, list]) => list.map((t) => `<li>${esc(t)}</li>`).join('')).join('')}</ul></div></details>`)}
       ${sec('Aviso legal', `<p>GTA VI, Grand Theft Auto e Rockstar Games pertencem aos seus titulares. Guia independente, sem vínculo com a Rockstar. Nomes de conteúdo do jogo foram mantidos para facilitar a busca no jogo.</p>`)}`;
     // O cartão da versão vai para o topo da tela, acima do progresso
@@ -598,7 +599,8 @@
   mapFilters.hidden = false;
   mapFilters.v2home = stash;
   stash.append(mapFilters);
-  mapFilterBtn.addEventListener('click', () => openSheet('Filtros do mapa', [mapFilters]));
+  // Os filtros do mapa moram no painel de baixo (deslize para cima); o botão só abre o painel neles
+  mapFilterBtn.addEventListener('click', () => { if (!(window.leonidaAbrirFiltrosMapa && window.leonidaAbrirFiltrosMapa())) openSheet('Filtros do mapa', [mapFilters]); });
   function mapFilterCount() {
     const n = ['mapCategory', 'mapRegion'].filter((id) => $(id).value).length;
     $('v2MapFilterCount').textContent = n;

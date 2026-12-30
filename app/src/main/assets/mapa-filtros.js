@@ -91,11 +91,13 @@
   const count = new Map([...porKind].map(([k, ps]) => [k, ps.length]));
   const todasChaves = () => [...porKind.keys()];
   const icone = (k) => mapIconMarkup(mapIconByKind?.[k] || 'pin');
+  // Ícone da rota (o mesmo do botão Rota do mapa): cinza = fora da rota; rosa com ✓ = na rota
+  const ROTA_MINI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a4 4 0 0 1 4-4h2M18 9v6a4 4 0 0 1-4 4h-2"/></svg>';
   const linhaKind = (k) => {
     const subs = subsDe.get(k);
-    const cab = `<div class="mk-row" data-row="${esc(k)}"><label><input type="checkbox" data-mk-kind="${esc(k)}"><span class="mk-ico">${icone(k)}</span><b>${esc(label(k))}</b></label><small class="mk-n" data-n="${esc(k)}"></small><button type="button" class="mk-solo" data-solo="${esc(k)}" title="Mostrar só este">só</button></div>`;
+    const cab = `<div class="mk-row" data-row="${esc(k)}"><label><input type="checkbox" data-mk-kind="${esc(k)}"><span class="mk-ico">${icone(k)}</span><b>${esc(label(k))}</b></label><small class="mk-n" data-n="${esc(k)}"></small><button type="button" class="mk-solo" data-solo="${esc(k)}" title="Mostrar só este">só</button><button type="button" class="mk-rota" data-rota="${esc(k)}" title="Adicionar à rota" aria-label="Adicionar ${esc(label(k))} à rota">${ROTA_MINI}</button></div>`;
     if (!subs) return cab;
-    return `<details class="mk-subs"><summary>${cab}</summary><div class="mk-sublist">${subs.map((sk) => `<div class="mk-row mk-sub"><label><input type="checkbox" data-mk-sub="${esc(sk)}"><b>${esc(subLabel.get(sk))}</b></label><small class="mk-n" data-n="${esc(sk)}"></small><button type="button" class="mk-solo" data-solo="${esc(sk)}" title="Mostrar só este">só</button></div>`).join('')}</div></details>`;
+    return `<details class="mk-subs"><summary>${cab}</summary><div class="mk-sublist">${subs.map((sk) => `<div class="mk-row mk-sub"><label><input type="checkbox" data-mk-sub="${esc(sk)}"><b>${esc(subLabel.get(sk))}</b></label><small class="mk-n" data-n="${esc(sk)}"></small><button type="button" class="mk-solo" data-solo="${esc(sk)}" title="Mostrar só este">só</button><button type="button" class="mk-rota" data-rota="${esc(sk)}" title="Adicionar à rota" aria-label="Adicionar ${esc(subLabel.get(sk))} à rota">${ROTA_MINI}</button></div>`).join('')}</div></details>`;
   };
   const box = document.createElement('div');
   box.className = 'map-kinds mk-jean';
@@ -105,7 +107,7 @@
       <div class="mk-presets"><b>Meus filtros</b><span data-presets></span><button type="button" data-preset-salvar>+ Salvar o filtro atual</button></div>
     </div>
     <input type="search" class="mk-busca" placeholder="Procurar categoria (ex.: flamingo, Ratface, ônibus)" aria-label="Procurar categoria">
-    <p class="map-kinds-note">Toque no nome do grupo para abrir. “só” mostra só aquele tipo. O número é concluídos/total. A busca e a categoria escolhida acima mostram tudo, mesmo o que estiver desmarcado.</p>` +
+    <p class="map-kinds-note">Toque no nome do grupo para abrir. “só” mostra só aquele tipo, e o ícone de rota põe o tipo na Rota. O número é concluídos/total. A busca e a categoria escolhida acima mostram tudo, mesmo o que estiver desmarcado.</p>` +
     SECOES.filter((s) => s[2].length).map(([id, nome, ks], i) => `<details class="map-kinds-group mk-sec" data-sec="${id}"${i === 0 ? ' open' : ''}><summary><label><input type="checkbox" data-mk-group="${id}"> ${esc(nome)}</label><small class="mk-n" data-n="sec:${id}"></small></summary>
       <div class="mk-list">${ks.map(linhaKind).join('')}</div></details>`).join('');
   document.getElementById('mapFilters').append(box);
@@ -117,10 +119,17 @@
     const hidden = mapHiddenKinds();
     const found = new Set(mapProgress.found);
     const nums = new Map();
-    const add = (k, p) => { const v = nums.get(k) || [0, 0]; v[1]++; if (pointDone(p, found)) v[0]++; nums.set(k, v); };
-    for (const p of pins) { add(p.kind, p); if (p.subKey) add(p.subKey, p); }
-    for (const [id, ks] of secKinds) { const v = [0, 0]; for (const k of ks) { const x = nums.get(k) || [0, 0]; v[0] += x[0]; v[1] += x[1]; } nums.set('sec:' + id, v); }
-    box.querySelectorAll('[data-n]').forEach((el) => { const v = nums.get(el.dataset.n) || [0, 0]; el.textContent = `${v[0].toLocaleString('pt-BR')}/${v[1].toLocaleString('pt-BR')}`; el.classList.toggle('mk-cheio', v[1] > 0 && v[0] === v[1]); });
+    // [feitos, total, lugares fixos]: lugar fixo (loja, serviço…) não tem o que concluir, então não entra na conta
+    const add = (k, p, loc) => { const v = nums.get(k) || [0, 0, 0]; v[1]++; if (loc) v[2]++; else if (pointDone(p, found)) v[0]++; nums.set(k, v); };
+    for (const p of pins) { const loc = typeof pointMark === 'function' && pointMark(p) === 'local'; add(p.kind, p, loc); if (p.subKey) add(p.subKey, p, loc); }
+    for (const [id, ks] of secKinds) { const v = [0, 0, 0]; for (const k of ks) { const x = nums.get(k) || [0, 0, 0]; v[0] += x[0]; v[1] += x[1]; v[2] += x[2]; } nums.set('sec:' + id, v); }
+    box.querySelectorAll('[data-n]').forEach((el) => {
+      const v = nums.get(el.dataset.n) || [0, 0, 0], marc = v[1] - v[2];
+      // Só lugares fixos: mostra quantos existem. Com coisas a concluir: feitos/total dessas.
+      el.textContent = marc > 0 ? `${v[0].toLocaleString('pt-BR')}/${marc.toLocaleString('pt-BR')}` : v[1].toLocaleString('pt-BR');
+      el.title = marc > 0 ? (v[2] ? `${v[2].toLocaleString('pt-BR')} lugares fixos (lojas e serviços) não entram na conta` : '') : 'Lugares fixos: nada a concluir';
+      el.classList.toggle('mk-cheio', marc > 0 && v[0] === marc);
+    });
     box.querySelectorAll('[data-mk-sub]').forEach((c) => { c.checked = !hidden.has(c.dataset.mkSub) && !hidden.has(c.dataset.mkSub.split('|')[0]); });
     box.querySelectorAll('[data-mk-kind]').forEach((c) => {
       const k = c.dataset.mkKind, subs = subsDe.get(k);
@@ -177,7 +186,20 @@
     if (g) for (const x of secKinds.get(g)) { liga(chavesDo(x), true); if (!ev.target.checked) hidden.add(x); }
     if (k || g || sk) aplicar(hidden);
   });
+  // Rota: rótulo de cada categoria dos filtros (para o painel da rota) e o botão "＋rota" de cada linha
+  window.leonidaRotuloFiltro = (k) => subLabel.get(k) || label(String(k).split('|')[0]);
+  window.leonidaMarcarBotoesRota = () => {
+    const cats = (window.leonidaRota && window.leonidaRota.categorias()) || [];
+    box.querySelectorAll('[data-rota]').forEach((b) => { const on = cats.includes(b.dataset.rota); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Na rota (toque para tirar)' : 'Adicionar à rota'; });
+  };
   box.addEventListener('click', (ev) => {
+    const rb = ev.target.closest('[data-rota]');
+    if (rb) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (window.leonidaRota) window.leonidaRota.alternar(rb.dataset.rota);
+      window.leonidaMarcarBotoesRota();
+      return;
+    }
     const solo = ev.target.closest('[data-solo]');
     if (solo) {
       ev.preventDefault(); ev.stopPropagation();
@@ -278,18 +300,19 @@
   pending.addEventListener('change', () => { ui.hideDone = pending.checked; saveUI(); pintar(); });
   const actions = document.querySelector('#mapSection .map-actions');
   pintar();
-  // Atalho no painel de baixo do mapa (deslize para cima): concluídos e filtros
+  // Painel de baixo do mapa (deslize para cima): os filtros ficam ali mesmo, com "Esconder concluídos" no topo
   const drawerBody = document.querySelector('.v2-drawer-body');
   if (drawerBody) {
     const rapido = document.createElement('div');
     rapido.className = 'v2-map-rapido';
-    rapido.innerHTML = '<label><input type="checkbox" data-rapido-done> Esconder concluídos</label><button type="button" data-rapido-filtros>Filtros do mapa</button>';
+    rapido.innerHTML = '<label><input type="checkbox" data-rapido-done> Esconder concluídos</label><span class="v2-map-rapido-tit">Filtros do mapa</span>';
     const cb = rapido.querySelector('[data-rapido-done]');
     cb.checked = pending.checked;
     cb.addEventListener('change', () => { pending.checked = cb.checked; pending.dispatchEvent(new Event('change', { bubbles: true })); });
     pending.addEventListener('change', () => { cb.checked = pending.checked; });
-    rapido.querySelector('[data-rapido-filtros]').addEventListener('click', () => document.querySelector('.v2-filter-btn')?.click());
     drawerBody.prepend(rapido);
+    const mf = document.getElementById('mapFilters');
+    if (mf) { rapido.after(mf); mf.hidden = false; mf.v2home = drawerBody; mf.classList.add('v3-filtros-gaveta'); }
   }
 
   // Dia ou noite no mapa (como no mapa do Jean Ropke)
@@ -322,7 +345,20 @@
     if (detail.hidden && !busca) drawer.dataset.state = 'peek';
     else if (busca && !was && detail.hidden && drawer.dataset.state === 'peek') drawer.dataset.state = 'half';
   }
+  // Botão "Filtros" do topo: abre o painel de baixo já nos filtros (mesmo com uma busca ou ficha aberta)
+  window.leonidaAbrirFiltrosMapa = () => {
+    if (!drawer) return false;
+    if (!detail.hidden) document.getElementById('pointClose')?.click();
+    drawer.classList.add('v3-ver-filtros');
+    const abre = () => { drawer.dataset.state = 'full'; const body = drawer.querySelector('.v2-drawer-body'); if (body) body.scrollTop = 0; };
+    abre(); setTimeout(abre, 0); // fechar a ficha recolhe o painel logo depois: abre de novo em seguida
+    return true;
+  };
+  const sairDosFiltros = () => drawer && drawer.classList.remove('v3-ver-filtros');
   if (drawer) {
+    q.addEventListener('input', sairDosFiltros);
+    new MutationObserver(() => { if (!detail.hidden) sairDosFiltros(); }).observe(detail, { attributes: true, attributeFilter: ['hidden'] });
+    drawer.querySelector('.v2-drawer-head')?.addEventListener('click', () => { if (drawer.dataset.state === 'peek') sairDosFiltros(); });
     drawer.querySelector('.v2-drawer-head')?.addEventListener('click', (ev) => {
       if (detail.hidden && !q.value.trim()) { ev.stopImmediatePropagation(); drawer.dataset.state = drawer.dataset.state === 'peek' ? 'half' : 'peek'; }
     }, true);

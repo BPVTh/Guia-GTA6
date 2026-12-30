@@ -112,6 +112,19 @@ async def testes():
         await pg.wait_for_timeout(400)
         ok(await pg.evaluate("document.body.classList.contains('v2-view-map')"), 'voltar sai de Configurações')
 
+        # Rota (como a do Jean): flamingos pelas estradas e vias de água
+        print('Rota')
+        await pg.evaluate("setTab('map')")
+        await pg.wait_for_timeout(300)
+        await pg.evaluate("leonidaRota.alternar('flamingo'); leonidaRota.gerar()")
+        try:
+            await pg.wait_for_function("leonidaRota.estado().resultado", timeout=60000)
+            r = await pg.evaluate("(()=>{const r=leonidaRota.estado().resultado;const t=new Set();for(const p of r.pernas)for(const x of p.trechos)t.add(x.tipo);return [r.ordem.length, r.km, [...t]]})()")
+            ok(r[0] >= 20 and r[1] > 5 and 'via' in r[2], f'rota pelas estradas: {r[0]} paradas, {r[1]:.1f} km ({", ".join(r[2])})')
+        except Exception as e:
+            ok(False, f'rota não ficou pronta em 60 s ({str(e)[:80]})')
+        await pg.evaluate("leonidaRota.alternar('flamingo')")
+
         # Sincronizar com o "site" (outro navegador, sem a ponte do app)
         print('Sincronizar app e site')
         codigo = await pg.evaluate('LeonidaSync.gerarCodigo()')

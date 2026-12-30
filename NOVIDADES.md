@@ -1,3 +1,15 @@
+## 1.9.15
+
+- **Filtros direto no painel de baixo do mapa:** deslize o painel para cima e os filtros já estão ali (Esconder concluídos, categoria, região, cada tipo com “só” e o ícone de rota), sem precisar tocar em nada para abrir. O botão “Filtros” do topo continua como atalho: abre o mesmo painel já esticado nos filtros, até com uma busca ou ficha aberta.
+- **Rota (como a do mapa do Jean Ropke):** novo botão de rota nos controles do mapa. Escolha as categorias (pelo ícone de rota em cada linha dos Filtros, ou pelo “＋ Rota” na ficha de um ponto) e toque em **Gerar rota**: o guia monta o caminho mais curto pelo que falta e desenha no mapa, com as paradas numeradas e a distância total.
+- **Pelas estradas e pela água:** a rota segue a rede de estradas e de vias aquáticas do próprio jogo (troca de carro para barco nas marinas e balsas), ou, se preferir, liga as paradas em linha reta. Trechos tracejados são acesso a pé ou fora da via. Funciona sem internet.
+- **Ponto inicial e tamanho:** comece pelo centro do mapa, pela primeira parada ou por um ponto que você toca no mapa, e escolha quantas paradas por vez (25, 50, 100, 200 ou todas).
+- **A rota segue com você:** depois de gerar, o painel vira uma barrinha no topo com a próxima parada; toque nela para ir até lá. Ao marcar a parada como concluída, a rota se liga de novo a partir dali. “Só as paradas no mapa” esconde o resto.
+- **Veículo: achou um, achou o modelo:** quando o mesmo modelo aparece em vários lugares do mapa (ex.: Dinka Enduro em 2 lugares, Del Perro Scorcher em 5), marcar em qualquer um vale para todos, e todos somem do mapa quando “Esconder concluídos” está ligado. Desmarcar em qualquer um desmarca todos. A ficha do ponto avisa: “Este modelo aparece em N lugares do mapa”. Modelos diferentes continuam separados (o Dinka Enduro de 1972 é outro carro).
+- **Lojas de roupa sem “Marcar concluído”:** 45 pontos de roupa são lojas ou lugares onde se compra (ex.: Coastal Auto Care, Equipamento de mergulho) e viraram lugar fixo. As 23 peças únicas achadas no mundo (Óculos de Raul, Boné de Donnie, Aviator de Donnie…) continuam marcáveis.
+- **Como no mapa do Jean Ropke, local não se conclui:** também viraram lugar fixo (quando não têm ficha na Lista) fliperamas, concessionárias, encontros de carros, lojas de roupa esportiva e de lembranças, colete, minigolfe, os pontos do Portal de Vice City, pontos de pesca e áreas de caça sem ficha, e as armas comuns largadas pelo mapa (que reaparecem). Ficaram marcáveis, como antes, os veículos, os easter eggs e os cofres: são coisas que se fazem uma vez.
+- **Contagem dos filtros mais honesta:** grupo só de lugares fixos mostra quantos existem (ex.: “56”), sem “0/56”. Grupo misto conta só o que dá para concluir (roupas: “0/23”).
+
 ## 1.9.14
 
 - **Sincronizar app e site:** no menu ⋮ → Configurações há o novo quadro “Sincronizar app e site”. **Enviar meu progresso** gera uma mensagem com um código (um progresso grande, com 17 mil marcações, cabe numa mensagem de WhatsApp). **Receber progresso** mostra antes o que vai mudar (quantas marcações novas, quantas desmarcadas) e só junta quando você confirma.

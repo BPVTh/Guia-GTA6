@@ -207,10 +207,27 @@ function pointMark(point) {
   try { return window.leonidaMarcaPonto ? window.leonidaMarcaPonto(point) : ''; } catch { return ''; }
 }
 
+// Veículos: o mesmo modelo aparece em vários lugares do mapa. Achou um, achou o modelo: todos contam como feitos.
+let modelosVeiculo = null;
+const nomeModelo = (p) => String(p.nameOrig || p.name || '').trim().toLowerCase();
+function mesmoModelo(point) {
+  if (!point || point.kind !== 'vehicle' || !cartography) return null;
+  if (!modelosVeiculo) {
+    modelosVeiculo = new Map();
+    for (const p of cartography.pins) if (p.kind === 'vehicle') { const k = nomeModelo(p); if (!modelosVeiculo.has(k)) modelosVeiculo.set(k, []); modelosVeiculo.get(k).push(p); }
+  }
+  const l = modelosVeiculo.get(nomeModelo(point));
+  return l && l.length > 1 ? l : null;
+}
+window.leonidaMesmoModelo = mesmoModelo;
+function pontoFeito(p, found) {
+  const entry = guideByPin.get(p.id);
+  return found.has(p.id) || Boolean(entry && isDone(entry));
+}
 function pointDone(point, found) {
   if (pointMark(point) === 'local') return false;
-  const entry = guideByPin.get(point.id);
-  return found.has(point.id) || Boolean(entry && isDone(entry));
+  const grupo = mesmoModelo(point);
+  return grupo ? grupo.some((p) => pontoFeito(p, found)) : pontoFeito(point, found);
 }
 
 function saveMapProgress() {
@@ -379,7 +396,9 @@ function showPoint(point) {
   const photo = pointPhoto(point, entry);
   const facts = entry ? Object.entries(entry.facts || {}).filter(([k]) => !/^Onde|^Local/i.test(k)) : [];
   const row = (label, value) => value ? `<div class="pd-row"><span class="label">${esc(label)}</span><p>${esc(value)}</p></div>` : '';
-  const actions = `<div class="pd-actions">` +
+  const grupoModelo = mesmoModelo(point);
+  const avisoModelo = grupoModelo ? `<p class="pd-modelo">🚗 Este modelo aparece em ${grupoModelo.length} lugares do mapa. ${found ? 'Você já achou um: todos contam como feitos.' : 'Achou em qualquer um deles? Marque: todos somem do mapa.'}</p>` : '';
+  const actions = avisoModelo + `<div class="pd-actions">` +
     (completedCounter ? '' : `<button type="button" id="pointFound" class="pd-main">${doneLabel}</button>`) +
     (entry ? `<button type="button" id="pointGuide">Abrir ficha completa</button>` : '') +
     (point.id.startsWith('personal-') ? '<button type="button" id="pointDelete">Remover ponto pessoal</button>' : '') +
@@ -414,7 +433,13 @@ function showPoint(point) {
     clearTimeout($('pointNote').t); $('pointNote').t = setTimeout(saveMapProgress, 400);
   };
   if (!completedCounter) $('pointFound').onclick = $('pointTick').onclick = () => {
-    if (entry && !entry.target) {
+    const grupo = mesmoModelo(point);
+    if (grupo && found) {
+      // Desmarcar o modelo: desmarca todos os lugares onde ele aparece
+      const ids = new Set(grupo.map((p) => p.id));
+      for (const p of grupo) { const e = guideByPin.get(p.id); if (e && !e.target && isDone(e)) setGuideDone(e, false); }
+      mapProgress.found = mapProgress.found.filter((id) => !ids.has(id));
+    } else if (entry && !entry.target) {
       setGuideDone(entry, !found);
       mapProgress.found = mapProgress.found.filter(id => id !== point.id);
     } else {
