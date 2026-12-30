@@ -11,6 +11,21 @@
   const EXTRA_OK = new Set(['pristine', 'perfeito', 'notavel']);
   const blob = p => nt([p.name, p.area, p.description, p.type].join(' '));
   const pinBlob = new Map(PINS.map(p => [p, blob(p)]));
+  // Índice: palavra -> pontos que têm essa palavra no nome (na ordem do mapa). Acha os mesmos pontos
+  // que comparar com todos, só que sem percorrer os 8.500 a cada ficha.
+  const pinPos = new Map(PINS.map((p, i) => [p, i]));
+  const porPalavra = new Map();
+  for (const p of PINS) for (const w of pinWords.get(p)) { let l = porPalavra.get(w); if (!l) porPalavra.set(w, l = []); l.push(p); }
+  const comTodas = (w) => {
+    let menor = null;
+    for (const x of w) { const l = porPalavra.get(x); if (!l) return []; if (!menor || l.length < menor.length) menor = l; }
+    return menor || [];
+  };
+  const comAlguma = (ws) => {
+    const vistos = new Set();
+    for (const x of ws) for (const p of porPalavra.get(x) || []) vistos.add(p);
+    return [...vistos].sort((a, b) => pinPos.get(a) - pinPos.get(b));
+  };
 
   const typeIs = (...t) => p => t.includes(p.type) || t.includes(p.kind);
   const ANIMAL = typeIs('hunting', 'Hunting');
@@ -78,14 +93,14 @@
       const w = words(n.replace(/\(.*?\)/g, ' '));
       if (!w.length) continue;
       const ws = new Set(w);
-      const hit = PINS.filter(p => { const s = pinWords.get(p); return w.every(x => s.has(x)) && [...s].every(x => ws.has(x) || EXTRA_OK.has(x) || /^\d+$/.test(x)); });
+      const hit = comTodas(w).filter(p => { const s = pinWords.get(p); return w.every(x => s.has(x)) && [...s].every(x => ws.has(x) || EXTRA_OK.has(x) || /^\d+$/.test(x)); });
       if (hit.length && hit.length <= 40) return hit;
     }
     // o nome do ponto é parte do nome da ficha (ex.: "Hotspot - Spanish Mackerel" e "Atlantic Spanish Mackerel")
     for (const n of names) {
       const ws = new Set(words(n.replace(/\(.*?\)/g, ' ')));
       if (ws.size < 2) continue;
-      const hit = PINS.filter(p => { const s = pinWords.get(p); return s.size >= 2 && [...s].every(x => ws.has(x)); });
+      const hit = comAlguma(ws).filter(p => { const s = pinWords.get(p); return s.size >= 2 && [...s].every(x => ws.has(x)); });
       if (hit.length && hit.length <= 20) return hit;
     }
     return [];

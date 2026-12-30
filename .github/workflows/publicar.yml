@@ -12,7 +12,24 @@ permissions:
   contents: write
 
 jobs:
+  testes:
+    name: Testes (o guia abre e funciona)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar o navegador de teste
+        run: |
+          pip install --quiet playwright
+          if command -v google-chrome >/dev/null; then echo "CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - name: Rodar os testes
+        run: python ferramentas/testes.py
+
   apk:
+    name: Gerar e publicar o APK
+    needs: testes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -88,7 +88,7 @@
   function localize(text) {
     if (typeof text !== 'string' || !text) return text;
     let t = text;
-    for (const [a, b] of G.TEXT_FIX) t = t.split(a).join(b);
+    for (const [a, b] of G.TEXT_FIX) if (t.includes(a)) t = t.split(a).join(b);
     if (missionRe) t = t.replace(missionRe, (m, en) => { const pt = missionMap.get(en.replace(/[’']/g, "'")); return pt ? `“${pt}”` : m; });
     return t;
   }
@@ -525,7 +525,7 @@
     .replace(' As quantidades abaixo representam o catálogo da fonte na data da consulta.', '')
     .replace(/<div class="intro"><strong>As seis grandes regiões<\/strong>[\s\S]*$/, '');
   renderSources = function () {
-    const ver = (() => { try { return window.LeonidaAtualizador?.appVersion?.() || ''; } catch { return ''; } })();
+    const ver = (() => { try { return window.LeonidaAtualizador?.appVersion?.() || window.LEONIDA_VERSAO || ''; } catch { return window.LEONIDA_VERSAO || ''; } })();
     const hosts = new Map();
     for (const x of Object.values(DATA.sources || {})) {
       let h = '';
@@ -539,7 +539,7 @@
     const sec = (title, body, open = false) => `<details class="v2-about"${open ? ' open' : ''}><summary>${title}</summary><div class="v2-about-body">${body}</div></details>`;
     $('sources').innerHTML = `<div class="v2-about-card">
         <img src="launcher.png" alt="" class="v2-about-logo">
-        <div><h2>Guia de Leonida</h2><p class="v2-about-ver">${ver ? `Versão ${esc(ver)}` : 'Versão do navegador (teste)'}</p><p class="v2-muted">Dados revisados em ${esc(fmtDate(DATA.updated))}</p></div>
+        <div><h2>Guia de Leonida</h2><p class="v2-about-ver">${ver ? `Versão ${esc(ver)}${window.LeonidaAtualizador ? '' : ' · site'}` : 'Versão web (site)'}</p><p class="v2-muted">Dados revisados em ${esc(fmtDate(DATA.updated))}</p></div>
         <div id="v2VerSlot" class="v2-verslot"></div>
       </div>
       ${sec('Sobre o app', `<p>Guia para completar GTA VI: checklist, mapa, roteiro dos capítulos, contatos e coleções. Tudo funciona sem internet, inclusive o seu progresso. Nada aqui abre outro site ou aplicativo; só a procura por atualização usa a internet, e só quando ela existe.</p><p>Criado por Henri “BPVTh” Adso.</p>`, true)}

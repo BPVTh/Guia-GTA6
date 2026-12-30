@@ -748,3 +748,73 @@ body.v2 .voice-search:focus-within .voice-search-button { display: grid; }
 .v3-so-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v3-so-chip button { min-height: 28px; width: 28px; padding: 0; border-radius: 50%; border: 0; background: rgba(0,0,0,.25); color: #fff; }
 .v3-so-chip[hidden] { display: none; }
+
+/* Sincronizar app e site */
+.v3-sync-body { display: grid; gap: 10px; padding: 4px 2px 6px; }
+.v3-sync-body p { margin: 0; line-height: 1.45; }
+.v3-sync-intro, .v3-sync-dica, .v3-sync-mini { color: var(--muted); font-size: .86rem; }
+.v3-sync-ultima { font-size: .85rem; color: var(--cyan); }
+.v3-sync-passos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.v3-sync-passo { display: grid; gap: 6px; align-content: start; padding: 10px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
+.v3-sync-passo b { font-size: .78rem; color: var(--muted); font-weight: 650; }
+.v3-sync-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 0; background: var(--sunset); color: #1b0f2e; font-weight: 750; text-decoration: none; text-align: center; }
+body.v2 .v3-sync-btn { background: var(--sunset); color: #1b0f2e; }
+body.v2 .v3-sync-btn.v3-sync-sec, .v3-sync-btn.v3-sync-sec { background: var(--s2, #22304a); color: var(--text); border: 1px solid var(--line); }
+.v3-sync-caixa { display: grid; gap: 10px; padding: 12px; border-radius: 14px; background: rgba(95,227,216,.06); border: 1px solid rgba(95,227,216,.25); }
+.v3-sync-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.v3-sync-acoes .v3-sync-btn { flex: 1 1 140px; }
+.v3-sync-codigo { width: 100%; font: .78rem/1.35 ui-monospace, monospace; word-break: break-all; padding: 8px; border-radius: 10px; background: rgba(0,0,0,.25); color: var(--text); border: 1px solid var(--line); resize: vertical; }
+.v3-sync-resumo { display: grid; gap: 8px; }
+.v3-sync-resumo ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.v3-sync-ok { color: var(--cyan); font-weight: 650; }
+.v3-sync-erro { color: var(--danger, #ffaca5); }
+.v3-sync-alerta { color: var(--gold); font-size: .85rem; }
+.v3-sync-app { display: grid; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.v3-sync-nome summary { font-size: .85rem; color: var(--muted); cursor: pointer; }
+.v3-sync-nome label { display: grid; gap: 6px; margin-top: 8px; font-size: .85rem; color: var(--muted); }
+.v3-sync-nome input { min-height: 40px; padding: 6px 10px; border-radius: 10px; }
+@media (max-width: 420px) { .v3-sync-passos { grid-template-columns: 1fr; } }
+
+/* ⚙ Configurações e Sobre o guia */
+body.v2 #v3config .guide-settings { display: grid; gap: 12px; margin: 12px 0 8px; }
+body.v2.v2-view-config .v2-about-card { display: grid; }
+body.v2 .v3-config .v2-about-card { margin-top: 4px; }
+body.v2 .v3-gear.ativo { color: var(--pink); }
+body.v2 .v3-cfg-head { margin: 14px 0 10px; }
+body.v2 .v3-cfg-head h2 { margin: 0; }
+body.v2 .v3-cfg-head p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+.v3-cfg-grupo { margin-top: 12px; padding: 14px 16px; border-radius: 16px; background: var(--s1); }
+.v3-cfg-grupo h3 { margin: 0 0 6px; font-size: 1rem; }
+.v3-cfg-mini { margin: 0 0 10px; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+body.v2 .v3-cfg-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+body.v2 .v3-cfg-aparelho label { display: grid; gap: 6px; margin-top: 10px; font-size: .86rem; color: var(--muted); }
+body.v2 .v3-cfg-aparelho input { min-height: 42px; padding: 6px 10px; border-radius: 10px; }
+.v3-passo-a-passo { display: grid; gap: 8px; padding: 12px; border-radius: 14px; background: rgba(255,255,255,.035); border: 1px solid var(--line); }
+.v3-passo-a-passo p { margin: 0; line-height: 1.45; font-size: .88rem; }
+.v3-pap-tit { font-weight: 750; color: var(--gold); font-size: .8rem !important; letter-spacing: .06em; text-transform: uppercase; }
+.v3-passo-a-passo ol { margin: 0; padding-left: 22px; display: grid; gap: 7px; font-size: .9rem; line-height: 1.45; }
+.v3-passo-a-passo li::marker { color: var(--pink); font-weight: 800; }
+.v3-pap-obs { color: var(--muted); font-size: .82rem !important; }
+.v3-pap-abas { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+body.v2 .v3-pap-abas button { flex: 0 0 auto; min-height: 36px; padding: 6px 12px; border-radius: 999px; font-size: .8rem; background: var(--s2); color: var(--muted); border: 1px solid var(--line); }
+body.v2 .v3-pap-abas button[aria-selected="true"] { background: var(--pink); color: #1b0f2e; border-color: transparent; font-weight: 750; }
+.v3-backup-passos { margin: 6px 0 10px; }
+body.v2 .v3-como-usar { display: none; margin: 12px 0 0; }
+body.v2.v2-view-sources .v3-como-usar { display: block; }
+body.v2 .v3-link-cfg { display: inline; min-height: 0; padding: 0; background: none; border: 0; color: var(--pink); font: inherit; font-weight: 650; text-decoration: underline; }
+body.v2 #cfgProgresso { margin-top: 0; }
+body.v2 #cfgProgresso .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 10px; }
+body.v2 #cfgProgresso .metric[hidden] { display: none; }
+body.v2 #cfgProgresso .metric strong { font-size: 1.25rem; font-weight: 800; }
+body.v2 #cfgProgresso .metric strong span, body.v2 #cfgProgresso .metric strong small { font-size: .8rem; color: var(--muted); font-weight: 600; }
+body.v2 #cfgProgresso .metric strong span#stageDone { font-size: 1.25rem; color: var(--text); font-weight: 800; }
+body.v2 #cfgProgresso .metric > span { display: block; font-size: .76rem; color: var(--muted); margin-top: 2px; }
+.v3-menu .v3-menu-sep { height: 1px; margin: 6px 10px; background: var(--line, rgba(255,255,255,.1)); }
+/* Lembrete de backup */
+.v3-lembrete { display: grid; gap: 10px; margin: 0 0 12px; padding: 14px; border-radius: 16px; background: rgba(255,207,90,.08); border: 1px solid rgba(255,207,90,.35); }
+.v3-lembrete[hidden] { display: none; }
+.v3-lembrete p { margin: 0; font-size: .88rem; line-height: 1.45; }
+.v3-lembrete b { color: var(--gold); }
+#v2More.v3-ponto, .v3-menu .v3-ponto { position: relative; }
+#v2More.v3-ponto::after, .v3-menu button.v3-ponto::after { content: ''; position: absolute; top: 8px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 2px var(--bg, #120a24); }
+.v3-menu button.v3-ponto::after { top: 50%; right: 14px; transform: translateY(-50%); }

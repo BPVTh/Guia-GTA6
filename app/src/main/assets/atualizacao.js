@@ -120,7 +120,7 @@
     if (slot) {
       const box = document.createElement('div');
       box.className = 'lu-sobre lu-slot';
-      box.innerHTML = temAtualizador ? '<button type="button">Procurar atualização</button><p>Com internet, o app também confere sozinho e avisa quando sai versão nova.</p>' : '<p>Esta instalação não tem o atualizador.</p>';
+      box.innerHTML = temAtualizador ? '<button type="button">Procurar atualização</button><p>Com internet, o app também confere sozinho e avisa quando sai versão nova.</p>' : '<p>No site, a versão nova entra sozinha: é só recarregar a página.</p>';
       const bt = box.querySelector('button');
       if (bt) bt.onclick = () => { manual = true; nativo.checkUpdate(true); };
       slot.append(box);

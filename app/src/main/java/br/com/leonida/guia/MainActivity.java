@@ -1,10 +1,14 @@
 package br.com.leonida.guia;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
 import android.webkit.JavascriptInterface;
@@ -50,6 +54,7 @@ public final class MainActivity extends Activity {
     private boolean leituraAberta;
     private String vozPendente;
     private String exportPendente;
+    private String syncPendente;
     private ValueCallback<Uri[]> importCallback;
     private Atualizador atualizador;
 
@@ -111,6 +116,7 @@ public final class MainActivity extends Activity {
                 if (INICIO.equals(url)) {
                     guiaPronto = true;
                     entregarVoz();
+                    entregarSync();
                     atualizador.conferirSozinho();
                 }
             }
@@ -135,7 +141,40 @@ public final class MainActivity extends Activity {
         });
 
         setContentView(guia);
+        guardarSync(getIntent());
         guia.loadUrl(INICIO);
+    }
+
+    /* ---------- Progresso que chega de fora (mensagem compartilhada ou link "Abrir no app") ---------- */
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        guardarSync(intent);
+        entregarSync();
+    }
+
+    private void guardarSync(Intent i) {
+        if (i == null) return;
+        String t = null;
+        if (Intent.ACTION_SEND.equals(i.getAction())) {
+            CharSequence c = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
+            if (c != null) t = c.toString();
+        } else if (Intent.ACTION_VIEW.equals(i.getAction())) {
+            t = i.getStringExtra("codigo");
+            if (t == null && i.getData() != null) t = i.getData().toString();
+        }
+        if (t != null && t.contains("LEO1.") && t.length() <= 2_000_000) syncPendente = t;
+        else if (Intent.ACTION_SEND.equals(i.getAction()))
+            Toast.makeText(this, "Essa mensagem não tem um código do Guia de Leonida.", Toast.LENGTH_LONG).show();
+    }
+
+    private void entregarSync() {
+        if (guiaPronto && guia != null && syncPendente != null) {
+            guia.evaluateJavascript("window.leonidaReceberSync && window.leonidaReceberSync(" + JSONObject.quote(syncPendente) + ")", null);
+            syncPendente = null;
+        }
     }
 
     private static boolean ehDoGuia(Uri uri) {
@@ -302,6 +341,52 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public void lerTelas() {
             runOnUiThread(MainActivity.this::abrirFotos);
+        }
+
+        /** Abre o "Compartilhar" do Android com a mensagem de sincronização (WhatsApp, e-mail…). */
+        @JavascriptInterface
+        public void compartilhar(final String texto) {
+            if (texto == null || texto.isEmpty()) return;
+            runOnUiThread(() -> {
+                if (texto.length() > 400_000) {
+                    Toast.makeText(MainActivity.this, "O código ficou grande demais para compartilhar. Use Exportar progresso.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain");
+                i.putExtra(Intent.EXTRA_SUBJECT, "Progresso do Guia de Leonida");
+                i.putExtra(Intent.EXTRA_TEXT, texto);
+                try {
+                    startActivity(Intent.createChooser(i, "Enviar progresso"));
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(MainActivity.this, "Nenhum app para compartilhar.", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        /** Copia texto para a área de transferência. */
+        @JavascriptInterface
+        public void copiar(final String texto) {
+            if (texto == null) return;
+            runOnUiThread(() -> {
+                ClipboardManager cb = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cb == null) return;
+                cb.setPrimaryClip(ClipData.newPlainText("Progresso do Guia de Leonida", texto));
+                if (Build.VERSION.SDK_INT < 33) Toast.makeText(MainActivity.this, "Copiado.", Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        /** Lê o que está na área de transferência e entrega para a página. */
+        @JavascriptInterface
+        public void colar() {
+            runOnUiThread(() -> {
+                String t = "";
+                ClipboardManager cb = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cb != null && cb.hasPrimaryClip() && cb.getPrimaryClip() != null && cb.getPrimaryClip().getItemCount() > 0) {
+                    CharSequence c = cb.getPrimaryClip().getItemAt(0).coerceToText(MainActivity.this);
+                    if (c != null) t = c.toString();
+                }
+                guia.evaluateJavascript("window.leonidaColou && window.leonidaColou(" + JSONObject.quote(t) + ")", null);
+            });
         }
 
         /** Mantido por compatibilidade: o guia agora é todo offline e não abre site nenhum. */

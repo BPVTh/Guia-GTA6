@@ -125,19 +125,36 @@
   }
   window.leonidaTraduzirNome = traduzir;
   const ws = (x) => new Set((String(x || '').toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => !['the', 'a', 'of', 'in', 'on', 'and', 'to', 'with', 'at', 'for', 'your', 'an', 'by'].includes(w)));
-  const evEntries = DATA.entries.filter((e) => e.cat === 'Eventos aleatórios').map((e) => [e, ws(`${e.nameEN || ''} ${e.searchAlias || ''}`)]);
-  for (const p of PINS) {
-    if (p.kind !== 'event' || guideByPin.get(p.id) || (window.LEONIDA_EVENTOS_PT || {})[p.name]) continue;
-    const pw = ws(p.name); if (!pw.size) continue;
-    let best = null, bs = 0;
-    for (const [e, ew] of evEntries) { let n = 0; for (const w of pw) if (ew.has(w)) n++; const sc = n / pw.size; if (sc > bs) { bs = sc; best = e; } }
-    if (best && bs >= 0.6) fromEntries.set(nk(p.name), best.title);
+  // Eventos do mapa sem ficha ligada: o nome vem da ficha de evento mais parecida
+  let eventosLigados = false;
+  function ligarEventos() {
+    if (eventosLigados) return;
+    eventosLigados = true;
+    const evEntries = DATA.entries.filter((e) => e.cat === 'Eventos aleatórios').map((e) => [e, ws(`${e.nameEN || ''} ${e.searchAlias || ''}`)]);
+    for (const p of PINS) {
+      if (p.kind !== 'event' || guideByPin.get(p.id) || (window.LEONIDA_EVENTOS_PT || {})[p.name]) continue;
+      const pw = ws(p.name); if (!pw.size) continue;
+      let best = null, bs = 0;
+      for (const [e, ew] of evEntries) { let n = 0; for (const w of pw) if (ew.has(w)) n++; const sc = n / pw.size; if (sc > bs) { bs = sc; best = e; } }
+      if (best && bs >= 0.6) fromEntries.set(nk(p.name), best.title);
+    }
   }
+  /* Memória pronta (pronto.js): nome original -> nome em português, já calculado pela ferramenta
+     ferramentas/gerar-pronto.py. Nome que não estiver nela é traduzido aqui, como antes. */
+  const semPronto = /[?&]semPronto\b/.test(location.search);
+  const PRONTO = (!semPronto && window.LEONIDA_PRONTO && window.LEONIDA_PRONTO.nomes) || null;
+  const temPronto = (n) => PRONTO && Object.prototype.hasOwnProperty.call(PRONTO, n);
+  const calculados = semPronto ? (window.__leonidaNomesCalculados = {}) : null;
+  const usarNome = (p, pt) => { if (pt && pt !== p.name) { p.namePT = pt; p.searchText = (p.searchText || '') + ' ' + norm(pt); } };
   for (const p of PINS) {
     if (p.nameOrig === undefined) p.nameOrig = p.name;
+    if (temPronto(p.name)) { usarNome(p, PRONTO[p.name]); continue; }
+    ligarEventos();
     const pt = traduzir(p.name);
-    if (pt && pt !== p.name) { p.namePT = pt; p.searchText = (p.searchText || '') + ' ' + norm(pt); }
+    if (calculados) calculados[p.name] = pt && pt !== p.name ? pt : '';
+    usarNome(p, pt);
   }
+  window.leonidaTraduzirNome = (nome) => { if (temPronto(nome)) return PRONTO[nome] || nome; ligarEventos(); return traduzir(nome); };
   const prevLabel = pointLabel;
   window.pointLabel = pointLabel = function (p) {
     const e = guideByPin.get(p.id);

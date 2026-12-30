@@ -19,7 +19,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  testes:
+    name: Testes (o guia abre e funciona)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar o navegador de teste
+        run: |
+          pip install --quiet playwright
+          if command -v google-chrome >/dev/null; then echo "CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"; else python -m playwright install --with-deps chromium; fi
+      - name: Rodar os testes
+        run: python ferramentas/testes.py
+
   site:
+    needs: testes
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -31,6 +47,9 @@ jobs:
           mkdir -p _site
           cp -r app/src/main/assets/. _site/
           touch _site/.nojekyll
+          # O site mostra a mesma versão do app (vem do gradle.properties)
+          V=$(grep '^versaoNome=' gradle.properties | cut -d= -f2 | tr -cd '0-9.')
+          sed -i "s#</head>#<script>window.LEONIDA_VERSAO='$V';</script></head>#" _site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
