@@ -1127,7 +1127,7 @@
         all += list.length; allDone += done;
         const key = `${r.n}-${i}`;
         const complete = list.length && done === list.length;
-        const rows = list.map((e) => `<button type="button" class="v2-row" data-v2-entry="${e.id}"><span class="v2-check ${isDone(e) ? 'on' : ''}" aria-hidden="true">${isDone(e) ? '✓' : ''}</span><span class="v2-row-text"><b>${esc(e.title)}</b><small>${esc(e.alert || (e.kind === 'história' ? 'Missão da história' + (e.where ? ' · ' + e.where : '') : e.unlock) || e.where || e.cat)}</small></span>${svg(ICON.chevron)}</button>`).join('');
+        const rows = list.map((e) => `<div class="v2-rrow${isDone(e) ? ' done' : ''}"><button type="button" class="v2-rtick v2-check ${isDone(e) ? 'on' : ''}" data-route-toggle="${e.id}" aria-pressed="${isDone(e)}" aria-label="${isDone(e) ? 'Desmarcar' : 'Marcar como feito'}: ${esc(e.title)}">${isDone(e) ? '✓' : ''}</button><button type="button" class="v2-row" data-v2-entry="${e.id}"><span class="v2-row-text"><b>${esc(e.title)}</b><small>${esc(e.alert || (e.kind === 'história' ? 'Missão da história' + (e.where ? ' · ' + e.where : '') : e.unlock) || e.where || e.cat)}</small></span>${svg(ICON.chevron)}</button></div>`).join('');
         const cats = (st.cats || []).map((c) => displayCat(c)).filter((c) => catCount.has(c)).map((c) => `<button type="button" class="v2-chip" data-v2-coll="${esc(c)}">Ver todas: ${esc(c)}</button>`).join('');
         return `<details class="v2-rstep ${complete ? 'done' : ''}" data-key="${key}" ${openRouteSteps.has(key) ? 'open' : ''}>
           <summary><span class="v2-rnum">${complete ? '✓' : i + 1}</span><span class="v2-rtext">${esc(st.t)}</span>${list.length ? `<span class="v2-rcount">${done}/${list.length}</span>` : ''}</summary>
@@ -1150,6 +1150,19 @@
 `;
   }
   $('route').addEventListener('click', (ev) => {
+    // Caixinha do passo: marca/desmarca ali mesmo, sem abrir a ficha
+    const tk = ev.target.closest('[data-route-toggle]');
+    if (tk) {
+      ev.preventDefault(); ev.stopPropagation();
+      const e = byId.get(tk.dataset.routeToggle);
+      if (!e) return;
+      const y = window.scrollY;
+      if (e.target > 0) { state[e.id] = { ...state[e.id], count: isDone(e) ? 0 : e.target }; save(); }
+      else setGuideDone(e, !isDone(e));
+      drawRoute();
+      window.scrollTo(0, y);
+      return;
+    }
     const b = ev.target.closest('[data-route-all]');
     if (!b) return;
     const abrir = b.dataset.routeAll === '1';

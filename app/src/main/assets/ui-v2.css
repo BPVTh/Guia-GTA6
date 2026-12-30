@@ -653,3 +653,9 @@ body.v2 .v2-rtools button { flex: 1; min-height: 40px; font-size: .84rem; }
 .v3-naoperca{margin:10px 0}.v3-naoperca ul{margin:6px 0 0 18px;padding:0}
 .v3-semperda{margin:10px 0;font-size:.92em;opacity:.85}
 .v3-missao-passos{margin:8px 0}.v3-missao-passos>summary{cursor:pointer;font-weight:600;padding:6px 0}
+body.v2 .v2-rrow { display: flex; align-items: center; gap: 2px; padding-left: 8px; border-bottom: 1px solid var(--line); }
+body.v2 .v2-rrow:last-child { border-bottom: 0; }
+body.v2 .v2-rrow > .v2-row { flex: 1; min-width: 0; border-bottom: 0; padding-left: 8px; }
+body.v2 .v2-rtick { width: 32px; height: 32px; border-radius: 8px; cursor: pointer; background: transparent; color: inherit; padding: 0; font-size: .95rem; }
+body.v2 .v2-rtick.on { background: var(--ok); border-color: var(--ok); color: #0f2b29; }
+body.v2 .v2-rrow.done .v2-row-text b { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(255,255,255,.3); }

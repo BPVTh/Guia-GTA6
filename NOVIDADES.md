@@ -1,3 +1,7 @@
+## 1.9.9
+
+- **Marcar direto no Roteiro:** nos passos de cada capítulo, a caixinha ao lado de cada ficha agora marca e desmarca ali mesmo, com um toque, sem abrir a ficha. O passo continua aberto e a contagem (ex.: 1/3) muda na hora. Tocar no nome continua abrindo a ficha completa.
+
 ## 1.9.8
 
 - **Easter eggs com passo a passo de verdade:** os 107 segredos e easter eggs agora dizem onde ir, o que fazer e em que ordem, sem “passo 1, passo 2” genérico. Exemplos:
