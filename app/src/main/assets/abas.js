@@ -174,9 +174,30 @@
     const aberto = openSet.has(key);
     return `<details class="v3-group ${cls}" data-key="${esc(key)}" data-ids="${lista.map((e) => e.id).join(',')}"${aberto ? ' open' : ''}>
       <summary><span class="v3-gt"><b>${esc(titulo)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="v3-n">${fmt(n)}/${fmt(lista.length)}</span></summary>
-      <div class="v3-gbody" data-render="${esc(key)}">${aberto ? render() : ''}</div></details>`;
+      <div class="v3-gbody" data-render="${esc(key)}">${aberto ? (key.startsWith('lista:tipo:') && !key.includes(':c:') && !key.includes(':n:') ? botaoMapa(key, titulo) : '') + render() : ''}</div></details>`;
   }
   const renders = new Map();
+  // “Ver no mapa”: abre o mapa mostrando só os pontos das fichas deste grupo
+  const botaoMapa = (key, titulo) => `<button type="button" class="v3-vermapa" data-v3-vermapa="${esc(key)}" data-titulo="${esc(titulo)}">🗺 Ver no mapa</button>`;
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-v3-vermapa]');
+    if (!b) return;
+    ev.preventDefault();
+    const det = b.closest('details');
+    const ids = (det?.dataset.ids || '').split(',').filter(Boolean);
+    const pts = new Set();
+    for (const id of ids) {
+      const e = byId.get(id);
+      if (!e || e.noMap) continue;
+      let r = null;
+      try { r = window.leonidaResolvePins ? window.leonidaResolvePins(e) : null; } catch (_) { r = null; }
+      const lista = r && r.exact ? r.pins : (typeof pinByGuide !== 'undefined' && pinByGuide.get(e.id) ? [pinByGuide.get(e.id)] : []);
+      for (const p of lista) pts.add(p.id);
+    }
+    if (!pts.size) { alert('Estas fichas não têm ponto fixo no mapa.'); return; }
+    setTab('map');
+    setTimeout(() => window.leonidaMapaSoIds && window.leonidaMapaSoIds([...pts], b.dataset.titulo || 'Grupo da Lista'), 60);
+  });
   document.addEventListener('toggle', (ev) => {
     const d = ev.target;
     if (d.matches?.('.v3-temag')) {
@@ -189,7 +210,11 @@
     if (!d.matches?.('.v3-group')) return;
     if (!(d.closest('#v3ListaBody') && norm($('v3ListaQ')?.value || ''))) lembrarAberto(d.dataset.key, d.open);
     const body = d.querySelector(':scope > .v3-gbody');
-    if (d.open && !body.childElementCount && renders.has(d.dataset.key)) body.innerHTML = renders.get(d.dataset.key)();
+    if (d.open && !body.childElementCount && renders.has(d.dataset.key)) {
+      const k = d.dataset.key;
+      const topo = k.startsWith('lista:tipo:') && !k.includes(':c:') && !k.includes(':n:') ? botaoMapa(k, d.querySelector(':scope > summary b')?.textContent || '') : '';
+      body.innerHTML = topo + renders.get(k)();
+    }
   }, true);
 
   /* ---------- 2. Lista: atividade → bairro → fichas ---------- */
@@ -219,7 +244,10 @@
     const l = baseLista();
     const n = l.filter(isDone).length;
     const h = telaLista.querySelector('.v3-total');
-    if (h) h.innerHTML = `<div class="v2-bar"><i style="width:${l.length ? 100 * n / l.length : 0}%"></i></div><small>${fmt(n)} de ${fmt(l.length)} concluídas</small>`;
+    const porC = new Map();
+    for (const e of l) { if (!e.county) continue; const v = porC.get(e.county) || [0, 0]; v[1]++; if (isDone(e)) v[0]++; porC.set(e.county, v); }
+    const cond = COUNTY_ORDER.filter((c) => porC.has(c)).map((c) => { const [d, t] = porC.get(c); return `<button type="button" class="v3-cond" data-v3-cond="${esc(c)}"><b>${esc(c.replace(/^Condado de /, ''))}</b><small>${Math.floor(100 * d / t)}% · ${fmt(t - d)} faltam</small><i style="width:${100 * d / t}%"></i></button>`; }).join('');
+    if (h) h.innerHTML = `<div class="v2-bar"><i style="width:${l.length ? 100 * n / l.length : 0}%"></i></div><small>${fmt(n)} de ${fmt(l.length)} concluídas</small>${cond ? `<div class="v3-conds" aria-label="Progresso por condado">${cond}</div>` : ''}`;
   }
   function drawLista() {
     if (!telaLista.querySelector('.v3-head')) {
@@ -230,6 +258,13 @@
         <button type="button" class="v3-ler v3-sortear" data-sorteio>🎲 Não sei o que fazer: sortear uma atividade</button><button type="button" class="v3-ler" data-v3-ler>📷 Ler telas do jogo e marcar o que já fiz</button></div><div id="v3ListaBody"></div>`;
       $('v3ListaQ').addEventListener('input', () => { clearTimeout(drawLista.t); drawLista.t = setTimeout(corpoLista, 200); });
       $('v3ListaPend').addEventListener('click', () => { ui.pend = !ui.pend; saveUI(); corpoLista(); });
+      telaLista.addEventListener('click', (ev) => {
+        const c = ev.target.closest('[data-v3-cond]');
+        if (!c) return;
+        const q = $('v3ListaQ');
+        q.value = q.value === c.dataset.v3Cond ? '' : c.dataset.v3Cond;
+        corpoLista();
+      });
       $('v3ListaAbre').addEventListener('click', () => { ui.temasFechados = []; saveUI(); corpoLista(); });
       $('v3ListaFecha').addEventListener('click', () => {
         ui.temasFechados = THEMES.map(([t]) => t);
@@ -248,7 +283,7 @@
     const q = norm($('v3ListaQ').value || '');
     const palavras = q.split(/\s+/).filter(Boolean);
     let l = baseLista();
-    if (palavras.length) l = l.filter((e) => { const t = norm(`${e.title} ${e.cat} ${e.hood || ''} ${e.where || ''} ${e.searchAlias || ''}`); return palavras.every((w) => t.includes(w)); });
+    if (palavras.length) l = l.filter((e) => { const t = norm(`${e.title} ${e.cat} ${e.hood || ''} ${e.county || ''} ${e.where || ''} ${e.searchAlias || ''}`); return palavras.every((w) => t.includes(w)); });
     if (ui.pend) l = l.filter((e) => !isDone(e));
     // Grupo (só título) → tipo de atividade → condado → bairro
     const porTema = new Map();

@@ -26,7 +26,7 @@
     filter: 'M4 6h16 M7 12h10 M10 18h4',
     back: 'M15 5 8 12l7 7',
     chevron: 'M9 5l7 7-7 7',
-    fit: 'M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5',
+    fit: 'M12 3v4 M12 17v4 M3 12h4 M17 12h4 M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8z M12 11.2v1.6',
     people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5 M16 4.3a3.5 3.5 0 0 1 0 6.4 M18.5 14.8c1.7.7 2.8 2.4 3 5.2',
     plus: 'M12 5v14 M5 12h14',
     search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4',
@@ -133,17 +133,19 @@
   const groupFor = (cat) => groupOfCat.get(cat) || groupOfCat.get(RENAME_BACK.get(cat)) || 'completar';
 
   // Temas: separam o que conta para os 100% em grupos fáceis de achar
+  // Mesma divisão dos filtros do mapa (as seções de baixo só existem na Lista)
   const THEMES = [
-    ['historia', 'História e missões', ['História', 'Missões secundárias', 'Perdíveis', 'Estranhos e Malucos', 'Contatos e arcos', 'Eventos aleatórios', 'Edição Ultimate']],
-    ['pedidos', 'Pedidos dos contatos', ['Acrobacias da AudaCity', 'Ache carros para o Wyman', 'Lista de desejos do Randy', 'Veículos para o Moses', 'Listas de alvos do Bret', 'Tesouros do Kenton', 'Laboratórios Kitty Litter']],
-    ['crime', 'Crime e dinheiro', ['Gangues', 'Bases de gangues', 'Operações criminosas', 'Cofres', 'Cofres e códigos', 'Bancos', 'Cofres-fortes bancários', 'Roubos rápidos', 'Lojas de conveniência', 'Lojas de bebidas', 'Fast food', 'Empréstimos rápidos', 'Equipamento']],
-    ['corridas', 'Corridas e acrobacias', ['Corridas', 'Desafios de corrida', 'Corridas de drone', 'Saltos acrobáticos', 'Acrobacias aéreas', 'Acrobacias', 'Base jumps']],
-    ['atividades', 'Desafios, esportes e jogos', ['Desafios', 'Atividades', 'Esportes e jogos', 'Estandes de tiro', 'Sinuca', 'Máquinas de fliperama', 'Videogames do jogo', 'Cestas de basquete', 'Meditação', 'Troféus e conquistas', 'Metas dos 100%', 'Atlas por região']],
-    ['colecionaveis', 'Colecionáveis', ['Cartas colecionáveis', 'Cartas colecionáveis — conjuntos', 'Meteoritos', 'Flamingos de cocaína', 'Dobrões de ouro', 'Caixas de saque amarelas', 'Contêineres da Scoop', 'WAiNK', 'Arte de rua do Ahol', 'Arte de rua do Ahol — conjuntos', 'Murais 1010', 'Murais', 'Mensagens em garrafas', 'Relógios de luxo', 'Revistas', 'Livros e revistas', 'Troca de livros', 'Descobertas subaquáticas', 'Música secreta', 'Playlists exclusivas']],
+    ['historia', 'História e missões', ['História', 'Missões secundárias', 'Perdíveis', 'Contatos e arcos', 'Edição Ultimate']],
+    ['colecionaveis', 'Colecionáveis', ['Cartas colecionáveis', 'Cartas colecionáveis — conjuntos', 'Flamingos de cocaína', 'Arte de rua do Ahol', 'Arte de rua do Ahol — conjuntos', 'Murais 1010', 'Murais', 'WAiNK', 'Revistas', 'Livros e revistas', 'Troca de livros', 'Música secreta', 'Playlists exclusivas', 'Meteoritos', 'Dobrões de ouro', 'Relógios de luxo', 'Mensagens em garrafas', 'Descobertas subaquáticas', 'Tesouros do Kenton', 'Armas únicas', 'Armas comuns']],
+    ['exploracao', 'Exploração e saque', ['Caixas de saque amarelas', 'Contêineres da Scoop', 'Cofres', 'Cofres e códigos', 'Equipamento']],
+    ['crime', 'Crime e dinheiro', ['Gangues', 'Bases de gangues', 'Operações criminosas', 'Bancos', 'Cofres-fortes bancários', 'Roubos rápidos', 'Lojas de conveniência', 'Lojas de bebidas', 'Fast food', 'Empréstimos rápidos', 'Laboratórios Kitty Litter']],
+    ['corridas', 'Corridas e acrobacias', ['Corridas', 'Desafios de corrida', 'Corridas de drone', 'Saltos acrobáticos', 'Acrobacias aéreas', 'Acrobacias', 'Base jumps', 'Acrobacias da AudaCity']],
+    ['atividades', 'Atividades e esportes', ['Desafios', 'Atividades', 'Esportes e jogos', 'Estandes de tiro', 'Sinuca', 'Máquinas de fliperama', 'Videogames do jogo', 'Cestas de basquete', 'Meditação', 'Troféus e conquistas', 'Metas dos 100%', 'Atlas por região']],
+    ['animais', 'Animais e pesca', ['Animais comuns', 'Animais raros e especiais', 'Animais lendários', 'Animais aquáticos', 'Aves', 'Caça', 'Peixes', 'Pontos de pesca', 'Fauna e pesca', 'Listas de alvos do Bret']],
+    ['encontros', 'Encontros aleatórios', ['Eventos aleatórios', 'Estranhos e Malucos']],
+    ['segredos', 'Segredos e mistérios', ['Segredos e easter eggs', 'Mistérios', 'Cheats do modo história']],
+    ['veiculos', 'Veículos', ['Veículos', 'Veículos de destaque', 'Melhores veículos por classe', 'Ache carros para o Wyman', 'Lista de desejos do Randy', 'Veículos para o Moses']],
     ['visual', 'Roupas e visual', ['Revistas de estilo', 'Roupas e acessórios encontrados']],
-    ['animais', 'Animais e pesca', ['Animais comuns', 'Animais raros e especiais', 'Animais lendários', 'Animais aquáticos', 'Aves', 'Caça', 'Peixes', 'Pontos de pesca', 'Fauna e pesca']],
-    ['veiculos', 'Veículos e armas', ['Veículos', 'Veículos de destaque', 'Melhores veículos por classe', 'Armas comuns', 'Armas únicas']],
-    ['segredos', 'Segredos e truques', ['Segredos e easter eggs', 'Mistérios', 'Cheats do modo história']],
     ['outros', 'Outros', []],
   ];
   const themeOf = new Map();
@@ -608,8 +610,8 @@
   panel.append(mapBar);
   const actions = mapSection.querySelector('.map-actions');
   $('mapReset').innerHTML = svg(ICON.fit);
-  $('mapReset').setAttribute('aria-label', 'Ver o mapa inteiro');
-  $('mapReset').title = 'Ver o mapa inteiro';
+  $('mapReset').setAttribute('aria-label', 'Centralizar o mapa');
+  $('mapReset').title = 'Centralizar o mapa';
   panel.append(actions, $('mapHint'));
 
   const drawer = h(`<div class="v2-drawer" data-state="peek">
@@ -654,11 +656,18 @@
     mapView.invalidateSize();
     if (!fitted && pins.length) {
       fitted = true;
-      mapView.options.zoomSnap = 0.5;
+      mapView.options.zoomSnap = 1;
       mapView.setMaxBounds(L.latLngBounds([-1024, 0], [0, 1024]).pad(0.7));
       const b = pinBounds();
-      mapView.fitBounds(b, { paddingTopLeft: [8, 70], paddingBottomRight: [8, 80], animate: false });
-      $('mapReset').onclick = () => mapView.fitBounds(b, { paddingTopLeft: [8, 70], paddingBottomRight: [8, 80] });
+      // Zoom inteiro (sem linhas entre os pedaços do mapa) e o mais próximo possível do mapa inteiro
+      const centrar = (animate) => {
+        const sz = mapView.getSize();
+        const w = b.getEast() - b.getWest(), h = b.getNorth() - b.getSouth();
+        const zf = Math.log2(Math.min((sz.x - 16) / w, (sz.y - 150) / h));
+        mapView.setView(b.getCenter(), Math.round(zf), { animate });
+      };
+      centrar(false);
+      $('mapReset').onclick = () => centrar(true);
     }
     redrawMarkers();
   }
@@ -975,7 +984,7 @@
     home.querySelector('[data-v2-go-colls]').onclick = () => setTab('collections');
   }
   // Seções das Coleções por tema: cartões grandes para as principais e botões para o resto do tema
-  const TILE_THEME = { 'secret-missions': 'historia', encounters: 'historia', appearance: 'visual', fauna: 'animais', goals: 'atividades', atlas: 'atividades' };
+  const TILE_THEME = { 'secret-missions': 'historia', encounters: 'encontros', appearance: 'visual', fauna: 'animais', goals: 'atividades', atlas: 'atividades' };
   function themedColls() {
     const tiles = [...GUIDES.filter((c) => ALL_COLLS.has(c.key)), ...COLLECTIBLES];
     const seen = new Set();

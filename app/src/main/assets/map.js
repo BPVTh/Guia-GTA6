@@ -248,13 +248,18 @@ function initializeMap() {
   let estilo = 'dia';
   try { estilo = localStorage.getItem(ESTILO_KEY) || 'dia'; } catch { /* padrão */ }
   const VAZIO = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  // Pedaços só de água: um quadradinho da cor do mar (o GIF vazio deixava uma linha clara na borda)
+  const AGUA = {
+    dia: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFklEQVR4XmMMmbOFARtgwirKwDBIJQBLjwG0rZibGAAAAABJRU5ErkJggg==',
+    noite: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFklEQVR4XmNU10xiwAaYsIoyMAxSCQCQeQDCWNw1YAAAAABJRU5ErkJggg==',
+  };
   const tiles = new Set(cartography.tiles);
   const conjuntos = JEAN ? { dia: new Set(JEAN.dia), noite: new Set(JEAN.noite) } : null;
   const TileLayer = L.TileLayer.extend({
     getTileUrl(coords) {
       if (conjuntos) {
         const k = `${coords.z}/${coords.x}/${coords.y}`;
-        return conjuntos[estilo].has(k) ? `cartography/mapa-${estilo}/${coords.z}/${coords.z},${coords.y},${coords.x}.webp` : VAZIO;
+        return conjuntos[estilo].has(k) ? `cartography/mapa-${estilo}/${coords.z}/${coords.z},${coords.y},${coords.x}.webp` : AGUA[estilo];
       }
       return tiles.has(`${coords.z}/${coords.x}/${coords.y}`)
         ? `cartography/tiles/${coords.z}/${coords.z},${coords.y},${coords.x}.webp`
@@ -322,7 +327,9 @@ function initializeMap() {
 function toggleAdding(enabled) {
   addingPoint = enabled;
   $('mapAdd').setAttribute('aria-pressed', String(enabled));
-  $('mapAdd').textContent = enabled ? 'Cancelar marcação' : 'Adicionar ponto';
+  $('mapAdd').textContent = enabled ? '✕' : '+';
+  $('mapAdd').setAttribute('aria-label', enabled ? 'Cancelar marcação' : 'Adicionar ponto');
+  $('mapAdd').title = enabled ? 'Cancelar marcação' : 'Adicionar ponto';
   $('mapHint').hidden = !enabled;
   $('mapCanvas').style.cursor = enabled ? 'crosshair' : '';
 }
@@ -494,7 +501,9 @@ function refreshMapResults(resetLimit = true) {
   const hiddenKinds = mapHiddenKinds();
   const freeLook = !category && !query.length;
   const soFav = freeLook && window.leonidaSoFavoritos && window.leonidaSoFavoritos();
+  const soIdsAtivo = freeLook && window.leonidaSoIds ? window.leonidaSoIds() : null;
   const filtered = [...pins, ...mapProgress.custom].filter(point => {
+    if (soIdsAtivo) return soIdsAtivo.has(point.id);
     if (soFav) return isFav(point);
     if (freeLook && (hiddenKinds.has(point.kind) || (point.subKey && hiddenKinds.has(point.subKey)))) return false;
     const matchesCategory = contentType ? typeOfPoint(point) === contentType :

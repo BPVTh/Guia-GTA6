@@ -46,7 +46,7 @@
   function subDe(p) {
     let s = '', rot = '';
     if (p.kind === 'card') {
-      if (p.altSpot) { s = 'alt'; rot = 'Locais alternativos e não confirmados'; }
+      if (p.altSpot) { s = 'alt'; rot = 'Segundo local da carta'; }
       else { const t = n_(p.type + ' ' + p.name); const k = Object.keys(COLECAO).find((c) => t.includes(c)); s = k || 'outras'; rot = k ? COLECAO[k] : 'Outras coleções'; }
     } else if (p.kind === 'vehicle') {
       const e = typeof guideByPin !== 'undefined' && guideByPin.get(p.id);
@@ -141,7 +141,33 @@
       badge.textContent = n; badge.hidden = !n;
     }
   }
-  function aplicar(hidden) { setMapHiddenKinds(hidden); sync(); refreshMapResults(); }
+  // “Ver no mapa” da Lista: mostra só os pontos de um grupo de fichas, até o jogador limpar
+  let soIds = null;
+  window.leonidaSoIds = () => soIds;
+  const chip = document.createElement('div');
+  chip.className = 'v3-so-chip';
+  chip.hidden = true;
+  chip.innerHTML = '<span></span><button type="button" aria-label="Mostrar tudo de novo">✕</button>';
+  document.getElementById('mapCanvas').parentElement.append(chip);
+  const limparSo = () => { if (!soIds) return; soIds = null; chip.hidden = true; };
+  chip.querySelector('button').addEventListener('click', () => { limparSo(); refreshMapResults(); });
+  window.leonidaMapaSoIds = (ids, nome) => {
+    soIds = new Set(ids);
+    chip.querySelector('span').textContent = `Só: ${nome} (${ids.length})`;
+    chip.hidden = false;
+    const q = document.getElementById('mapQuery'); if (q.value) { q.value = ''; }
+    document.getElementById('mapCategory').value = '';
+    document.getElementById('mapRegion').value = '';
+    refreshMapResults();
+    try {
+      const ps = pins.filter((p) => soIds.has(p.id));
+      if (ps.length && typeof mapView !== 'undefined' && mapView) {
+        const b = L.latLngBounds(ps.map((p) => [-p.y, p.x]));
+        mapView.fitBounds(b.pad(0.15), { maxZoom: 4, paddingTopLeft: [8, 80], paddingBottomRight: [8, 90] });
+      }
+    } catch (_) { /* segue */ }
+  };
+  function aplicar(hidden) { limparSo(); setMapHiddenKinds(hidden); sync(); refreshMapResults(); }
   box.addEventListener('change', (ev) => {
     const hidden = new Set(mapHiddenKinds());
     const k = ev.target.dataset.mkKind, g = ev.target.dataset.mkGroup, sk = ev.target.dataset.mkSub;
@@ -191,7 +217,7 @@
   window.leonidaSoFavoritos = () => soFav;
   const cbFav = box.querySelector('[data-mk-sofav]');
   cbFav.checked = soFav;
-  cbFav.addEventListener('change', () => { soFav = cbFav.checked; ui.soFav = soFav; saveUI(); sync(); refreshMapResults(); });
+  cbFav.addEventListener('change', () => { limparSo(); soFav = cbFav.checked; ui.soFav = soFav; saveUI(); sync(); refreshMapResults(); });
   // Meus filtros: guarda a combinação atual (tipos visíveis, categoria, região e “só favoritos”) com um nome
   const PKEY = 'leonida-meus-filtros-v1';
   const lerP = () => { try { const v = JSON.parse(localStorage.getItem(PKEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
@@ -251,16 +277,29 @@
   });
   pending.addEventListener('change', () => { ui.hideDone = pending.checked; saveUI(); pintar(); });
   const actions = document.querySelector('#mapSection .map-actions');
-  if (actions) actions.append(btn);
   pintar();
+  // Atalho no painel de baixo do mapa (deslize para cima): concluídos e filtros
+  const drawerBody = document.querySelector('.v2-drawer-body');
+  if (drawerBody) {
+    const rapido = document.createElement('div');
+    rapido.className = 'v2-map-rapido';
+    rapido.innerHTML = '<label><input type="checkbox" data-rapido-done> Esconder concluídos</label><button type="button" data-rapido-filtros>Filtros do mapa</button>';
+    const cb = rapido.querySelector('[data-rapido-done]');
+    cb.checked = pending.checked;
+    cb.addEventListener('change', () => { pending.checked = cb.checked; pending.dispatchEvent(new Event('change', { bubbles: true })); });
+    pending.addEventListener('change', () => { cb.checked = pending.checked; });
+    rapido.querySelector('[data-rapido-filtros]').addEventListener('click', () => document.querySelector('.v2-filter-btn')?.click());
+    drawerBody.prepend(rapido);
+  }
 
   // Dia ou noite no mapa (como no mapa do Jean Ropke)
   if (window.LEONIDA_MAPA_JEAN) {
     const est = document.createElement('button');
     est.type = 'button';
     est.id = 'mapEstilo';
+    est.className = 'map-icon-btn';
     const atual = () => { try { return localStorage.getItem('leonida-mapa-estilo') || 'dia'; } catch { return 'dia'; } };
-    const rot = () => { const e = (window.leonidaMapaEstilo && window.leonidaMapaEstilo()) || atual(); est.textContent = e === 'noite' ? '☀ Mapa de dia' : '☾ Mapa de noite'; };
+    const rot = () => { const e = (window.leonidaMapaEstilo && window.leonidaMapaEstilo()) || atual(); est.textContent = e === 'noite' ? '☀' : '☾'; const t = e === 'noite' ? 'Mapa de dia' : 'Mapa de noite'; est.title = t; est.setAttribute('aria-label', t); };
     est.addEventListener('click', () => {
       const e = (window.leonidaMapaEstilo && window.leonidaMapaEstilo()) || atual();
       const novo = e === 'noite' ? 'dia' : 'noite';
@@ -285,7 +324,7 @@
   }
   if (drawer) {
     drawer.querySelector('.v2-drawer-head')?.addEventListener('click', (ev) => {
-      if (detail.hidden && !q.value.trim()) { ev.stopImmediatePropagation(); drawer.dataset.state = 'peek'; }
+      if (detail.hidden && !q.value.trim()) { ev.stopImmediatePropagation(); drawer.dataset.state = drawer.dataset.state === 'peek' ? 'half' : 'peek'; }
     }, true);
     q.addEventListener('input', limpar);
     q.addEventListener('search', limpar);

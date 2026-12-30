@@ -1,3 +1,16 @@
+## 1.9.12
+
+- **Só carta de lugar fixo no mapa:** saíram cerca de 100 marcações de cartas que não têm lugar fixo. Eram caixas amarelas, caixas de correio ou contêineres onde alguém tirou uma carta por sorteio (como as várias cartas na Torre de P&D da Badger, em Key Lento), e “locais relatados” que não batem com o jogo. Assim você não fica procurando uma carta que só apareceu por sorte. Ficam as cartas com lugar fixo no jogo, mais o segundo lugar das duas que têm dois (Victor Maravilla e Crystal).
+- **Caixas não prometem carta:** a descrição de cerca de 270 caixas amarelas, contêineres e cofres não diz mais “pode ter a carta X” como se fosse certo: agora avisa que o conteúdo é sorteado.
+- **Encontros aleatórios só onde são fixos:** saíram do mapa cerca de 850 marcações de encontros que acontecem em vários lugares, ao acaso (roubo de carro, teste de sobriedade, sofá-armadilha, carro quebrado, urso, Bud…). Ficaram cerca de 170 encontros com lugar fixo (Bruxa do Pântano, resgate de reféns na loja, queda de avião, Scarlet Sun, Bigfoot…). As fichas desses encontros na Lista dizem “Sem ponto fixo: acontece em vários lugares do mapa, ao acaso”.
+- **Mapa mais limpo:** à direita ficam só três botões redondos: ⌖ centralizar o mapa, + adicionar ponto (vira ✕ para cancelar) e ☾/☀ mapa de noite ou de dia. O botão de mostrar/esconder concluídos saiu do mapa: ele fica nos Filtros e no painel de baixo (deslize para cima ou toque na barrinha).
+- **Microfone dentro da busca:** ao tocar na caixa de busca, o 🎤 aparece dentro dela, à direita, para buscar por voz.
+- **Sem linhas no mapa:** o zoom agora vai de nível em nível, o que tirou as linhas finas que apareciam entre os pedaços da imagem do mapa. Ao abrir, o mapa já enche a tela.
+- **Lista com a mesma divisão do mapa:** os grupos da Lista agora têm os mesmos nomes e a mesma ordem dos filtros do mapa: História e missões, Colecionáveis, Exploração e saque, Crime e dinheiro, Corridas e acrobacias, Atividades e esportes, Animais e pesca, Encontros aleatórios, Segredos e mistérios, Veículos, e Roupas e visual. Os pedidos dos contatos foram para o grupo de cada coisa: os carros do Wyman, do Randy e do Moses em Veículos, os alvos do Bret em Animais, os tesouros do Kenton em Colecionáveis.
+- **“🗺 Ver no mapa” em cada tipo da Lista:** abre o mapa mostrando só os pontos daquele grupo (ex.: só as 36 cartas do Ratface), com um aviso rosa no topo; o ✕ volta a mostrar tudo.
+- **Progresso por condado:** no topo da Lista, quanto você já fez e quanto falta em Vice City, Vice Beach, Vice-Dale, Mariana, Kelly, Leonard e Lummox. Toque num condado para filtrar a Lista por ele.
+- **Arrumação por dentro:** as correções das cartas, das garrafas e dos pontos do mapa agora estão gravadas direto nos dados, em vez de serem refeitas toda vez que o app abre. O app fica mais leve e uma correção não desfaz a outra.
+
 ## 1.9.11
 
 - **Favoritos e anotações:** no cartão de qualquer ponto do mapa há uma ★ para marcar como meta e um campo “Minha anotação” (ex.: “voltar à noite”). No mapa, o ponto favorito ganha uma estrelinha e o anotado um ✎. Tudo fica salvo no aparelho e entra no backup de progresso.

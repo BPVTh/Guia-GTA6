@@ -538,7 +538,8 @@ body.v2-panel-on{overflow:hidden}
 body.v2 .map-panel #mapDoneToggle[aria-pressed="true"] { background: #ff4fa3; color: #fff; }
 body.v2 .map-filter-panel .map-choice { display: flex; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; }
 /* Gaveta do mapa limpa: nada embaixo sem ponto escolhido; na busca, só a lista */
-.v2-drawer:not(.v2-map-busca):not(.v2-detail-mode) .v2-drawer-body { display: none !important; }
+.v2-drawer:not(.v2-map-busca):not(.v2-detail-mode) .v2-drawer-body > :not(.v2-map-rapido) { display: none !important; }
+body.v2 .v2-drawer:not(.v2-map-busca):not(.v2-detail-mode)[data-state=half], body.v2 .v2-drawer:not(.v2-map-busca):not(.v2-detail-mode)[data-state=full] { height: 118px; }
 .v2-drawer.v2-map-busca:not(.v2-detail-mode) .v2-drawer-body > :not(#mapResults):not(#mapMore) { display: none !important; }
 /* Abas novas: Lista, Desafios, Troféus e menu ⋯ */
 body.v2 .v2-bottom { grid-template-columns: repeat(5, 1fr); }
@@ -720,3 +721,30 @@ body.v2 .v2-rrow.done .v2-row-text b { color: var(--muted); text-decoration: lin
 .mk-jean .mk-chip .mk-chip-x { padding: 0 8px; opacity: .7; }
 .mk-jean .mk-presets [data-preset-salvar] { min-height: 30px; padding: 0 10px; font-size: .76rem; }
 .mk-jean .mk-vazio { opacity: .65; }
+/* Botões do mapa: só ícones (dia/noite, adicionar ponto, mapa inteiro) */
+body.v2 .map-panel .map-actions .map-icon-btn, body.v2 .map-panel .map-actions #mapReset { width: 44px; height: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; font-size: 1.35rem; font-weight: 700; line-height: 1; border-radius: 12px; }
+body.v2 .map-panel .map-actions #mapAdd[aria-pressed="true"] { background: #ff4fa3; color: #fff; }
+.v2-map-rapido { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.v2-map-rapido label { display: flex; align-items: center; gap: 8px; font-size: .88rem; font-weight: 600; }
+.v2-map-rapido input { width: auto; margin: 0; }
+.v2-map-rapido button { min-height: 36px; padding: 0 12px; font-size: .8rem; }
+.v2-drawer.v2-detail-mode .v2-map-rapido, .v2-drawer.v2-map-busca .v2-map-rapido { display: none !important; }
+/* Microfone dentro da caixa de busca: aparece quando a busca está em uso */
+body.v2 .voice-search { position: relative; display: block !important; flex: 1; min-width: 0; }
+body.v2 .voice-search .voice-search-field { display: block; }
+body.v2 .voice-search input[type=search] { padding-right: 46px; }
+body.v2 .voice-search .voice-search-button { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; min-height: 0; padding: 0; border: 0; border-radius: 10px; background: transparent !important; box-shadow: none !important; display: none; place-items: center; z-index: 2; }
+body.v2 .voice-search:focus-within .voice-search-button, body.v2 .voice-search .voice-search-field input:not(:placeholder-shown) ~ * { display: grid; }
+body.v2 .voice-search:focus-within .voice-search-button { display: grid; }
+/* Lista: progresso por condado e “Ver no mapa” */
+.v3-conds { display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 4px; scrollbar-width: none; }
+.v3-conds::-webkit-scrollbar { display: none; }
+.v3-cond { position: relative; flex: 0 0 auto; display: grid; gap: 2px; text-align: left; min-width: 112px; padding: 8px 10px 10px; border-radius: 12px; overflow: hidden; }
+.v3-cond b { font-size: .8rem; }
+.v3-cond small { font-size: .7rem; opacity: .75; }
+.v3-cond i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--ok, #6ee7a8); }
+.v3-vermapa { display: block; width: 100%; min-height: 38px; margin: 4px 0 8px; border-radius: 10px; font-size: .84rem; font-weight: 600; }
+.v3-so-chip { position: absolute; left: 50%; top: 66px; transform: translateX(-50%); z-index: 700; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 120px); padding: 6px 6px 6px 14px; border-radius: 999px; background: #ff4fa3; color: #fff; font-size: .8rem; font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+.v3-so-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v3-so-chip button { min-height: 28px; width: 28px; padding: 0; border-radius: 50%; border: 0; background: rgba(0,0,0,.25); color: #fff; }
+.v3-so-chip[hidden] { display: none; }

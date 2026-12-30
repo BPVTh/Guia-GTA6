@@ -3114,14 +3114,14 @@ window.LEONIDA_EXTRAS = [
 "cat": "Mensagens em garrafas",
 "region": "Leonida Keys",
 "chapter": 0,
-"where": "Leste das Shoeless Keys, a oeste da rodovia costeira e ao norte de Gambit Bay: uma ilhota curva. A garrafa está na areia, perto da ponta nordeste.",
+"where": "Na ponta nordeste do banco de areia curvo, a leste das Shoeless Keys. A garrafa está na areia, perto da ponta.",
 "how": "",
 "source": "",
 "reward": "",
-"alert": "",
+"alert": "Se você quebrar a garrafa e o bilhete não aparecer, saia da área, afaste-se um pouco e volte: ele reaparece. E se a história ainda estiver no capítulo 1, há relatos de que a coleta não registra; volte mais tarde.",
 "target": 0,
 "kind": "extra",
-"unlock": "Um dos guias relata que, se a história ainda estiver no capítulo 1, as garrafas não registram. Se não contar, volte depois.",
+"unlock": "Não há ordem para aparecer: as 6 garrafas já estão no mapa desde o início e podem ser pegas em qualquer sequência. O número do bilhete (1 a 6) é só a ordem da história do Yordanis; esta ficha segue a rota de barco mais curta (leste → oeste), cerca de 10 minutos de barco ou jet ski.",
 "edition": "Base",
 "code": "",
 "certainty": "Documentado",
@@ -3131,24 +3131,33 @@ window.LEONIDA_EXTRAS = [
 "steps": [
 {
 "id": "s01",
-"text": "Vá de barco até a ilhota descrita."
+"text": "Saia de barco ou jet ski da ponte da rodovia ao norte de Key Lento e siga para oeste até o banco de areia curvo."
 },
 {
 "id": "s02",
-"text": "Atire na garrafa (inteira, ela não mostra opção de interagir)."
+"text": "Desembarque e procure: Na ponta nordeste do banco de areia curvo, a leste das Shoeless Keys. A garrafa está na areia, perto da ponta."
 },
 {
 "id": "s03",
-"text": "Examine a carta e depois coloque o bilhete de volta na areia: é isso que registra a coleta."
+"text": "A garrafa está inteira e não mostra botão de interagir: atire nela para quebrar."
+},
+{
+"id": "s04",
+"text": "Pegue o bilhete, leia e coloque-o de volta na areia. É isso que registra a coleta (aparece o contador no canto da tela)."
 }
 ],
 "detail": "",
 "revised": false,
 "facts": {
-"Bilhete": "5 de 6"
+"Bilhete": "5 de 6",
+"Parada na rota": "1 de 6",
+"Ordem": "Livre (todas já estão no mapa)",
+"Como": "Atire na garrafa, leia e devolva o bilhete"
 },
 "searchAlias": "bilhete garrafa shoeless keys",
-"nameEN": null
+"nameEN": null,
+"pinId": "message-bottle-006",
+"genericSteps": false
 },
 {
 "id": "x-garrafa-2",
@@ -3156,14 +3165,14 @@ window.LEONIDA_EXTRAS = [
 "cat": "Mensagens em garrafas",
 "region": "Leonida Keys",
 "chapter": 0,
-"where": "A sudoeste do norte de Key Lento, rumo a Gambit Bay: ilhota isolada em forma de cunha. A garrafa está na margem sudeste, perto da vegetação.",
+"where": "Na margem norte da ilhota triangular (em forma de cunha), a sudoeste do norte de Key Lento. Procure a bola de praia azul e amarela na beira da água.",
 "how": "",
 "source": "",
 "reward": "",
-"alert": "",
+"alert": "Se você quebrar a garrafa e o bilhete não aparecer, saia da área, afaste-se um pouco e volte: ele reaparece. E se a história ainda estiver no capítulo 1, há relatos de que a coleta não registra; volte mais tarde.",
 "target": 0,
 "kind": "extra",
-"unlock": "Um dos guias relata que, se a história ainda estiver no capítulo 1, as garrafas não registram. Se não contar, volte depois.",
+"unlock": "Não há ordem para aparecer: as 6 garrafas já estão no mapa desde o início e podem ser pegas em qualquer sequência. O número do bilhete (1 a 6) é só a ordem da história do Yordanis; esta ficha segue a rota de barco mais curta (leste → oeste), cerca de 10 minutos de barco ou jet ski.",
 "edition": "Base",
 "code": "",
 "certainty": "Documentado",
@@ -3173,24 +3182,33 @@ window.LEONIDA_EXTRAS = [
 "steps": [
 {
 "id": "s01",
-"text": "Vá de barco até a ilhota descrita."
+"text": "Da garrafa 1, siga de barco para a próxima ilha a oeste (ponto 2 no mapa)."
 },
 {
 "id": "s02",
-"text": "Atire na garrafa (inteira, ela não mostra opção de interagir)."
+"text": "Desembarque e procure: Na margem norte da ilhota triangular (em forma de cunha), a sudoeste do norte de Key Lento. Procure a bola de praia azul e amarela na beira da água."
 },
 {
 "id": "s03",
-"text": "Examine a carta e depois coloque o bilhete de volta na areia: é isso que registra a coleta."
+"text": "A garrafa está inteira e não mostra botão de interagir: atire nela para quebrar."
+},
+{
+"id": "s04",
+"text": "Pegue o bilhete, leia e coloque-o de volta na areia. É isso que registra a coleta (aparece o contador no canto da tela)."
 }
 ],
 "detail": "",
 "revised": false,
 "facts": {
-"Bilhete": "4 de 6"
+"Bilhete": "4 de 6",
+"Parada na rota": "2 de 6",
+"Ordem": "Livre (todas já estão no mapa)",
+"Como": "Atire na garrafa, leia e devolva o bilhete"
 },
 "searchAlias": "bilhete garrafa shoeless keys",
-"nameEN": null
+"nameEN": null,
+"pinId": "message-bottle-005",
+"genericSteps": false
 },
 {
 "id": "x-garrafa-3",
@@ -3198,14 +3216,14 @@ window.LEONIDA_EXTRAS = [
 "cat": "Mensagens em garrafas",
 "region": "Leonida Keys",
 "chapter": 0,
-"where": "Ilhota de pedras a oeste de Key Lento, logo ao norte de uma ilha curva coberta de mangue. Procure entre as pedras da margem.",
+"where": "Na parte estreita do banco de areia e pedras, perto da ponta sul, logo ao norte da ilha curva de mangue.",
 "how": "",
 "source": "",
 "reward": "",
-"alert": "",
+"alert": "Se você quebrar a garrafa e o bilhete não aparecer, saia da área, afaste-se um pouco e volte: ele reaparece. E se a história ainda estiver no capítulo 1, há relatos de que a coleta não registra; volte mais tarde.",
 "target": 0,
 "kind": "extra",
-"unlock": "Um dos guias relata que, se a história ainda estiver no capítulo 1, as garrafas não registram. Se não contar, volte depois.",
+"unlock": "Não há ordem para aparecer: as 6 garrafas já estão no mapa desde o início e podem ser pegas em qualquer sequência. O número do bilhete (1 a 6) é só a ordem da história do Yordanis; esta ficha segue a rota de barco mais curta (leste → oeste), cerca de 10 minutos de barco ou jet ski.",
 "edition": "Base",
 "code": "",
 "certainty": "Documentado",
@@ -3215,24 +3233,33 @@ window.LEONIDA_EXTRAS = [
 "steps": [
 {
 "id": "s01",
-"text": "Vá de barco até a ilhota descrita."
+"text": "Da garrafa 2, siga de barco para a próxima ilha a oeste (ponto 3 no mapa)."
 },
 {
 "id": "s02",
-"text": "Atire na garrafa (inteira, ela não mostra opção de interagir)."
+"text": "Desembarque e procure: Na parte estreita do banco de areia e pedras, perto da ponta sul, logo ao norte da ilha curva de mangue."
 },
 {
 "id": "s03",
-"text": "Examine a carta e depois coloque o bilhete de volta na areia: é isso que registra a coleta."
+"text": "A garrafa está inteira e não mostra botão de interagir: atire nela para quebrar."
+},
+{
+"id": "s04",
+"text": "Pegue o bilhete, leia e coloque-o de volta na areia. É isso que registra a coleta (aparece o contador no canto da tela)."
 }
 ],
 "detail": "",
 "revised": false,
 "facts": {
-"Bilhete": "3 de 6"
+"Bilhete": "3 de 6",
+"Parada na rota": "3 de 6",
+"Ordem": "Livre (todas já estão no mapa)",
+"Como": "Atire na garrafa, leia e devolva o bilhete"
 },
 "searchAlias": "bilhete garrafa shoeless keys",
-"nameEN": null
+"nameEN": null,
+"pinId": "message-bottle-004",
+"genericSteps": false
 },
 {
 "id": "x-garrafa-4",
@@ -3240,14 +3267,14 @@ window.LEONIDA_EXTRAS = [
 "cat": "Mensagens em garrafas",
 "region": "Leonida Keys",
 "chapter": 0,
-"where": "Ilha em forma de gancho a oeste de Key Lento (mancha verde curva). A garrafa está na abertura de areia sob o mangue, perto dos arbustos, um pouco para dentro.",
+"where": "Na ilha curva de mangue, na borda sudoeste da vegetação, logo ao norte da praia: entre na abertura de areia sob o mangue.",
 "how": "",
 "source": "",
 "reward": "",
-"alert": "",
+"alert": "Se você quebrar a garrafa e o bilhete não aparecer, saia da área, afaste-se um pouco e volte: ele reaparece. E se a história ainda estiver no capítulo 1, há relatos de que a coleta não registra; volte mais tarde.",
 "target": 0,
 "kind": "extra",
-"unlock": "Um dos guias relata que, se a história ainda estiver no capítulo 1, as garrafas não registram. Se não contar, volte depois.",
+"unlock": "Não há ordem para aparecer: as 6 garrafas já estão no mapa desde o início e podem ser pegas em qualquer sequência. O número do bilhete (1 a 6) é só a ordem da história do Yordanis; esta ficha segue a rota de barco mais curta (leste → oeste), cerca de 10 minutos de barco ou jet ski.",
 "edition": "Base",
 "code": "",
 "certainty": "Documentado",
@@ -3257,24 +3284,33 @@ window.LEONIDA_EXTRAS = [
 "steps": [
 {
 "id": "s01",
-"text": "Vá de barco até a ilhota descrita."
+"text": "Da garrafa 3, siga de barco para a próxima ilha a oeste (ponto 4 no mapa)."
 },
 {
 "id": "s02",
-"text": "Atire na garrafa (inteira, ela não mostra opção de interagir)."
+"text": "Desembarque e procure: Na ilha curva de mangue, na borda sudoeste da vegetação, logo ao norte da praia: entre na abertura de areia sob o mangue."
 },
 {
 "id": "s03",
-"text": "Examine a carta e depois coloque o bilhete de volta na areia: é isso que registra a coleta."
+"text": "A garrafa está inteira e não mostra botão de interagir: atire nela para quebrar."
+},
+{
+"id": "s04",
+"text": "Pegue o bilhete, leia e coloque-o de volta na areia. É isso que registra a coleta (aparece o contador no canto da tela)."
 }
 ],
 "detail": "",
 "revised": false,
 "facts": {
-"Bilhete": "6 de 6"
+"Bilhete": "6 de 6",
+"Parada na rota": "4 de 6",
+"Ordem": "Livre (todas já estão no mapa)",
+"Como": "Atire na garrafa, leia e devolva o bilhete"
 },
 "searchAlias": "bilhete garrafa shoeless keys",
-"nameEN": null
+"nameEN": null,
+"pinId": "message-bottle-003",
+"genericSteps": false
 },
 {
 "id": "x-garrafa-5",
@@ -3282,14 +3318,14 @@ window.LEONIDA_EXTRAS = [
 "cat": "Mensagens em garrafas",
 "region": "Leonida Keys",
 "chapter": 0,
-"where": "Uma das ilhas bem próximas a oeste do centro de Key Lento. Há um barco azul abandonado na praia; a garrafa está ao lado dele.",
+"where": "Na margem leste da ilha menor, de frente para o canal estreito, a oeste do centro de Key Lento. Há um barco azul abandonado na praia: a garrafa está ao lado dele.",
 "how": "",
 "source": "",
 "reward": "",
-"alert": "",
+"alert": "Se você quebrar a garrafa e o bilhete não aparecer, saia da área, afaste-se um pouco e volte: ele reaparece. E se a história ainda estiver no capítulo 1, há relatos de que a coleta não registra; volte mais tarde.",
 "target": 0,
 "kind": "extra",
-"unlock": "Um dos guias relata que, se a história ainda estiver no capítulo 1, as garrafas não registram. Se não contar, volte depois.",
+"unlock": "Não há ordem para aparecer: as 6 garrafas já estão no mapa desde o início e podem ser pegas em qualquer sequência. O número do bilhete (1 a 6) é só a ordem da história do Yordanis; esta ficha segue a rota de barco mais curta (leste → oeste), cerca de 10 minutos de barco ou jet ski.",
 "edition": "Base",
 "code": "",
 "certainty": "Documentado",
@@ -3299,24 +3335,33 @@ window.LEONIDA_EXTRAS = [
 "steps": [
 {
 "id": "s01",
-"text": "Vá de barco até a ilhota descrita."
+"text": "Da garrafa 4, siga de barco para a próxima ilha a oeste (ponto 5 no mapa)."
 },
 {
 "id": "s02",
-"text": "Atire na garrafa (inteira, ela não mostra opção de interagir)."
+"text": "Desembarque e procure: Na margem leste da ilha menor, de frente para o canal estreito, a oeste do centro de Key Lento. Há um barco azul abandonado na praia: a garrafa está ao lado dele."
 },
 {
 "id": "s03",
-"text": "Examine a carta e depois coloque o bilhete de volta na areia: é isso que registra a coleta."
+"text": "A garrafa está inteira e não mostra botão de interagir: atire nela para quebrar."
+},
+{
+"id": "s04",
+"text": "Pegue o bilhete, leia e coloque-o de volta na areia. É isso que registra a coleta (aparece o contador no canto da tela)."
 }
 ],
 "detail": "",
 "revised": false,
 "facts": {
-"Bilhete": "1 de 6"
+"Bilhete": "1 de 6",
+"Parada na rota": "5 de 6",
+"Ordem": "Livre (todas já estão no mapa)",
+"Como": "Atire na garrafa, leia e devolva o bilhete"
 },
 "searchAlias": "bilhete garrafa shoeless keys",
-"nameEN": null
+"nameEN": null,
+"pinId": "message-bottle-002",
+"genericSteps": false
 },
 {
 "id": "x-garrafa-6",
@@ -3324,14 +3369,14 @@ window.LEONIDA_EXTRAS = [
 "cat": "Mensagens em garrafas",
 "region": "Leonida Keys",
 "chapter": 0,
-"where": "Ilha longa e estreita (norte–sul) a oeste de Key Lento, com outra ilha diagonal abaixo. Desembarque na ponta sul e procure na areia perto da vegetação escura e de destroços vermelhos.",
+"where": "Na ilha longa e estreita mais a oeste: no lado leste do morrinho, na parte sul da ilha. Desembarque na ponta sul.",
 "how": "",
 "source": "",
 "reward": "",
-"alert": "",
+"alert": "Se você quebrar a garrafa e o bilhete não aparecer, saia da área, afaste-se um pouco e volte: ele reaparece. E se a história ainda estiver no capítulo 1, há relatos de que a coleta não registra; volte mais tarde.",
 "target": 0,
 "kind": "extra",
-"unlock": "Um dos guias relata que, se a história ainda estiver no capítulo 1, as garrafas não registram. Se não contar, volte depois.",
+"unlock": "Não há ordem para aparecer: as 6 garrafas já estão no mapa desde o início e podem ser pegas em qualquer sequência. O número do bilhete (1 a 6) é só a ordem da história do Yordanis; esta ficha segue a rota de barco mais curta (leste → oeste), cerca de 10 minutos de barco ou jet ski.",
 "edition": "Base",
 "code": "",
 "certainty": "Documentado",
@@ -3341,24 +3386,33 @@ window.LEONIDA_EXTRAS = [
 "steps": [
 {
 "id": "s01",
-"text": "Vá de barco até a ilhota descrita."
+"text": "Da garrafa 5, siga de barco para a próxima ilha a oeste (ponto 6 no mapa)."
 },
 {
 "id": "s02",
-"text": "Atire na garrafa (inteira, ela não mostra opção de interagir)."
+"text": "Desembarque e procure: Na ilha longa e estreita mais a oeste: no lado leste do morrinho, na parte sul da ilha. Desembarque na ponta sul."
 },
 {
 "id": "s03",
-"text": "Examine a carta e depois coloque o bilhete de volta na areia: é isso que registra a coleta."
+"text": "A garrafa está inteira e não mostra botão de interagir: atire nela para quebrar."
+},
+{
+"id": "s04",
+"text": "Pegue o bilhete, leia e coloque-o de volta na areia. É isso que registra a coleta (aparece o contador no canto da tela)."
 }
 ],
 "detail": "",
 "revised": false,
 "facts": {
-"Bilhete": "2 de 6"
+"Bilhete": "2 de 6",
+"Parada na rota": "6 de 6",
+"Ordem": "Livre (todas já estão no mapa)",
+"Como": "Atire na garrafa, leia e devolva o bilhete"
 },
 "searchAlias": "bilhete garrafa shoeless keys",
-"nameEN": null
+"nameEN": null,
+"pinId": "message-bottle-001",
+"genericSteps": false
 },
 {
 "id": "x-gangue-kingfishers",

@@ -28,6 +28,9 @@
     button.setAttribute('aria-label', prompt);
     button.innerHTML = '<span class="voice-search-icon" aria-hidden="true"></span>';
     button.addEventListener('click', () => android.searchByVoice(field));
+    // Fica dentro da caixa de busca: aparece ao tocar na busca, sem tirar o foco do campo
+    button.addEventListener('pointerdown', (ev) => ev.preventDefault());
+    button.addEventListener('mousedown', (ev) => ev.preventDefault());
     label.before(group);
     label.className = 'voice-search-field';
     group.append(label, button);
