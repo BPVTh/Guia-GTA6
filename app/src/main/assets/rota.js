@@ -320,6 +320,7 @@
     window.save = save = function () { const r = prev.apply(this, arguments); setTimeout(atualizarDepoisDeMarcar, 50); return r; };
   }
 
-  window.leonidaRota = { categorias: () => est.cats.slice(), alternar, gerar, estado: () => ({ ...est, resultado }) };
+  function limparTudo() { if (worker) { worker.terminate(); worker = null; } calculando = false; resultado = null; est.ordem = []; est.cats = []; est.aberto = false; est.compacto = false; msg = ''; salvar(); desenhar(); render(); }
+  window.leonidaRota = { categorias: () => est.cats.slice(), alternar, gerar, limpar: limparTudo, estado: () => ({ ...est, resultado }) };
   render();
 })();

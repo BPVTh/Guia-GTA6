@@ -420,7 +420,7 @@
   function abrirPainel() {
     try { if (typeof window.leonidaAbrirConfig === 'function') window.leonidaAbrirConfig(); else if (typeof setTab === 'function') setTab('sources'); } catch (_) { /* segue */ }
     painel.open = true;
-    setTimeout(() => painel.scrollIntoView({ block: 'start', behavior: 'smooth' }), 120);
+    setTimeout(() => window.scrollTo({ top: Math.max(0, painel.getBoundingClientRect().top + window.scrollY - 70), behavior: 'smooth' }), 120);
   }
   window.leonidaReceberSync = function (texto) {
     if (!/LEO1\.[zj]/.test(String(texto || ''))) return;

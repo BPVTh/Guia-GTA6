@@ -229,4 +229,105 @@
   });
   window.leonidaLembreteBackup = atualizarLembrete;
   setTimeout(atualizarLembrete, 2000);
+
+  /* ---------- 7. Personalização (como no mapa do Jean) ---------- */
+  const PKEY2 = 'leonida-personalizar-v1';
+  const PADRAO = { tam: 'm', nomes: true, abrir: 'lembrar' };
+  let pers = Object.assign({}, PADRAO, ld(PKEY2) || {});
+  function aplicarPers() {
+    document.body.classList.toggle('v3-mk-p', pers.tam === 'p');
+    document.body.classList.toggle('v3-mk-g', pers.tam === 'g');
+    document.body.classList.toggle('v3-sem-nomes', !pers.nomes);
+  }
+  aplicarPers();
+  if (pers.abrir !== 'lembrar') {
+    try { localStorage.setItem('leonida-mapa-estilo', pers.abrir); } catch (_) { /* cheio */ }
+    const tenta = () => { if (window.leonidaMapaEstilo && window.leonidaMapaEstilo() !== pers.abrir) { try { window.leonidaMapaEstilo(pers.abrir); } catch (_) { /* mapa ainda fechado */ } } };
+    if (document.readyState === 'complete') setTimeout(tenta, 300); else window.addEventListener('load', () => setTimeout(tenta, 300));
+  }
+  const seg = (nome, val, ops) => `<div class="v3-rota-seg" role="radiogroup">${ops.map(([v, t]) => `<button type="button" role="radio" data-p="${nome}" data-v="${v}" aria-checked="${String(val) === String(v)}">${t}</button>`).join('')}</div>`;
+  const persPainel = document.createElement('details');
+  persPainel.className = 'guide-panel v3-cfg-pers';
+  persPainel.id = 'cfgPersonalizar';
+  function pintarPers() {
+    persPainel.innerHTML = `<summary>Personalização</summary><div class="v3-cfg-opcs">
+      <div><span class="v3-rota-tit">Tamanho dos marcadores</span>${seg('tam', pers.tam, [['p', 'Pequeno'], ['m', 'Médio'], ['g', 'Grande']])}</div>
+      <div><span class="v3-rota-tit">Nomes dos bairros e ilhas no mapa</span>${seg('nomes', pers.nomes, [[true, 'Mostrar'], [false, 'Esconder']])}</div>
+      <div><span class="v3-rota-tit">O mapa abre</span>${seg('abrir', pers.abrir, [['lembrar', 'Como deixei'], ['dia', 'De dia'], ['noite', 'De noite']])}</div>
+    </div>`;
+  }
+  pintarPers();
+  persPainel.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-p]'); if (!b) return;
+    const v = b.dataset.v;
+    pers[b.dataset.p] = v === 'true' ? true : v === 'false' ? false : v;
+    st(PKEY2, pers);
+    if (b.dataset.p === 'abrir' && pers.abrir !== 'lembrar' && window.leonidaMapaEstilo) { try { window.leonidaMapaEstilo(pers.abrir); } catch (_) { /* segue */ } }
+    aplicarPers(); pintarPers(); persPainel.open = true;
+  });
+
+  /* ---------- 8. Redefinir ---------- */
+  const redPainel = document.createElement('details');
+  redPainel.className = 'guide-panel v3-cfg-red';
+  redPainel.id = 'cfgRedefinir';
+  redPainel.innerHTML = `<summary>Redefinir</summary><div class="v3-cfg-red-lista">
+    <div><button type="button" class="v3-sync-btn v3-sync-sec" data-red="filtros">Mostrar tudo no mapa de novo</button><small>Volta todos os tipos para visíveis e tira “Só favoritos” e “Só: …”. Meus filtros salvos continuam.</small></div>
+    <div><button type="button" class="v3-sync-btn v3-sync-sec" data-red="pers">Voltar a personalização ao padrão</button><small>Marcadores médios, nomes no mapa e o mapa como você deixou.</small></div>
+    <div><button type="button" class="v3-sync-btn v3-sync-sec" data-red="rota">Limpar a rota</button><small>Tira as categorias e o caminho da Rota.</small></div>
+    <div><button type="button" class="v3-sync-btn v3-sync-sec v3-perigo" data-red="pontos">Remover meus pontos</button><small>Apaga os pontos que você criou no mapa com o “+”.</small></div>
+    <div><button type="button" class="v3-sync-btn v3-sync-sec v3-perigo" data-red="progresso">Redefinir todo o progresso</button><small>Desmarca tudo o que está feito: fichas, etapas, contadores e pontos do mapa. Mantém seus pontos, favoritos e anotações. Não dá para desfazer: exporte antes, se quiser guardar.</small></div>
+    <p class="v3-red-ok" role="status" aria-live="polite"></p></div>`;
+  const okRed = (t) => { const el = redPainel.querySelector('.v3-red-ok'); el.textContent = t; };
+  redPainel.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-red]'); if (!b) return;
+    const r = b.dataset.red;
+    if (r === 'filtros') { if (window.leonidaRedefinirFiltros) window.leonidaRedefinirFiltros(); okRed('Pronto: todos os tipos voltaram para o mapa.'); }
+    if (r === 'pers') { pers = Object.assign({}, PADRAO); st(PKEY2, pers); aplicarPers(); pintarPers(); okRed('Personalização de volta ao padrão.'); }
+    if (r === 'rota') { if (window.leonidaRota && window.leonidaRota.limpar) window.leonidaRota.limpar(); okRed('Rota limpa.'); }
+    if (r === 'pontos') {
+      const n = (typeof mapProgress !== 'undefined' && mapProgress.custom || []).length;
+      if (!n) { okRed('Você não tem pontos criados no mapa.'); return; }
+      if (!confirm(`Apagar os ${n} pontos que você criou no mapa? Não dá para desfazer.`)) return;
+      const ids = new Set(mapProgress.custom.map((p) => p.id));
+      mapProgress.custom = [];
+      mapProgress.found = mapProgress.found.filter((id) => !ids.has(id));
+      if (typeof saveMapProgress === 'function') saveMapProgress();
+      try { if (typeof refreshMapResults === 'function') refreshMapResults(false); } catch (_) { /* mapa fechado */ }
+      okRed(`${n} pontos apagados.`);
+    }
+    if (r === 'progresso') {
+      const feitos = Object.values(state).filter((v) => v && (v.done || v.count || (v.steps && Object.values(v.steps).some(Boolean)))).length + (mapProgress.found || []).length;
+      if (!feitos) { okRed('Não há nada marcado como feito.'); return; }
+      if (!confirm('Redefinir todo o progresso? Tudo o que está marcado como feito será desmarcado (fichas, etapas, contadores e pontos do mapa). Seus pontos, favoritos e anotações continuam.\n\nNão dá para desfazer. Se quiser guardar uma cópia, cancele e use Exportar progresso antes.')) return;
+      if (!confirm('Tem certeza? Esta é a última confirmação.')) return;
+      for (const v of Object.values(state)) if (v && typeof v === 'object') { v.done = false; v.steps = {}; v.count = 0; }
+      mapProgress.found = [];
+      if (typeof saveMapProgress === 'function') saveMapProgress();
+      if (typeof save === 'function') save();
+      try { if (typeof render === 'function') render(); } catch (_) { /* tela fechada */ }
+      try { if (typeof refreshMapResults === 'function') refreshMapResults(false); } catch (_) { /* mapa fechado */ }
+      okRed('Progresso redefinido. Se sincronizar com outro aparelho depois, ele também fica zerado (vale a mudança mais recente).');
+    }
+  });
+  const ap = settings.querySelector('.v3-cfg-aparelho');
+  (ap || settings.lastChild).after(persPainel, redPainel);
+
+  function abrirSecao(el) {
+    abrir();
+    el.open = true;
+    setTimeout(() => window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 70), behavior: 'smooth' }), 150);
+  }
+  if (menu) {
+    const cfgItem = menu.querySelector('[data-v3-menu="config"]');
+    const mk = (id, txt, d) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v3Acao = id; b.innerHTML = `${svg(d)}<span>${txt}</span>`; return b; };
+    const itPers = mk('pers', 'Personalização', 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6');
+    const itRed = mk('red', 'Redefinir', 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5');
+    if (cfgItem) cfgItem.after(itPers, itRed); else menu.append(itPers, itRed);
+    menu.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-v3-acao]'); if (!b) return;
+      ev.stopPropagation();
+      menu.hidden = true;
+      abrirSecao(b.dataset.v3Acao === 'pers' ? persPainel : redPainel);
+    }, true);
+  }
 })();

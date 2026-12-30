@@ -1,3 +1,12 @@
+## 1.9.16
+
+- **Mapa sem a aba fixa embaixo:** o mapa ocupa a tela inteira. O painel de baixo só aparece quando tem algo para mostrar, a ficha do ponto que você tocou ou os resultados da busca, e some quando você fecha. A contagem de pontos fica no topo do painel de filtros.
+- **Filtros do mapa no estilo do Jean Ropke:** o painel de filtros agora abre pela lateral esquerda, por cima do mapa, e some de novo (toque no ✕, fora dele, ou arraste para a esquerda). Abre pelo botão **Filtros**, arrastando da borda esquerda da tela, ou puxando a aba de baixo do mapa.
+- **Organizado como no Jean:** “Mostrar todos” e “Ocultar todos”, “Pesquisar marcadores”, seções grandes que abrem e fecham (Colecionáveis, Lugares e serviços…), grupos com contador, olho e seta, e cada tipo num bloco com ícone e contagem, em duas colunas. Toque no bloco para mostrar ou ocultar: oculto fica riscado. **Segure** o bloco para “Só este no mapa” e “Adicionar à rota”; um pontinho rosa mostra o que está na rota.
+- **Categoria e Região saíram do mapa:** ficam só na Lista, onde fazem mais sentido.
+- **Menu ⋮ → Personalização:** tamanho dos marcadores (pequeno, médio, grande), mostrar ou esconder os nomes dos bairros e ilhas no mapa, e se o mapa abre como você deixou, de dia ou de noite.
+- **Menu ⋮ → Redefinir:** mostrar tudo no mapa de novo, voltar a personalização ao padrão, limpar a rota, remover os pontos que você criou e redefinir todo o progresso (desmarca o que está feito e mantém seus pontos, favoritos e anotações; pede confirmação duas vezes).
+
 ## 1.9.15
 
 - **Filtros direto no painel de baixo do mapa:** deslize o painel para cima e os filtros já estão ali (Esconder concluídos, categoria, região, cada tipo com “só” e o ícone de rota), sem precisar tocar em nada para abrir. O botão “Filtros” do topo continua como atalho: abre o mesmo painel já esticado nos filtros, até com uma busca ou ficha aberta.
