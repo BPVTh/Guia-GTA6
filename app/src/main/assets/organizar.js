@@ -23,6 +23,11 @@
   ligar(byId.get('lpg-bank-vaults-cofre-forte-lombank-ocean-beach-seguranca-media'), 'bank-024');
   ligar(byId.get('lpg-bank-vaults-cofre-forte-shorefront-ocean-beach'), 'bank-025');
 
+  /* ---------- Lojas e oficinas da Edição Ultimate: são lugares, não coisas para concluir ---------- */
+  for (const e of DATA.entries.filter((x) => x.cat === 'Edição Ultimate' && /^(Loja de roupas|Estúdio de tatuagem|Oficina|Sara.s Unisex Salon|Salão)/i.test(x.title))) {
+    e.group = 'lugares';
+  }
+
   /* ---------- Sinuca: só 7 mesas têm adversário (é o que conta no jogo) ---------- */
   for (const e of DATA.entries.filter((x) => x.cat === 'Sinuca')) {
     const lugar = e.title.replace(/^Sinuca — /, '');
@@ -182,10 +187,13 @@
         const prova = point && typeof guideByPin !== 'undefined' && guideByPin.get(point.id);
         const btn = document.getElementById('pointFound');
         document.getElementById('provaNiveis')?.remove();
+        const tick = document.getElementById('pointTick');
         if (btn) btn.hidden = false;
+        if (tick) tick.hidden = false;
         if (!prova || !prova.provaDe) return r;
         const niveis = PROVAS.filter(([p]) => p === prova.id).map(([, t]) => byId.get(t)).filter(Boolean);
         if (btn) btn.hidden = true;
+        if (tick) tick.hidden = true;
         const box = document.createElement('div');
         box.id = 'provaNiveis';
         box.className = 'v3-prova-niveis';

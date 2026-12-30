@@ -160,7 +160,7 @@ window.LEONIDA_GUIA = {
   },
 
   /* Explicação curta para o grupo “Lugares e serviços” (quando a categoria não tem guia próprio) */
-  PLACES_TEXT: 'Lugar de referência no mapa. Não conta para os 100%: a ficha serve para você achar o endereço. Marque se quiser lembrar que já visitou.',
+  PLACES_TEXT: 'Lugar de referência no mapa. Não conta para os 100%: a ficha serve para você achar o endereço.',
   TIPS_TEXT: 'Dica de leitura: não há nada para marcar.',
 
   /* Roteiro detalhado: cada passo diz o que fazer, por que e quais fichas abrir */

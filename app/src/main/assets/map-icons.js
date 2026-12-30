@@ -100,17 +100,29 @@ function mapIconFor(point) {
   return mapIconByKind[point.kind] || 'pin';
 }
 
+// Estilo dos ícones do jogo: desenho grosso e claro, com contorno escuro, sem caixa em volta
+function mapIconTint(hex) {
+  const n = parseInt(String(hex).replace('#', ''), 16);
+  if (Number.isNaN(n)) return '#ffffff';
+  const mix = (c) => Math.round(c + (255 - c) * 0.45);
+  return `rgb(${mix((n >> 16) & 255)},${mix((n >> 8) & 255)},${mix(n & 255)})`;
+}
 function mapIconImage(key) {
   if (!mapIconImages.has(key)) {
     const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 72;
+    canvas.width = canvas.height = 96;
     const ctx = canvas.getContext('2d');
     const [, colour, path] = mapIcons[key];
+    const p = new Path2D(path);
+    ctx.translate(12, 12);
     ctx.scale(3, 3);
-    ctx.strokeStyle = colour;
-    ctx.lineWidth = 1.75;
     ctx.lineCap = ctx.lineJoin = 'round';
-    ctx.stroke(new Path2D(path));
+    ctx.strokeStyle = '#0b0614';
+    ctx.lineWidth = 5.2;
+    ctx.stroke(p);
+    ctx.strokeStyle = mapIconTint(colour);
+    ctx.lineWidth = 2.6;
+    ctx.stroke(p);
     mapIconImages.set(key, canvas.toDataURL());
   }
   return mapIconImages.get(key);

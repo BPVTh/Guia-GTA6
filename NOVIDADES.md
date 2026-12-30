@@ -1,3 +1,25 @@
+- **Bairros e ilhas como no mapa do jogo:** as áreas foram conferidas com o mapa do Jean Ropke (nomes e posições tirados do jogo) e com fotos do próprio mapa do GTA VI mostrando o contorno de cada área.
+  - **Ilhas pelo desenho da terra:** cada ponto em cima de uma ilha, ou na água colada a ela, leva o nome da ilha. Entraram as **Zephyr Islands** (antes caíam em Grayson), as **Saint Attaway Islands** (antes Moreau e Bonanza) e as **Crude Islands** e os **Bancos de areia** (antes Wild Hog Point). Featherstone, Frampton, Hyde e Little Hardin pararam de se misturar com Grayson, Bonanza e Sharktooth. As ilhotas da Draper Bay ficam em Draper Island, como no contorno do jogo.
+  - **Como o jogo divide:** Rusty Town faz parte de Capri; Vespucci, Casanova e Catalan Island são as **Rialto Islands**; a ilha a oeste de Washington Beach é Washington Beach; o Lago Tallaloko fica no Distrito Lummox (leste). Entraram o **Porto de Vice City** e a ilha do **Condomínio Tequesta**, e o **Parque Estadual Richard Barebone** continua como área.
+  - **Nomes que não eram bairro saíram:** autódromo, presídio, pedreira, mina, country club e represa agora ficam no bairro oficial em volta. “Waning Sands” e “Areias Poentes” eram o mesmo lugar.
+  - **Condados como no mapa oficial:** Capri e Belpoint passam para o Condado de Kelly, Hamlet para o de Mariana, e as Featherstone Islands para o de Lummox.
+  - **Pontos fora do lugar:** cerca de 380 pontos que estavam com o bairro de outra região (por exemplo, uma bicicleta em Grayson marcada como Southwind) foram corrigidos pelos vizinhos.
+- **Lojas não são para concluir:** as lojas e oficinas da Edição Ultimate (Stock 305, Electric Fang, Sara’s Unisex Salon, One-Eyed Willie’s e Rideout Customs) saíram da Lista e não têm mais caixinha de concluído, como as outras lojas, bares e serviços. A ficha dos lugares não sugere mais “marcar que já visitou”.
+## 1.9.10
+
+- **Mapa conferido com os dados do jogo (mapa do Jean Ropke):** cada categoria foi comparada ponto a ponto.
+  - **524 pontos novos:** 427 caixas amarelas, 43 contêineres e caixotes da Scoop, 26 fliperamas, 16 mesas de sinuca, 5 helipontos, 4 dobrões, 2 caixas eletrônicos e 1 cofre que faltavam.
+  - **686 pontos na posição exata:** estavam um pouco deslocados (descobertas subaquáticas, sob pontes, saltos, cartas, cofres etc.) e agora ficam no lugar certo do jogo.
+  - **Onde fica de verdade:** 104 cartas e 67 lugares do WAiNK que só tinham texto genérico ganharam a dica de onde estão, por exemplo “Na base do Saint Malo I, procure no sofá amarelo”.
+- **Ícones do mapa no estilo do jogo:** os marcadores perderam a caixinha roxa com bico. Agora são o desenho grosso e claro, com contorno escuro, como os ícones do mapa do próprio GTA VI. Cada categoria mantém um toque da sua cor.
+- **Bairros e ilhas com os nomes oficiais do mapa:** as áreas foram conferidas com o mapa interativo do Jean Ropke (jeanropke.github.io/GTAVIMap), que traz os nomes e as posições tirados do próprio jogo.
+  - **Ilhas pelo desenho da terra:** cada ponto em cima de uma ilha, ou na água colada a ela, leva o nome da ilha. Entraram as **Zephyr Islands** (antes os pontos caíam em Grayson ou Draper Island), as **Saint Attaway Islands** (antes Moreau e Bonanza) e as **Crude Islands** (antes Wild Hog Point). Featherstone, Frampton, Hyde e Little Hardin pararam de se misturar com Grayson, Bonanza e Sharktooth.
+  - **Áreas que faltavam:** Big Pine, Rusty Town, Bancos de areia, Porto de Vice City, Rialto Islands, Vila Abajo, Vila Elwood Lewis, Vila de artistas, Reservatório Kalaga e Condomínio Tequesta (a ilha).
+  - **Nomes que não eram bairro saíram:** autódromo, presídio, pedreira, mina, country club, represa e afins agora ficam no bairro oficial em volta. “Waning Sands” e “Areias Poentes” eram o mesmo lugar e viraram um só.
+  - **Condados como no mapa oficial:** Capri e Belpoint passam para o Condado de Kelly, Hamlet para o de Mariana, e as Featherstone Islands para o de Lummox.
+  - **Pontos fora do lugar:** cerca de 380 pontos que estavam com o bairro de outra região (por exemplo, uma bicicleta em Grayson marcada como Southwind) foram corrigidos pelos vizinhos.
+- **Atalhos no cartão do mapa:** ao tocar num ponto do mapa (atividade, colecionável…), o cartão agora tem um ✓ no canto superior esquerdo, para marcar e desmarcar com um toque, e um ✕ no canto superior direito para fechar. Os dois ficam presos no topo do cartão, mesmo rolando o texto. O botão “Fechar” lá embaixo saiu; quando você vem de uma busca, continua o “Voltar à lista”.
+
 ## 1.9.9
 
 - **Marcar direto no Roteiro:** nos passos de cada capítulo, a caixinha ao lado de cada ficha agora marca e desmarca ali mesmo, com um toque, sem abrir a ficha. O passo continua aberto e a contagem (ex.: 1/3) muda na hora. Tocar no nome continua abrindo a ficha completa.

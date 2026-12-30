@@ -331,8 +331,11 @@ function showPoint(point) {
     (completedCounter ? '' : `<button type="button" id="pointFound" class="pd-main">${doneLabel}</button>`) +
     (entry ? `<button type="button" id="pointGuide">Abrir ficha completa</button>` : '') +
     (point.id.startsWith('personal-') ? '<button type="button" id="pointDelete">Remover ponto pessoal</button>' : '') +
-    `<button type="button" id="pointClose">${$('mapQuery').value.trim() ? 'Voltar à lista' : 'Fechar'}</button></div>`;
-  $('mapDetail').innerHTML =
+    ($('mapQuery').value.trim() ? `<button type="button" id="pointBack">Voltar à lista</button>` : '') + `</div>`;
+  const topo = `<div class="pd-top">` +
+    (completedCounter ? '<span></span>' : `<button type="button" id="pointTick" class="pd-tick${found ? ' on' : ''}" aria-pressed="${found}" aria-label="${esc(doneLabel)}" title="${esc(doneLabel)}">✓</button>`) +
+    `<button type="button" id="pointClose" class="pd-x" aria-label="Fechar">✕</button></div>`;
+  $('mapDetail').innerHTML = topo +
     `<div class="atlas-detail-heading">${mapIconMarkup(point.mapIconKey || mapIconFor(point), found)}<div><h3>${esc(pointLabel(point))}</h3><p>${esc([pointCategory(point), area].filter(Boolean).join(' · '))}</p></div></div>` +
     actions +
     (photo ? `<figure class="vehicle-photo pd-photo"><img src="vehicle-photos/${esc(photo.file)}" alt="${esc(photo.name || pointLabel(point))}" loading="lazy" decoding="async" width="384" height="216"><figcaption>${esc(photo.name || '')}</figcaption></figure>` : '') +
@@ -347,7 +350,7 @@ function showPoint(point) {
     (mark === 'unico' ? `<p class="pd-note">Depois de roubado conta como feito, mas o lugar continua no mapa com a marca ✓.</p>` : '') +
     (!entry && mark !== 'local' ? `<p class="pd-note">Este ponto ainda não tem ficha própria no guia. Use o WAiNK no local para confirmar o que é.</p>` : '');
   $('mapDetail').hidden = false;
-  if (!completedCounter) $('pointFound').onclick = () => {
+  if (!completedCounter) $('pointFound').onclick = $('pointTick').onclick = () => {
     if (entry && !entry.target) {
       setGuideDone(entry, !found);
       mapProgress.found = mapProgress.found.filter(id => id !== point.id);
@@ -360,6 +363,7 @@ function showPoint(point) {
   };
   if (entry) $('pointGuide').onclick = () => showGuideEntry(entry);
   $('pointClose').onclick = () => { $('mapDetail').hidden = true; selectedPoint = null; };
+  if ($('pointBack')) $('pointBack').onclick = $('pointClose').onclick;
   if ($('pointDelete')) $('pointDelete').onclick = () => {
     if (!confirm(`Remover o ponto “${point.name}”?`)) return;
     mapProgress.custom = mapProgress.custom.filter(p => p.id !== point.id);
