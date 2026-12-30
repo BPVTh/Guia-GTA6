@@ -83,13 +83,13 @@
   let iconeCat = null;
   const ICONE_FIXO = {
     'Acrobacias': 'race', 'Acrobacias da AudaCity': 'race', 'Animais aquáticos': 'fish', 'Animais lendários': 'animal', 'Peixes': 'fish', 'Fauna e pesca': 'fish',
-    'Arte de rua do Ahol': 'paint', 'Arte de rua do Ahol — conjuntos': 'paint', 'Murais 1010': 'paint', 'Atividades': 'sport', 'Esportes e jogos': 'sport',
-    'Caixas de saque amarelas': 'box', 'Contêineres da Scoop': 'box', 'Cartas colecionáveis — conjuntos': 'card', 'Cofres e códigos': 'safe',
+    'Arte de rua do Ahol': 'k-streetart', 'Arte de rua do Ahol — conjuntos': 'k-streetart', 'Murais 1010': 'k-mural', 'Atividades': 'sport', 'Esportes e jogos': 'sport',
+    'Caixas de saque amarelas': 'k-loot', 'Contêineres da Scoop': 'k-scoop', 'Cartas colecionáveis — conjuntos': 'card', 'Cofres e códigos': 'safe',
     'Contatos e arcos': 'mission', 'Estranhos e Malucos': 'mission', 'Missões secundárias': 'mission', 'Edição Ultimate': 'star', 'Perdíveis': 'mission',
-    'Dobrões de ouro': 'gem', 'Equipamento': 'target', 'Gangues': 'target', 'Laboratórios Kitty Litter': 'lab', 'Listas de alvos do Bret': 'animal',
-    'Livros e revistas': 'book', 'Mensagens em garrafas': 'bottle', 'Melhores veículos por classe': 'car', 'Música secreta': 'music',
-    'Tesouros do Kenton': 'gem', 'Videogames do jogo': 'game', 'Cheats do modo história': 'secret', 'Metas dos 100%': 'star', 'Mistérios': 'secret',
-    'Desafios': 'star', 'Troféus e conquistas': 'star', 'Roubos rápidos': 'gem', 'Descobertas subaquáticas': 'boat',
+    'Dobrões de ouro': 'k-doubloon', 'Equipamento': 'target', 'Gangues': 'target', 'Laboratórios Kitty Litter': 'k-kittylab', 'Listas de alvos do Bret': 'k-hunting',
+    'Livros e revistas': 'book', 'Mensagens em garrafas': 'k-bottle', 'Melhores veículos por classe': 'car', 'Música secreta': 'music',
+    'Tesouros do Kenton': 'k-treasure', 'Videogames do jogo': 'game', 'Cheats do modo história': 'secret', 'Metas dos 100%': 'star', 'Mistérios': 'secret',
+    'Desafios': 'star', 'Troféus e conquistas': 'star', 'Roubos rápidos': 'gem', 'Descobertas subaquáticas': 'k-underwater',
   };
   function iconeKey(e) {
     if (ICONE_FIXO[e.cat]) return ICONE_FIXO[e.cat];

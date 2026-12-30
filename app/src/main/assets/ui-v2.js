@@ -224,12 +224,12 @@
     { key: 'Lojas de bebidas', label: 'Assaltos: bebidas', icon: 'box' },
   ];
   const COLLECTIBLES = [
-    ['Cartas colecionáveis', 'card'], ['Mensagens em garrafas', 'bottle'], ['Flamingos de cocaína', 'gem'], ['Dobrões de ouro', 'gem'],
-    ['Meteoritos', 'meteorite'], ['Arte de rua do Ahol', 'paint'], ['WAiNK', 'camera'],
-    ['Contêineres da Scoop', 'scoop'], ['Caixas de saque amarelas', 'box'], ['Armas únicas', 'target'],
-    ['Cofres', 'safe'], ['Revistas de estilo', 'book'], ['Segredos e easter eggs', 'secret'],
-    ['Easter eggs', 'secret'], ['Acrobacias aéreas', 'air'], ['Saltos acrobáticos', 'parachute'],
-    ['Cestas de basquete', 'basket'], ['Troféus e conquistas', 'star'], ['Cheats do modo história', 'game'],
+    ['Cartas colecionáveis', 'card'], ['Mensagens em garrafas', 'k-bottle'], ['Flamingos de cocaína', 'k-flamingo'], ['Dobrões de ouro', 'k-doubloon'],
+    ['Meteoritos', 'k-meteorite'], ['Arte de rua do Ahol', 'k-streetart'], ['WAiNK', 'k-waink'],
+    ['Contêineres da Scoop', 'k-scoop'], ['Caixas de saque amarelas', 'k-loot'], ['Armas únicas', 'k-weapon'],
+    ['Cofres', 'safe'], ['Revistas de estilo', 'k-magazine'], ['Segredos e easter eggs', 'secret'],
+    ['Easter eggs', 'secret'], ['Acrobacias aéreas', 'k-bridge'], ['Saltos acrobáticos', 'k-stunt'],
+    ['Cestas de basquete', 'k-hoop'], ['Troféus e conquistas', 'star'], ['Cheats do modo história', 'game'],
   ].filter(([cat]) => catCount.has(cat)).map(([cat, icon]) => ({ key: cat, label: cat, icon }));
   const ALL_COLLS = new Map([...GUIDES, ...COLLECTIBLES].filter((c) => c.view || c.appearance || c.subset || catCount.has(c.key)).map((c) => [c.key, c]));
   const PLACES = [...catCount.keys()].filter((c) => groupFor(c) === 'lugares').sort((a, b) => a.localeCompare(b, 'pt-BR')).map((c) => ({ key: c, label: c, icon: 'pin', place: true }));

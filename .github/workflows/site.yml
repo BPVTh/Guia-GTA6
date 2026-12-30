@@ -1,0 +1,39 @@
+name: Publicar o guia na internet (GitHub Pages)
+
+# Publica a mesma tela do app como site (ex.: https://bpvth.github.io/Guia-GTA6/).
+# Roda quando você envia uma tag de versão (ex.: v1.9.12) ou à mão em
+# Actions → "Publicar o guia na internet" → Run workflow.
+# O progresso fica salvo no navegador de cada pessoa: um não mexe no do outro.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar o site
+        run: |
+          mkdir -p _site
+          cp -r app/src/main/assets/. _site/
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

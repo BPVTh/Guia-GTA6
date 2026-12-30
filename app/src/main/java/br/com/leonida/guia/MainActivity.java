@@ -82,7 +82,15 @@ public final class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 WebResourceResponse r = assets.shouldInterceptRequest(request.getUrl());
                 if (r != null) return r;
-                // Tudo fora dos arquivos do app fica bloqueado: o guia é 100% offline.
+                // Exceções: as fotos dos pontos do mapa (Open GTA 6 Map e mapa do Jean Ropke), quando houver internet.
+                Uri u = request.getUrl();
+                if ("GET".equals(request.getMethod()) && u != null && "https".equals(u.getScheme())
+                        && "raw.githubusercontent.com".equals(u.getHost()) && u.getPath() != null
+                        && u.getPath().startsWith("/fbritoferreira/gta6/main/public/screenshots/")) return null;
+                if ("GET".equals(request.getMethod()) && u != null && "https".equals(u.getScheme())
+                        && "map-tiles.b-cdn.net".equals(u.getHost()) && u.getPath() != null
+                        && u.getPath().startsWith("/media/gtavi/")) return null;
+                // Todo o resto fora dos arquivos do app fica bloqueado: o guia funciona offline.
                 return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
                         Collections.<String, String>emptyMap(), new ByteArrayInputStream(new byte[0]));
             }

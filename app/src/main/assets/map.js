@@ -56,14 +56,18 @@ function installSiteDirectory() {
 
 const MAP_PROGRESS = 'leonida-offline-map-v1';
 const MAP_HIDE_COMPLETED = 'leonida-map-hide-completed-v1';
-let mapProgress = { found: [], custom: [] };
+let mapProgress = { found: [], custom: [], fav: [], notes: {} };
 function validateMapProgress(value) {
-  if (!value || typeof value !== 'object') return { found: [], custom: [] };
+  if (!value || typeof value !== 'object') return { found: [], custom: [], fav: [], notes: {} };
   const found = Array.isArray(value.found) ? value.found.filter(id => typeof id === 'string').slice(0, 100000) : [];
   const custom = Array.isArray(value.custom) ? value.custom.filter(p => p && typeof p.id === 'string' &&
     p.id.startsWith('personal-') && typeof p.name === 'string' && p.name.length <= 160 &&
     Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.y >= 0 && p.x <= 1024 && p.y <= 1024).slice(0, 1000) : [];
-  return { found, custom };
+  const fav = Array.isArray(value.fav) ? value.fav.filter(id => typeof id === 'string').slice(0, 5000) : [];
+  const notes = {};
+  if (value.notes && typeof value.notes === 'object') for (const [k, v] of Object.entries(value.notes).slice(0, 5000))
+    if (typeof v === 'string' && v.trim()) notes[k] = v.slice(0, 1000);
+  return { found, custom, fav, notes };
 }
 try { mapProgress = validateMapProgress(JSON.parse(localStorage.getItem(MAP_PROGRESS))); } catch { /* Start with empty progress. */ }
 let mapView;
@@ -217,6 +221,8 @@ function mergeMapProgress(value) {
   const imported = validateMapProgress(value);
   mapProgress.found = [...new Set([...mapProgress.found, ...imported.found])];
   mapProgress.custom = [...new Map([...imported.custom, ...mapProgress.custom].map(p => [p.id, p])).values()];
+  mapProgress.fav = [...new Set([...(mapProgress.fav || []), ...imported.fav])];
+  mapProgress.notes = { ...imported.notes, ...(mapProgress.notes || {}) };
   saveMapProgress();
 }
 
@@ -236,16 +242,43 @@ function initializeMap() {
   mapView = L.map('mapCanvas', { crs: L.CRS.Simple, minZoom: -3, maxZoom: 7,
     maxBounds: bounds.pad(0.30), preferCanvas: true, attributionControl: false });
   L.control.attribution({ prefix: false }).addTo(mapView);
+  // Base do mapa: imagem oficial da Rockstar (via mapa do Jean Ropke), dia ou noite, guardada no app (funciona offline)
+  const JEAN = window.LEONIDA_MAPA_JEAN;
+  const ESTILO_KEY = 'leonida-mapa-estilo';
+  let estilo = 'dia';
+  try { estilo = localStorage.getItem(ESTILO_KEY) || 'dia'; } catch { /* padrão */ }
+  const VAZIO = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   const tiles = new Set(cartography.tiles);
+  const conjuntos = JEAN ? { dia: new Set(JEAN.dia), noite: new Set(JEAN.noite) } : null;
   const TileLayer = L.TileLayer.extend({
     getTileUrl(coords) {
+      if (conjuntos) {
+        const k = `${coords.z}/${coords.x}/${coords.y}`;
+        return conjuntos[estilo].has(k) ? `cartography/mapa-${estilo}/${coords.z}/${coords.z},${coords.y},${coords.x}.webp` : VAZIO;
+      }
       return tiles.has(`${coords.z}/${coords.x}/${coords.y}`)
         ? `cartography/tiles/${coords.z}/${coords.z},${coords.y},${coords.x}.webp`
-        : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+        : VAZIO;
     }
   });
-  new TileLayer('', { minZoom: -3, maxZoom: 7, minNativeZoom: 0, maxNativeZoom: cartography.maxNativeZoom, bounds, noWrap: true,
-    attribution: '<a href="https://github.com/fbritoferreira/gta6">Open GTA 6 Map</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>' }).addTo(mapView);
+  const base = new TileLayer('', { minZoom: -3, maxZoom: 7, minNativeZoom: 0, maxNativeZoom: JEAN ? JEAN.maxNativeZoom : cartography.maxNativeZoom, bounds, noWrap: true,
+    attribution: JEAN ? 'Mapa: Rockstar Games · via <a href="https://jeanropke.github.io/GTAVIMap/">mapa do Jean Ropke</a>' :
+      '<a href="https://github.com/fbritoferreira/gta6">Open GTA 6 Map</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>' }).addTo(mapView);
+  const pintarFundo = () => {
+    const c = mapView.getContainer();
+    c.style.background = JEAN ? (estilo === 'noite' ? '#272962' : '#549cb4') : '';
+    c.classList.toggle('mapa-dia', Boolean(JEAN) && estilo === 'dia');
+  };
+  pintarFundo();
+  window.leonidaMapaEstilo = (novo) => {
+    if (!JEAN) return estilo;
+    if (novo && novo !== estilo) {
+      estilo = novo;
+      try { localStorage.setItem(ESTILO_KEY, estilo); } catch { /* só nesta sessão */ }
+      base.redraw(); pintarFundo();
+    }
+    return estilo;
+  };
   mapView.fitBounds(bounds);
   $('mapReset').onclick = () => mapView.fitBounds(bounds);
   markers = L.layerGroup().addTo(mapView);
@@ -311,6 +344,22 @@ function pointPhoto(point, entry) {
   return best?.photo || null;
 }
 
+// Fotos do local (online): primeiro a do mapa do Jean Ropke, depois a do Open GTA 6 Map
+function pointShots(point) {
+  const out = [];
+  if (point.jeanShot && /^[\w.\-]+\.(webp|jpg|png)$/.test(point.jeanShot)) out.push(`https://map-tiles.b-cdn.net/media/gtavi/${point.jeanShot}`);
+  if (point.screenshot && /^screenshots\/[\w.\-]+\.(webp|jpg|png)$/.test(point.screenshot)) out.push(`https://raw.githubusercontent.com/fbritoferreira/gta6/main/public/${point.screenshot}`);
+  return out;
+}
+window.pointShots = pointShots;
+// Favoritos (estrela) e anotações por ponto, salvos junto com o progresso do mapa
+function isFav(point) { return (mapProgress.fav || []).includes(point.id); }
+function setFav(point, on) {
+  const set = new Set(mapProgress.fav || []);
+  if (on) set.add(point.id); else set.delete(point.id);
+  mapProgress.fav = [...set]; saveMapProgress();
+}
+window.leonidaIsFav = isFav;
 function showPoint(point) {
   selectedPoint = point;
   const entry = guideByPin.get(point.id);
@@ -334,10 +383,12 @@ function showPoint(point) {
     ($('mapQuery').value.trim() ? `<button type="button" id="pointBack">Voltar à lista</button>` : '') + `</div>`;
   const topo = `<div class="pd-top">` +
     (completedCounter ? '<span></span>' : `<button type="button" id="pointTick" class="pd-tick${found ? ' on' : ''}" aria-pressed="${found}" aria-label="${esc(doneLabel)}" title="${esc(doneLabel)}">✓</button>`) +
+    `<button type="button" id="pointFav" class="pd-fav${isFav(point) ? ' on' : ''}" aria-pressed="${isFav(point)}" aria-label="Favorito" title="Favorito (meta)">★</button>` +
     `<button type="button" id="pointClose" class="pd-x" aria-label="Fechar">✕</button></div>`;
   $('mapDetail').innerHTML = topo +
     `<div class="atlas-detail-heading">${mapIconMarkup(point.mapIconKey || mapIconFor(point), found)}<div><h3>${esc(pointLabel(point))}</h3><p>${esc([pointCategory(point), area].filter(Boolean).join(' · '))}</p></div></div>` +
     actions +
+    (!photo ? pointShots(point).map((u, i) => `<figure class="pd-photo pd-shot"><img src="${esc(u)}" alt="Foto do local" loading="lazy" decoding="async" width="320" height="180" onerror="this.closest('figure').classList.add('pd-shot-off')"><figcaption>${i ? 'Outra foto do local' : 'Foto do local'} · precisa de internet</figcaption></figure>`).join('') : '') +
     (photo ? `<figure class="vehicle-photo pd-photo"><img src="vehicle-photos/${esc(photo.file)}" alt="${esc(photo.name || pointLabel(point))}" loading="lazy" decoding="async" width="384" height="216"><figcaption>${esc(photo.name || '')}</figcaption></figure>` : '') +
     (where && point.hood && !String(where).includes(point.hood) ? row('Este ponto', area) + row('Onde costuma aparecer', where) : row('Onde fica', where || area)) +
     (entry?.unlock ? row('Como liberar', entry.unlock) : '') +
@@ -348,8 +399,17 @@ function showPoint(point) {
     (mark === 'local' ? `<p class="pd-note">Lugar fixo do mapa: continua lá, então não tem o que concluir.</p>` : '') +
     (mark === 'roubo' ? `<p class="pd-note">O lugar continua no mapa depois do roubo e pode ser roubado de novo; a marca só lembra que você já roubou aqui.</p>` : '') +
     (mark === 'unico' ? `<p class="pd-note">Depois de roubado conta como feito, mas o lugar continua no mapa com a marca ✓.</p>` : '') +
-    (!entry && mark !== 'local' ? `<p class="pd-note">Este ponto ainda não tem ficha própria no guia. Use o WAiNK no local para confirmar o que é.</p>` : '');
+    (!entry && (point.descPT || point.description) ? row('Como achar', point.descPT || point.description) : '') +
+    (entry && point.jeanHint && !String(where || '').includes(point.jeanHint) && !steps.some((t) => String(t).includes(point.jeanHint)) ? row('Dica do local', point.jeanHint) : '') +
+    `<div class="pd-row pd-nota"><span class="label">Minha anotação</span><textarea id="pointNote" rows="2" maxlength="1000" placeholder="Ex.: voltar à noite; precisa do Cut-Off Tool">${esc((mapProgress.notes || {})[point.id] || '')}</textarea></div>`;
   $('mapDetail').hidden = false;
+  $('pointFav').onclick = () => { setFav(point, !isFav(point)); $('pointFav').classList.toggle('on', isFav(point)); $('pointFav').setAttribute('aria-pressed', String(isFav(point))); redrawMarkers(); window.leonidaMapFiltrosSync?.(); };
+  $('pointNote').oninput = () => {
+    const v = $('pointNote').value.trim();
+    mapProgress.notes = mapProgress.notes || {};
+    if (v) mapProgress.notes[point.id] = v.slice(0, 1000); else delete mapProgress.notes[point.id];
+    clearTimeout($('pointNote').t); $('pointNote').t = setTimeout(saveMapProgress, 400);
+  };
   if (!completedCounter) $('pointFound').onclick = $('pointTick').onclick = () => {
     if (entry && !entry.target) {
       setGuideDone(entry, !found);
@@ -433,8 +493,10 @@ function refreshMapResults(resetLimit = true) {
   const found = new Set(mapProgress.found);
   const hiddenKinds = mapHiddenKinds();
   const freeLook = !category && !query.length;
+  const soFav = freeLook && window.leonidaSoFavoritos && window.leonidaSoFavoritos();
   const filtered = [...pins, ...mapProgress.custom].filter(point => {
-    if (freeLook && hiddenKinds.has(point.kind)) return false;
+    if (soFav) return isFav(point);
+    if (freeLook && (hiddenKinds.has(point.kind) || (point.subKey && hiddenKinds.has(point.subKey)))) return false;
     const matchesCategory = contentType ? typeOfPoint(point) === contentType :
       !category || point.kind === category || (category === '__personal' && point.id.startsWith('personal-'));
     return matchesCategory && (!region || pinRegion(point) === region) &&
@@ -611,7 +673,7 @@ function redrawMarkers() {
     const title = `${pointLabel(point)} · ${pointCategory(point)}${completed ? (pointMark(point) ? ' · Já roubado' : ' · Concluído') : ''}`;
     const icon = L.divIcon({
       className: `atlas-pin${completed ? ' is-done' : ''}`,
-      html: mapIconMarkup(point.mapIconKey || mapIconFor(point), completed),
+      html: mapIconMarkup(point.mapIconKey || mapIconFor(point), completed) + (isFav(point) ? '<span class="atlas-fav">★</span>' : '') + ((mapProgress.notes || {})[point.id] ? '<span class="atlas-nota">✎</span>' : ''),
       iconSize: [32, 38],
       iconAnchor: [16, 37],
     });
