@@ -1,4 +1,4 @@
-## 1.9.13
+## 1.9.14
 
 - **Sincronizar app e site:** no menu ⋮ → Configurações há o novo quadro “Sincronizar app e site”. **Enviar meu progresso** gera uma mensagem com um código (um progresso grande, com 17 mil marcações, cabe numa mensagem de WhatsApp). **Receber progresso** mostra antes o que vai mudar (quantas marcações novas, quantas desmarcadas) e só junta quando você confirma.
 - **Vale a mudança mais recente:** o guia agora anota quando você marca e quando desmarca cada coisa. O que foi marcado em qualquer um dos lados fica marcado, e o que você desmarcou por último também é desmarcado do outro lado. Vão juntos etapas, contadores, pontos do mapa, favoritos, anotações, pontos seus, a conferência com o menu do jogo e os Meus filtros.
@@ -9,7 +9,7 @@
 - **Passo a passo de sincronizar:** três abas com o caminho completo, número por número: *Do celular para o computador*, *Do computador para o celular* e *Entre dois celulares*. Abre na aba certa para onde você está (no app, celular → computador; no site, o contrário).
 - **Passo a passo do backup em arquivo:** como exportar, levar o arquivo para o outro aparelho e importar. CSV e PDF ficaram à parte, com o aviso de que não servem para guardar o progresso.
 - **Sobre o guia mais limpo:** o menu ⋮ → **Sobre o guia** agora tem só o que é do app: Como usar, Sobre o app, O que tem no guia, Confiabilidade, Créditos e Aviso legal.
-- **Versão também no site:** o site mostra o número da versão (ex.: “Versão 1.9.13 · site”), e o aviso de versões diferentes na sincronização fica completo.
+- **Versão também no site:** o site mostra o número da versão (ex.: “Versão 1.9.14 · site”), e o aviso de versões diferentes na sincronização fica completo.
 - **Abre duas vezes mais rápido:** num celular intermediário, o guia ficava pronto em uns 11 segundos; agora fica em uns 5. O nome em português de cada ponto do mapa já vem calculado (antes eram traduzidos 8.500 nomes toda vez que o app abria), a ligação das fichas com os pontos usa um índice por palavra, e o mapa é desenhado uma vez na abertura, em vez de cinco. O conteúdo é exatamente o mesmo de antes: comparei ponto por ponto e ficha por ficha.
 - **Mapa com 4 vezes menos arquivos:** as imagens do mapa foram juntadas de 4 em 4 (cada uma com 1024 px), com a mesma nitidez. São 2.342 arquivos em vez de 8.674, e o mapa de dia ficou menor (21 MB em vez de 29 MB). A pasta do mapa antigo, que não era mais usada, saiu.
 - **Lembrete de backup:** se você tem progresso marcado e passa 7 dias sem exportar nem sincronizar, aparece um pontinho rosa no menu ⋮ e um aviso em Configurações, com Exportar agora, Enviar para outro aparelho e Lembrar depois.
