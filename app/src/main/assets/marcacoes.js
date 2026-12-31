@@ -14,7 +14,8 @@
   const LOCAL_KIND = new Set(['equipment', 'mailbox', 'shop', 'food', 'transport', 'civic', 'building', 'safehouse', 'leisure', 'clothing']);
   // Como no mapa do Jean Ropke: locais e itens que reaparecem não têm o que concluir. Valem para pontos sem ficha;
   // com ficha (arma da coleção, peixe, animal…), quem decide é a ficha.
-  const LOCAL_TYPE = new Set(['Arcade', 'Mini golf', 'Car Dealership', 'Car Meet', 'Clothing Souvenir', 'Clothing Sportswear',
+  // fliperamas e mesas de sinuca dão para marcar: há desafios de vencer cada um
+  const LOCAL_TYPE = new Set(['Mini golf', 'Car Dealership', 'Car Meet', 'Clothing Souvenir', 'Clothing Sportswear',
     'Armor Spawn', 'Vice City Portal', 'Fishing spot', 'Hunting']); // arma do mapa (casa do Gun Nut, esconderijos…) dá para marcar como visitada
 
   function marcaEntrada(e) {

@@ -104,7 +104,7 @@ const mapLabels = {
   magazine: 'Livros e revistas', meditation: 'Meditação', underwater: 'Descobertas subaquáticas',
   kenton: 'Tesouros do Kenton', playlist: 'Playlists', hoop: 'Basquete', bret: 'Desafios do Bret',
   stunt: 'Acrobacias', race: 'Corridas', drone: 'Corridas de drone', range: 'Estandes de tiro',
-  arcade: 'Fliperama, sinuca e minigolfe', gang: 'Operações ilegais', bank: 'Bancos e cofres-fortes',
+  arcade: 'Fliperamas', pool: 'Sinuca', gang: 'Operações ilegais', bank: 'Bancos e cofres-fortes',
   smash: 'Roubos rápidos', store: 'Lojas assaltáveis', fence: 'Receptadores e Pay n Spray',
   kittylab: 'Laboratórios Kitty Litter', loot: 'Caixas amarelas e telefones', doubloon: 'Dobrões', watch: 'Relógios',
   clothing: 'Estilos e roupas', easteregg: 'Easter eggs e segredos', other: 'Outros locais',

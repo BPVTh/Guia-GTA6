@@ -11,7 +11,7 @@
     ['exp', 'Exploração e saque', ['loot', 'mailbox', 'scoop', 'safe', 'clothing', 'equipment']],
     ['crime', 'Crime e dinheiro', ['gang', 'bank', 'store', 'smash', 'fence', 'payday', 'towatm', 'kittylab']],
     ['corr', 'Corridas e acrobacias', ['race', 'drone', 'stunt', 'basejump', 'bridge', 'knife', 'hoop']],
-    ['ativ', 'Atividades e esportes', ['arcade', 'range', 'meditation', 'leisure']],
+    ['ativ', 'Atividades e esportes', ['arcade', 'pool', 'range', 'meditation', 'leisure']],
     ['fauna', 'Animais e pesca', ['hunting', 'bret', 'fishing']],
     ['enc', 'Encontros aleatórios', ['event']],
     ['seg', 'Segredos e mistérios', ['easteregg', 'other']],

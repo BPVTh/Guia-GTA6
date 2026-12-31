@@ -244,6 +244,9 @@
     merge('e0354', [], { title: 'Dominator piromania', nameEN: 'Vapid Firebug Dominator', facts: Object.assign(fatos, (find('e0354') || {}).facts || {}), vehiclePhoto: fb && fb.vehiclePhoto });
     merge('e0376', [], { title: 'Kamacho traficante de armas', nameEN: 'Canis Gunrunner Kamacho', facts: Object.assign({ 'Série': 'Todos os terrenos', Fabricante: 'Canis', 'Modelo base': 'Canis Kamacho' }, (find('e0376') || {}).facts || {}) });
     merge('e0362', [], { title: 'Penumbra dragão azul', nameEN: 'Maibatsu Blue Drake Penumbra' });
+    // o Elegy Venturas BLVD é o prêmio do GTA+: sem a assinatura, a série Corrida de rua do jogo tem 16
+    { const v = find('gta-car-venturas-blvd-elegy'); if (v) { v.facts = Object.assign({}, v.facts || {}, { 'Série': 'Corrida de rua', 'Exige': 'GTA+' }); v.unlock = 'Só para quem tem GTA+: é o prêmio da assinatura. Sem GTA+, a série Corrida de rua do jogo tem 16 carros.'; } }
+    { const v = find('gta-poi-zs3ct1w0'); if (v) { v.searchAlias = [v.searchAlias, v.title, 'Twinstripe Vigero'].filter(Boolean).join(' '); v.title = 'Vigero listras duplas'; } }
     // a ficha do Beast Chino com o passo a passo do código 7304 é o mesmo carro que "Chino feroz"
     merge('gta-car-beast-chino', ['e0371']);
     // não estão na lista de Distintos do jogo: Akane com arte de anime e o kit Ganado Retro Build da oficina

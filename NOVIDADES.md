@@ -1,3 +1,10 @@
+## 1.9.22
+
+- Seção nova na Lista, GTA+: o que só existe para quem assina o GTA+ (o Elegy Venturas BLVD e a garagem da Caledonia Boulevard, em Crosstown) fica ali, fora das contas do jogo sem assinatura. Com isso a Corrida de rua fica com os 16 do jogo. O “Vigero listra duplicada” passou a se chamar Vigero listras duplas.
+- A “Escopeta de bomba” de Key Lento era a Comshot 12 Unpacked repetida: o ponto saiu e fica só o da Comshot.
+- Sinuca e fliperama separados no mapa, cada um com o seu símbolo (bola 8 para as mesas de sinuca, gabinete de fliperama para as máquinas), e os dois dão para marcar como concluídos (há desafios de vencer nas mesas e nas máquinas). As máquinas do mapa ficaram ligadas às fichas de fliperama do mesmo bairro, e o minigolfe foi para Lazer e esporte.
+- Armas repetidas perto das únicas: a casa do fanático por armas (Key Lento) e o “esconderijo de armas” viraram um ponto só com o SMS-01 Gun Nut (o que tem na casa ficou na ficha); o SMS-01 comum de Ambrosia era o Gun Nut; a Hobo à venda na Zenon's era a Hobo Backdoor; o fuzil de precisão na cabana do caçador era o SM-69 do caçador cruel; e a Laird 350 dos gêmeos e a KZ-59 da San4San tinham dois pontos cada.
+
 ## 1.9.21
 
 - Fotos novas: 164 caixas amarelas e telefones públicos amarelos (e 1 cofre) que estavam sem foto ganharam a foto do local, com a explicação de onde fica exatamente (telhado, escada, porta, o que atirar para derrubar…).

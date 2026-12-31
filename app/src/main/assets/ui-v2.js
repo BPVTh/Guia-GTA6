@@ -146,6 +146,7 @@
     ['segredos', 'Segredos e mistérios', ['Segredos e easter eggs', 'Mistérios', 'Cheats do modo história']],
     ['veiculos', 'Veículos', ['Veículos', 'Veículos de destaque', 'Melhores veículos por classe', 'Ache carros para o Wyman', 'Lista de desejos do Randy', 'Veículos para o Moses']],
     ['visual', 'Roupas e visual', ['Revistas de estilo', 'Roupas e acessórios encontrados']],
+    ['gtaplus', 'GTA+', ['GTA+']],
     ['outros', 'Outros', []],
   ];
   const themeOf = new Map();

@@ -227,7 +227,7 @@
     ['Colecionáveis', ['card', 'meteorite', 'flamingo', 'doubloon', 'loot', 'mailbox', 'scoop', 'waink', 'streetart', 'mural', 'bottle', 'watch', 'magazine', 'bookswap', 'playlist', 'package', 'underwater', 'treasure', 'weapon', 'clothing']],
     ['Crime e dinheiro', ['gang', 'safe', 'bank', 'smash', 'store', 'fence', 'payday', 'towatm', 'kittylab']],
     ['Corridas e acrobacias', ['race', 'drone', 'stunt', 'basejump', 'equipment', 'bridge', 'knife', 'hoop']],
-    ['Atividades e eventos', ['arcade', 'range', 'meditation', 'event', 'vehicle']],
+    ['Atividades e eventos', ['arcade', 'pool', 'range', 'meditation', 'event', 'vehicle']],
     ['Animais e pesca', ['hunting', 'fishing']],
     ['Segredos', ['easteregg']],
     ['Lugares e serviços', ['shop', 'food', 'hotel', 'transport', 'civic', 'leisure', 'nature', 'building', 'safehouse', 'other']],
