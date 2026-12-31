@@ -15,7 +15,7 @@
   // Como no mapa do Jean Ropke: locais e itens que reaparecem não têm o que concluir. Valem para pontos sem ficha;
   // com ficha (arma da coleção, peixe, animal…), quem decide é a ficha.
   const LOCAL_TYPE = new Set(['Arcade', 'Mini golf', 'Car Dealership', 'Car Meet', 'Clothing Souvenir', 'Clothing Sportswear',
-    'Armor Spawn', 'Vice City Portal', 'Fishing spot', 'Hunting', 'Weapon pickup']);
+    'Armor Spawn', 'Vice City Portal', 'Fishing spot', 'Hunting']); // arma do mapa (casa do Gun Nut, esconderijos…) dá para marcar como visitada
 
   function marcaEntrada(e) {
     if (!e) return '';

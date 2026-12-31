@@ -109,7 +109,7 @@ const mapLabels = {
   kittylab: 'Laboratórios Kitty Litter', loot: 'Caixas amarelas e telefones', doubloon: 'Dobrões', watch: 'Relógios',
   clothing: 'Estilos e roupas', easteregg: 'Easter eggs e segredos', other: 'Outros locais',
   package: 'Pacotes escondidos', mailbox: 'Caixas de correio (conteúdo aleatório)', equipment: 'Equipamentos (paraquedas, mergulho, colete)', meteorite: 'Meteoritos', treasure: 'Tesouros', bottle: 'Mensagens em garrafas',
-  bookswap: 'Trocas de livros', mural: 'Murais 1010', streetart: 'Arte de rua Ahol', vehicle: 'Distintos',
+  bookswap: 'Trocas de livros', mural: 'Murais 1010', streetart: 'Arte de rua Ahol', vehicle: 'Veículos',
   bridge: 'Passagens sob pontes', knife: 'Voos de faca', basejump: 'Saltos BASE', fishing: 'Pesca',
   hunting: 'Caça', event: 'Eventos aleatórios', safe: 'Cofres', towatm: 'Caixas eletrônicos',
   payday: 'Empréstimos rápidos', weapon: 'Armas encontradas', safehouse: 'Esconderijos',

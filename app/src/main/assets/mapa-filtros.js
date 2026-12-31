@@ -48,9 +48,14 @@
     if (p.kind === 'card') {
       if (p.altSpot) { s = 'alt'; rot = 'Segundo local da carta'; }
       else { const t = n_(p.type + ' ' + p.name); const k = Object.keys(COLECAO).find((c) => t.includes(c)); s = k || 'outras'; rot = k ? COLECAO[k] : 'Outras coleções'; }
-    } else if (p.kind === 'vehicle') {
+    } else if (['vehicle', 'weapon', 'waink'].includes(p.kind) || (p.kind === 'easteregg' && !p.grupoJean)) {
+      // Mesma divisão da Lista: a classe/tipo da ficha ligada ao ponto (Cupê, Distintos, Armas únicas, Curiosidades…)
       const e = typeof guideByPin !== 'undefined' && guideByPin.get(p.id);
-      rot = (e && e.facts && (e.facts.Classe || e.facts.Tipo)) || (p.type === 'Vehicle request' ? 'Pedidos de veículos' : 'Outros veículos');
+      const DO_KIND = { vehicle: 'Veículos', weapon: 'Armas', waink: 'WAiNK', easteregg: 'Segredos' };
+      const daLista = e && (p.kind === 'weapon' ? String(e.cat || '').replace(/^Armas comuns$/, 'Armas comuns').replace(/^Armas únicas$/, 'Armas únicas')
+        : p.kind === 'easteregg' ? (e.grupoSeg || e.wreck) : p.kind === 'waink' ? e.wreck : (e.listaTipo || (e.cat === 'Veículos de destaque' ? 'Distintos' : '')));
+      rot = daLista && !/^(Missões|Animais|Eventos|Segredos e easter|Revistas|WAiNK$|Locais de WAiNK$)/.test(daLista) ? daLista
+        : e ? (e.cat === 'Veículos de destaque' ? 'Distintos' : e.cat) : (p.kind === 'easteregg' ? 'Outros segredos' : `${DO_KIND[p.kind]} sem ficha`);
       s = n_(rot);
     } else if (p.kind === 'event') {
       const ce = chaveEv(p.name);
@@ -69,14 +74,14 @@
         : ['mamiferos', 'Mamíferos'];
     } else if (p.kind === 'equipment') {
       [s, rot] = [n_(p.equip || 'outros'), p.equip || 'Outros equipamentos'];
-    } else if (p.kind === 'easteregg') {
+    } else if (p.kind === 'easteregg' && p.grupoJean) {
       // Como no mapa do Jean Ropke: os grupos de easter eggs (Portal de Vice City, Os Quatro Cavaleiros…)
       [s, rot] = p.grupoJean ? [n_(p.grupoJean), p.grupoJean] : ['zz-outros', 'Outros segredos'];
     } else if (p.kind === 'loot') {
       // Como no mapa do Jean: caixa amarela e telefone público amarelo são coisas diferentes
       [s, rot] = p.lootTipo === 'telefone' ? ['telefone', 'Telefones públicos amarelos']
         : p.cardReport ? ['carta', 'Caixas que já deram carta (sorteio)'] : ['caixa', 'Caixas amarelas']; }
-    else if (['shop', 'food', 'transport', 'civic', 'building', 'leisure', 'other', 'weapon', 'fence', 'gang', 'store'].includes(p.kind)) { s = n_(p.type || 'outros'); rot = TIPO_PT[p.type] || p.type || 'Outros'; }
+    else if (['shop', 'food', 'transport', 'civic', 'building', 'leisure', 'other', 'fence', 'gang', 'store'].includes(p.kind)) { s = n_(p.type || 'outros'); rot = TIPO_PT[p.type] || p.type || 'Outros'; }
     if (!s) return '';
     const key = `${p.kind}|${s}`;
     if (!subLabel.has(key)) subLabel.set(key, rot);
@@ -137,9 +142,31 @@
     const found = new Set(mapProgress.found);
     const nums = new Map();
     // [feitos, total, lugares fixos]: lugar fixo (loja, serviço…) não tem o que concluir, então não entra na conta
-    const add = (k, p, loc) => { const v = nums.get(k) || [0, 0, 0]; v[1]++; if (loc) v[2]++; else if (pointDone(p, found)) v[0]++; nums.set(k, v); };
-    for (const p of pins) { const loc = typeof pointMark === 'function' && pointMark(p) === 'local'; add(p.kind, p, loc); if (p.subKey) add(p.subKey, p, loc); }
-    for (const [id, ks] of secKinds) { const v = [0, 0, 0]; for (const k of ks) { const x = nums.get(k) || [0, 0, 0]; v[0] += x[0]; v[1] += x[1]; v[2] += x[2]; } nums.set('sec:' + id, v); }
+    // Conta ITENS, como a Lista: um carro com dez pontos no mapa é um carro só (a ficha conta uma vez)
+    const vistos = new Map();
+    const add = (k, p, loc, item) => {
+      let s = vistos.get(k); if (!s) vistos.set(k, s = new Set());
+      if (s.has(item)) return; s.add(item);
+      const v = nums.get(k) || [0, 0, 0]; v[1]++; if (loc) v[2]++; else if (pointDone(p, found)) v[0]++; nums.set(k, v);
+    };
+    for (const p of pins) {
+      const loc = typeof pointMark === 'function' && pointMark(p) === 'local';
+      const e = typeof guideByPin !== 'undefined' && guideByPin.get(p.id);
+      const item = e ? 'f:' + e.id : 'p:' + p.id;
+      add(p.kind, p, loc, item); if (p.subKey) add(p.subKey, p, loc, item);
+    }
+    for (const [id, ks] of secKinds) {
+      // a seção também conta cada item uma vez (a mesma ficha pode ter pontos de dois tipos)
+      const v = [0, 0, 0], ja = new Set();
+      for (const p of pins) {
+        if (!ks.includes(p.kind)) continue;
+        const e = typeof guideByPin !== 'undefined' && guideByPin.get(p.id), item = e ? 'f:' + e.id : 'p:' + p.id;
+        if (ja.has(item)) continue; ja.add(item);
+        const loc = typeof pointMark === 'function' && pointMark(p) === 'local';
+        v[1]++; if (loc) v[2]++; else if (pointDone(p, found)) v[0]++;
+      }
+      nums.set('sec:' + id, v);
+    }
     box.querySelectorAll('[data-n]').forEach((el) => {
       const v = nums.get(el.dataset.n) || [0, 0, 0], marc = v[1] - v[2];
       // Só lugares fixos: mostra quantos existem. Com coisas a concluir: feitos/total dessas.
