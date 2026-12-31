@@ -174,8 +174,11 @@
     const aberto = openSet.has(key);
     return `<details class="v3-group ${cls}" data-key="${esc(key)}" data-ids="${lista.map((e) => e.id).join(',')}"${aberto ? ' open' : ''}>
       <summary><span class="v3-gt"><b>${esc(titulo)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="v3-n">${fmt(n)}/${fmt(lista.length)}</span></summary>
-      <div class="v3-gbody" data-render="${esc(key)}">${aberto ? (key.startsWith('lista:tipo:') && !key.includes(':c:') && !key.includes(':n:') ? botaoMapa(key, titulo) : '') + render() : ''}</div></details>`;
+      <div class="v3-gbody" data-render="${esc(key)}">${aberto ? (comMapa(key, lista.map((e) => e.id)) ? botaoMapa(key, titulo) : '') + render() : ''}</div></details>`;
   }
+  // O botão do mapa vale para o tipo e para os grupos de dentro (coleção, série, subclasse) que tenham ponto no mapa
+  const comMapa = (key, ids) => key.startsWith('lista:tipo:') && !key.includes(':c:')
+    && (!key.includes(':n:') || ids.some((id) => typeof pinByGuide !== 'undefined' && pinByGuide.has(id)));
   const renders = new Map();
   // “Ver no mapa”: abre o mapa mostrando só os pontos das fichas deste grupo
   const botaoMapa = (key, titulo) => `<button type="button" class="v3-vermapa" data-v3-vermapa="${esc(key)}" data-titulo="${esc(titulo)}">🗺 Ver no mapa</button>`;
@@ -212,7 +215,7 @@
     const body = d.querySelector(':scope > .v3-gbody');
     if (d.open && !body.childElementCount && renders.has(d.dataset.key)) {
       const k = d.dataset.key;
-      const topo = k.startsWith('lista:tipo:') && !k.includes(':c:') && !k.includes(':n:') ? botaoMapa(k, d.querySelector(':scope > summary b')?.textContent || '') : '';
+      const topo = comMapa(k, (d.dataset.ids || '').split(',').filter(Boolean)) ? botaoMapa(k, d.querySelector(':scope > summary b')?.textContent || '') : '';
       body.innerHTML = topo + renders.get(k)();
     }
   }, true);
@@ -221,6 +224,7 @@
   const FORA = new Set(['Desafios', 'Troféus e conquistas', 'Metas dos 100%', 'Atlas por região', 'Dicas: roteiro da platina']);
   // Tipo de atividade mostrado na Lista: a categoria, separando o que o jogo trata como coisas diferentes
   function subcat(e) {
+    if (e.listaTipo) return e.listaTipo;
     const c = e.cat, t = String(e.title || '');
     if (c === 'Acrobacias aéreas') return /^Voos de faca:/i.test(t) ? 'Voos de faca' : 'Pontes aéreas';
     if (c === 'Contêineres da Scoop') return /^Caixa da Scoop/i.test(t) ? 'Caixas da Scoop' : 'Contêineres da Scoop';
@@ -288,7 +292,7 @@
     // Grupo (só título) → tipo de atividade → condado → bairro
     const porTema = new Map();
     for (const e of l) {
-      const t = tema(e.cat), sc = subcat(e);
+      const t = e.listaTema || tema(e.cat), sc = subcat(e);
       if (!porTema.has(t)) porTema.set(t, new Map());
       const m = porTema.get(t);
       (m.get(sc) || m.set(sc, []).get(sc)).push(e);
@@ -310,10 +314,17 @@
           const keyN = `${keyT}:n:${nome}`;
           renders.set(keyN, () => ln.map((e) => linha(e, e.hood || '')).join(''));
           if (abrir) openSet.add(keyN);
-          return grupo(keyN, nome, (ln[0].wreckLabel === 'pessoas' || ln[0].wreckLabel === 'modelos') ? (ln.length > 1 && ln.every((x) => /lugar \d de/.test(x.title)) ? `a mesma carta em ${ln.length} lugares` : `${ln.length} ${ln.length === 1 ? 'versão' : 'versões'}`) : (ln[0].wreckLabel === 'tipos' ? '' : (ln[0].hood || '')), ln, renders.get(keyN), 'v3-sub');
+          return grupo(keyN, nome, (ln[0].wreckLabel === 'pessoas' || ln[0].wreckLabel === 'modelos') ? (ln.length > 1 && ln.every((x) => /lugar \d de/.test(x.title)) ? `a mesma carta em ${ln.length} lugares` : `${ln.length} ${ln.length === 1 ? 'versão' : 'versões'}`) : (ln[0].wreckLabel ? '' : (ln[0].hood || '')), ln, renders.get(keyN), 'v3-sub');
         }).join(''));
         if (abrir) openSet.add(keyT);
         return grupo(keyT, sc, `${fmt(lt.length)} itens · ${porN.size} ${lt[0].wreckLabel || 'naufrágios'}`, lt, renders.get(keyT));
+      }
+      // Classes de veículos e listas sem lugar: as fichas direto, em ordem
+      if (lt.length && lt.every((e) => e.listaPlana)) {
+        const ls = lt.slice().sort((x, y) => ((x.listaSub || '').localeCompare(y.listaSub || '', 'pt-BR')) || x.title.localeCompare(y.title, 'pt-BR'));
+        renders.set(keyT, () => ls.map((e) => linha(e, e.listaSub || e.where || '')).join(''));
+        if (abrir) openSet.add(keyT);
+        return grupo(keyT, sc, `${fmt(lt.length)} ${lt.length === 1 ? 'item' : 'itens'}`, lt, renders.get(keyT));
       }
       // Tipos pequenos: as fichas direto, com o bairro embaixo do nome
       if (lt.length <= 12) {
@@ -357,7 +368,9 @@
       return grupo(keyT, sc, `${fmt(lt.length)} itens · ${fmt(nC)} ${nC === 1 ? 'condado' : 'condados'}`, lt, renders.get(keyT));
     }
     const html = THEMES.filter(([t]) => porTema.has(t)).map(([t, nome]) => {
-      const tipos = [...porTema.get(t).entries()].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
+      const ORD = window.LEONIDA_ORDEM_TIPOS || {};
+      const ord = (n) => (n in ORD ? ORD[n] : 500);
+      const tipos = [...porTema.get(t).entries()].sort((a, b) => (ord(a[0]) - ord(b[0])) || a[0].localeCompare(b[0], 'pt-BR'));
       const lt = tipos.flatMap(([, x]) => x);
       const aberto = busca || !fechados.has(t);
       return `<details class="v3-temag" data-tema="${esc(t)}"${aberto ? ' open' : ''}><summary class="v2-section v3-tema"><span>${esc(nome)}</span><span class="v3-tn">${fmt(tipos.length)} ${tipos.length === 1 ? 'tipo' : 'tipos'} · ${fmt(lt.filter(isDone).length)}/${fmt(lt.length)}</span></summary>`

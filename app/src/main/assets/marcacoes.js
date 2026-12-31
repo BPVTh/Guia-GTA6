@@ -11,7 +11,7 @@
   const UNICO_CAT = new Set(['Bancos', 'Empréstimos rápidos', 'Cofres-fortes bancários']);
   // 'clothing' sem ficha: loja ou lugar onde se compra a roupa. As peças únicas encontradas no mundo têm ficha
   // (Roupas e acessórios encontrados, Perdíveis) e continuam marcáveis.
-  const LOCAL_KIND = new Set(['shop', 'food', 'transport', 'civic', 'building', 'safehouse', 'leisure', 'clothing']);
+  const LOCAL_KIND = new Set(['equipment', 'mailbox', 'shop', 'food', 'transport', 'civic', 'building', 'safehouse', 'leisure', 'clothing']);
   // Como no mapa do Jean Ropke: locais e itens que reaparecem não têm o que concluir. Valem para pontos sem ficha;
   // com ficha (arma da coleção, peixe, animal…), quem decide é a ficha.
   const LOCAL_TYPE = new Set(['Arcade', 'Mini golf', 'Car Dealership', 'Car Meet', 'Clothing Souvenir', 'Clothing Sportswear',

@@ -1144,14 +1144,14 @@
       const n = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s*·\s*\d+ de \d+$/, '').replace(/[^a-z0-9]+/g, ' ').trim();
       const porNome = new Map();
       for (const e of DATA.entries) {
-        if (/^(Dicas|Troféus|Metas|Atlas)/.test(e.cat || '')) continue;
+        if (/^(Dicas|Troféus|Metas|Atlas|Cheats)/.test(e.cat || '')) continue;
         for (const t of [e.title, e.nameEN]) { const k = n(t); if (k.length > 5) porNome.set(k, [...(porNome.get(k) || []), e]); }
       }
       let ligados = 0;
       const repet = new Map();
       for (const p of pointsById.values()) for (const k of new Set([n(p.name), n(p.namePT)])) repet.set(k, (repet.get(k) || 0) + 1);
       for (const p of pointsById.values()) {
-        if (guideByPin.has(p.id)) continue;
+        if (guideByPin.has(p.id) || p.kind === 'equipment' || p.kind === 'mailbox') continue;
         // nomes genéricos (caixa eletrônico, posto…) ficam de fora: só nomes próprios, com no máximo 3 pontos iguais
         if ((repet.get(n(p.name)) || 0) > 3) continue;
         const cands = [...new Set([...(porNome.get(n(p.name)) || []), ...(porNome.get(n(p.namePT)) || [])])].filter((c) => !c.target);
@@ -1178,6 +1178,61 @@
   byId.clear(); for (const e of todas()) byId.set(e.id, e);
   for (const [id, o] of Object.entries({ ...S, ...H, ...O, ...C, ...A, ...E })) set(id, o);
   platina();
+  /* =================== Do Heist Atlas: missões que faltavam e detalhes =================== */
+  const HA = [
+    ['ha-blood-sweat-and-gear', 'Treino na Ajax Gym (Blood Sweat and Gear)', 'História', 4, 81, {
+      where: 'Ajax Gym (andar Trauma Floor), Washington Beach', unlock: 'Capítulo 4, só a Lucia. Costuma abrir depois de “Ganhando massa”; às vezes só depois de “Brincadeira de criança”. Se não aparecer na lista da história, faça as próximas missões do capítulo e confira de novo. No mapa ela se chama “Work Out”.',
+      reward: 'Nenhuma (prepara a Turbulência no Aeroporto de Vice City)', searchAlias: 'Blood Sweat and Gear Work Out academia Nate Kordell Raina Cisco',
+      steps: [
+        'Troque para a Lucia: a missão fica em “Só Lucia” na lista da história.',
+        'Na Ajax Gym, passe pela recepção e pelo lounge até a porta “Staff Only”, desça a escada e entre na porta dupla à direita. O armário da Lucia é o verde com adesivo de suco, perto da mesa de sinuca: troque de roupa ali.',
+        'Fale com o Nate ao pé da escada.',
+        'Faça os três aparelhos marcados: um perto da Raina, outro perto do Nate e do Cisco, e por último o levantamento terra no palco do Kordell (L2 + R2 / LT + RT, duas repetições). Aparelho sem marca não conta.',
+        'Converse com o grupo (as respostas não mudam nada) e saia pela saída ao lado do palco.',
+        'Depois vêm “Coisa de amador” (Lucia) e “Mala sem alça” (Jason).',
+      ] }],
+    ['ha-collect-tyrones-gift', 'Pegue o presente do Tyrone (W-10 dourada)', 'Missões secundárias', 3, 2915, {
+      where: 'Apartamento do Tyrone, La Perle', unlock: 'Capítulo 3, só o Jason: depois de “Gira essa”, espere a mensagem do Tyrone (aparece um marcador roxo no apartamento dele).',
+      reward: 'W-10 Tyrone: submetralhadora única folheada a ouro, com pente de 50 balas (a comum tem 20), mas sem modificações', prep: 'Personagem: Jason · Contato: Tyrone', searchAlias: "Collect Tyrone's Gift W-10 Tyrone dourada",
+      steps: [
+        'Vá ao apartamento do Tyrone em La Perle (o mesmo de “Se ficar o gato pega, se correr o gato come”).',
+        'A W-10 dourada está na bancada da cozinha, ao lado do fliperama. Pegue e a missão termina; ninguém atira em você.',
+        'Uma W-10 comum que você já tenha não conta. Em seguida abre “Dicas de roubo do Tyrone”.',
+      ] }],
+    ['ha-tyrones-robbery-tips', 'Dicas de roubo do Tyrone (4 esconderijos de droga)', 'Missões secundárias', 3, 2916, {
+      where: 'Little Cuba, Ocean Beach, norte do aeroporto e Southside', unlock: 'Capítulo 3: depois de pegar a W-10 dourada do Tyrone. As dicas aparecem em Mapa > Roubos.',
+      reward: 'Sem dinheiro direto: você fica com as drogas para vender (o Tyrone paga bem; receptadores também compram)', prep: 'Personagem: Jason · Contato: Tyrone', searchAlias: "Tyrone's Robbery Tips ácido ecstasy anabolizantes cocaína Dook",
+      steps: [
+        'Ácido, Little Cuba: apartamento 9 do El Lado Soleado, pela escada externa. A bolsa está na entrada da cozinha e os quatro saquinhos nas duas bancadas. Antes de sair, olhe perto do banheiro: tem uma carta prateada (Remy Herbert).',
+        'Ecstasy, Ocala Court Apartments (Ocean Beach): entre pela frente, vire à esquerda no saguão e passe pela porta branca ao lado do sofá verde-azulado. Elevador até o 3º andar e escada de incêndio até a piscina. Derrote o grupo; a bolsa, dois saquinhos e dinheiro estão sob o toldo de madeira. Saia da área para concluir.',
+        'Anabolizantes, Chemtrail Pharmaceutical Distribution (armazém ao norte do aeroporto): os funcionários chamam a polícia. Estacione virado para a saída, esvazie os três recipientes e vá embora rápido.',
+        'Cocaína, Southside: apartamento um andar acima da rua, com seguranças fazendo ronda. Passe escondido ou nocauteie todos e revire o apartamento.',
+        'Depois do quarto roubo o Dook liga: dali em diante você pode chamá-lo para buscar a mercadoria onde estiver, pagando uma taxa.',
+      ] }],
+  ];
+  for (const [id, title, cat, chapter, order, o] of HA) {
+    if (byId.has(id)) continue;
+    const { steps, ...resto } = o;
+    const e = { id, title, cat, catOrig: cat, chapter, where: '', region: 'Várias regiões / sem lugar fixo', source: 'heistatlas', reward: '', how: '', alert: '', unlock: '', target: 0,
+      kind: cat === 'História' ? 'história' : 'extra', edition: 'Base', code: '', order, prep: '', certainty: 'Documentado', detail: 'Passo a passo', revised: true,
+      success: 'Marque quando concluir no jogo.', facts: {}, catalogType: 'mission', group: 'completar', ...resto, steps: mk(steps) };
+    DATA.entries.push(e); byId.set(id, e);
+  }
+  set('e0096', {
+    unlock: 'Capítulo 1, só o Jason: abre depois de Feng Shui. Prazo: tudo antes de buscar a Lucia em “De volta pra casa”. Com as cinco feitas, o relacionamento começa em 3 de 4 corações.',
+    steps: [
+      'Compras: no Mini-Mart de Key Lento, pegue três produtos marcados em rosa (paga na hora, poucos dólares). Guarde a sacola no porta-malas (ou na caçamba da picape), leve até a casa do Jason e entre pela porta da frente com ela. Cuidado: a sacola some se ficar na caçamba ou se houver tiroteio na porta.',
+      'Flores: na Artist Village, no sul de Key Lento, passe pelo portão de madeira; a banca é verde com toldo amarelo, à esquerda. Fale com a vendedora e compre qualquer opção (buquê pequeno US$ 5, grande US$ 10, rosas US$ 25). A entrega na casa é automática.',
+      'Colar: na joalheria The Siren’s Chest, no sul de Key Lento (fileira de telhado vermelho, perto do Barnacle Beauties). Fale com o atendente do fundo e escolha “Encomendar colar” (US$ 475), não “Talvez depois”. Ele chega em casa dias depois. No capítulo 2 a Lucia deixa o colar com a Linda no Starlet Motel; recupere pagando em dinheiro em “Pagamentos atrasados” (cerca de US$ 900).',
+      '“Passe a tesoura” (Get The Chop) é um corte de cabelo: no Barnacle Beauties (tesoura laranja no mapa), ao lado da Siren’s Chest, compre qualquer corte (US$ 30 a 60) e espere aparecer “Applied”.',
+      'Roupas da Lucia: atenda a ligação de “Número desconhecido” (é a Andy). Vá ao bar Manatee’s Rest, na marina do norte de Key Lento, siga a Andy até a van e pegue a sacola. Guarde no porta-malas do carro do Jason (não use carro roubado; se trocar de carro, passe a sacola). Busque a Lucia nesse mesmo carro.',
+      'Só depois vá buscar a Lucia. Confira as cinco tarefas na lista da Lucia no telefone.',
+    ],
+  });
+  set('g6io-main-play-nurse', { title: 'Play Nurse (cuide do Jason)', searchAlias: 'Take Care of Jason Play Nurse Starlet Motel quarto 06',
+    unlock: 'Começa sozinha quando “O que tem na bolsa?” termina. Não tem marcador: aparece em Mapa > História.' });
+  set('g6io-side-petes-deliveries-southpoint-airfield', { searchAlias: 'The Last Mile Hostile Takeover Pilot Pete Southpoint Mammatus' });
+  set('g6io-side-petes-deliveries-avery-allen-e-co', { searchAlias: 'The Last Mile Stormy Weather Pilot Pete Mammoth Dodo hidroavião' });
   for (const [id, st] of Object.entries(T)) set(id, { steps: st });
   for (const [n, [letra, botao, ps2]] of Object.entries(PORTAL)) {
     set(`g6io-portal-portal-de-vice-city-subestacao-${n}`, { steps: PORTAL_PASSOS(Number(n), letra, botao, ps2) });

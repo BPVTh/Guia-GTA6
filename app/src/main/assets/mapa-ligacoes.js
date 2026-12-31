@@ -224,9 +224,9 @@
   const sel = document.getElementById('mapCategory');
   if (!sel) return;
   const TEMAS = [
-    ['Colecionáveis', ['card', 'meteorite', 'flamingo', 'doubloon', 'loot', 'scoop', 'waink', 'streetart', 'mural', 'bottle', 'watch', 'magazine', 'bookswap', 'playlist', 'package', 'underwater', 'treasure', 'weapon', 'clothing']],
+    ['Colecionáveis', ['card', 'meteorite', 'flamingo', 'doubloon', 'loot', 'mailbox', 'scoop', 'waink', 'streetart', 'mural', 'bottle', 'watch', 'magazine', 'bookswap', 'playlist', 'package', 'underwater', 'treasure', 'weapon', 'clothing']],
     ['Crime e dinheiro', ['gang', 'safe', 'bank', 'smash', 'store', 'fence', 'payday', 'towatm', 'kittylab']],
-    ['Corridas e acrobacias', ['race', 'drone', 'stunt', 'basejump', 'bridge', 'knife', 'hoop']],
+    ['Corridas e acrobacias', ['race', 'drone', 'stunt', 'basejump', 'equipment', 'bridge', 'knife', 'hoop']],
     ['Atividades e eventos', ['arcade', 'range', 'meditation', 'event', 'vehicle']],
     ['Animais e pesca', ['hunting', 'fishing']],
     ['Segredos', ['easteregg']],

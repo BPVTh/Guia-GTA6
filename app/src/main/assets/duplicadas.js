@@ -173,6 +173,53 @@
     if (d) merge(d.id, [v.id]);
   }
 
+  /* Veículos antigos que repetiam pedidos do Moses e do Randy, prêmios e versões distintas */
+  [
+    ['gta-poi-wxw0xgrm', ['e0330']], ['gta-poi-b0v8gy95', ['e0331']], ['gta-poi-d17gps5z', ['e0332']], ['gta-poi-erctcy1y', ['e0333']],
+    ['gta-poi-ajzws1g9', ['e0334']], ['gta-poi-f6k20812', ['e0335']], ['gta-poi-dgwj8fhd', ['e0336']],
+    ['gta-poi-ztmt87bh', ['e0325']], ['gta-poi-btz2cfjv', ['e0338']], ['gta-poi-k14cmdg8', ['e0339']],
+    ['gta-poi-epr8dmvy', ['e0323']], ['gta-poi-gwb4gyme', ['e0326']], ['gta-poi-m3byvtsn', ['e0327']], ['gta-poi-bse3abpd', ['e0328']],
+    ['gta-poi-c8qwmc3x', ['e0329']], ['gta-poi-esgpbazn', ['e0346']], ['gta-poi-x3pgv24p', ['e0349']], ['gta-poi-p1f3f1xc', ['e0352']],
+    ['gta-poi-q5jek5jb', ['e0364']], ['gta-poi-ppyyt4nm', ['e0367']], ['gta-poi-n20dx8vy', ['e0368']], ['gta-poi-kj9nnch2', ['e0372']],
+    ['gta-car-audacity-sandking', ['e0383']], ['x-ult-veiculos-jason', ['e0384']],
+  ].forEach(([k, d]) => merge(k, d));
+  /* A mesma missão no roteiro e na Lista com nomes diferentes */
+  merge('e0033', ['e0104']);
+  merge('e0337', ['g6io-side-randys-wish-list']);
+
+  /* Música secreta repetia as 7 playlists (a mesma fita, descrita pelo cartaz) */
+  [
+    ['gta-poi-ydp3cvqd', ['e0533', 'e0536']], ['gta-poi-nw40nqbw', ['e0534']], ['gta-poi-z2n6s7bq', ['e0535']],
+    ['gta-poi-xnzxn9k3', ['g6io-playlist-the-sniper-of-la-perle-drip-drops']],
+    ['gta-poi-t0d8dz0b', ['e0532', 'g6io-playlist-the-vault-radio-alto-da-escada']], ['gta-poi-ypw0g8sy', ['g6io-playlist-the-vault-radio-recepcao-lateral']],
+    ['gta-poi-ab1nd6zn', ['g6io-playlist-the-vault-radio-corredor-do-dj']],
+  ].forEach(([k, d]) => merge(k, d));
+
+  /* Caça: o mesmo animal em vários pontos do mapa vira uma ficha só (achar um basta) */
+  {
+    const porBicho = new Map();
+    for (const e of DATA.entries) {
+      if (e.cat !== 'Caça') continue;
+      const m = /^(.*?) · ponto \d+$/.exec(e.title);
+      if (!m) continue;
+      (porBicho.get(m[1]) || porBicho.set(m[1], []).get(m[1])).push(e);
+    }
+    for (const [bicho, l] of porBicho) {
+      const k = l[0];
+      merge(k.id, l.slice(1).map((e) => e.id));
+      k.title = bicho;
+      if (l.length > 1) k.steps = [{ id: 'cpt', text: `Aparece em ${l.length} pontos do mapa (todos ligados a esta ficha). Basta achar o animal em um deles.` }, ...(k.steps || []).filter((s) => s.id !== 'cpt')];
+    }
+  }
+
+  // Contadores das listas vão para a lista de cada contato; versões únicas que sobraram vão para os Distintos
+  for (const [id, cat] of [['e0337', 'Lista de desejos do Randy'], ['e0385', 'Ache carros para o Wyman'],
+    ['e0362', 'Veículos de destaque'], ['e0341', 'Veículos de destaque'], ['e0344', 'Veículos de destaque'], ['e0354', 'Veículos de destaque'],
+    ['e0371', 'Veículos de destaque'], ['e0376', 'Veículos de destaque']]) {
+    const e = find(id);
+    if (e) e.cat = e.catOrig = cat;
+  }
+
   /* Murais 1010: a lista da história e a do mapa eram os mesmos 5 murais */
   [['e0213', 'gta-poi-j1esckrh'], ['e0214', 'gta-poi-dxchb3y1'], ['e0215', 'gta-poi-t1r6vnz5'], ['e0216', 'gta-poi-hc2b010f'], ['e0217', 'gta-poi-yg7ekkn7']]
     .forEach(([k, d]) => { const pt = find(d)?.title; merge(k, [d]); const e = find(k); if (e && pt) { e.nameEN = e.nameEN || e.title; e.title = pt; } });
@@ -233,6 +280,24 @@
   for (const e of DATA.entries) if (e.cat === 'Transporte público' && cidades.has(e.title)) e.title = `Estação: ${e.title}`;
 
   /* Fichas diferentes com o mesmo nome (ex.: 4 cofres em La Perle): numera para não parecerem repetidas */
+  /* O mesmo veículo distinto ou a mesma arma em mais de um lugar: uma ficha só, com todos os pontos ligados a ela
+     (como nos animais: achar em qualquer um dos lugares basta) */
+  {
+    const iguais = new Map();
+    for (const e of DATA.entries) {
+      if (e.cat !== 'Veículos de destaque' && e.cat !== 'Armas únicas' && e.cat !== 'Armas comuns') continue;
+      const k = e.cat + '|' + e.title;
+      (iguais.get(k) || iguais.set(k, []).get(k)).push(e);
+    }
+    for (const l of iguais.values()) {
+      if (l.length < 2) continue;
+      const k = l[0];
+      merge(k.id, l.slice(1).map((e) => e.id));
+      k.steps = [{ id: 'lug', text: `Aparece em ${l.length} lugares do mapa (todos ligados a esta ficha). Basta pegar em um deles.` }, ...(k.steps || []).filter((s) => s.id !== 'lug')];
+    }
+    for (let i = DATA.entries.length - 1; i >= 0; i--) if (gone.has(DATA.entries[i].id)) DATA.entries.splice(i, 1);
+  }
+
   const groups = new Map();
   for (const e of DATA.entries) {
     const k = e.cat + '|' + e.title;
@@ -259,6 +324,8 @@
   }
 
   /* Quem apontava para uma ficha que saiu passa a apontar para a que ficou */
+  // Fusões em cadeia (A → B → C): todo mundo aponta direto para a que ficou
+  for (const k of Object.keys(alias)) { let v = alias[k], n = 0; while (alias[v] && n++ < 10) v = alias[v]; alias[k] = v; }
   window.LEONIDA_FUNDIDAS = alias;
   const fix = (id) => alias[id] || id;
   const GUIA = window.LEONIDA_GUIA;

@@ -8,7 +8,7 @@
   // Seções como no mapa do Jean Ropke: grandes grupos, cada tipo com subtipos, contagem de concluídos e “só este”
   const SECOES = [
     ['col', 'Colecionáveis', ['card', 'flamingo', 'streetart', 'mural', 'waink', 'magazine', 'bookswap', 'playlist', 'meteorite', 'doubloon', 'watch', 'bottle', 'package', 'treasure', 'kenton', 'underwater', 'weapon']],
-    ['exp', 'Exploração e saque', ['loot', 'scoop', 'safe', 'clothing']],
+    ['exp', 'Exploração e saque', ['loot', 'mailbox', 'scoop', 'safe', 'clothing', 'equipment']],
     ['crime', 'Crime e dinheiro', ['gang', 'bank', 'store', 'smash', 'fence', 'payday', 'towatm', 'kittylab']],
     ['corr', 'Corridas e acrobacias', ['race', 'drone', 'stunt', 'basejump', 'bridge', 'knife', 'hoop']],
     ['ativ', 'Atividades e esportes', ['arcade', 'range', 'meditation', 'leisure']],
@@ -67,7 +67,15 @@
         : /gator|alligator|crocodile|python|iguana|turtle|snake/.test(t) ? ['repteis', 'Répteis']
         : /gull|pelican|peacock|duck|owl|eagle|heron|bird/.test(t) ? ['aves', 'Aves']
         : ['mamiferos', 'Mamíferos'];
-    } else if (p.kind === 'loot' && p.cardReport) { s = 'carta'; rot = 'Caixas que já deram carta (sorteio)'; }
+    } else if (p.kind === 'equipment') {
+      [s, rot] = [n_(p.equip || 'outros'), p.equip || 'Outros equipamentos'];
+    } else if (p.kind === 'easteregg') {
+      // Como no mapa do Jean Ropke: os grupos de easter eggs (Portal de Vice City, Os Quatro Cavaleiros…)
+      [s, rot] = p.grupoJean ? [n_(p.grupoJean), p.grupoJean] : ['zz-outros', 'Outros segredos'];
+    } else if (p.kind === 'loot') {
+      // Como no mapa do Jean: caixa amarela e telefone público amarelo são coisas diferentes
+      [s, rot] = p.lootTipo === 'telefone' ? ['telefone', 'Telefones públicos amarelos']
+        : p.cardReport ? ['carta', 'Caixas que já deram carta (sorteio)'] : ['caixa', 'Caixas amarelas']; }
     else if (['shop', 'food', 'transport', 'civic', 'building', 'leisure', 'other', 'weapon', 'fence', 'gang', 'store'].includes(p.kind)) { s = n_(p.type || 'outros'); rot = TIPO_PT[p.type] || p.type || 'Outros'; }
     if (!s) return '';
     const key = `${p.kind}|${s}`;

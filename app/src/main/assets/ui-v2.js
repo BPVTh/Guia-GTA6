@@ -137,7 +137,7 @@
   const THEMES = [
     ['historia', 'História e missões', ['História', 'Missões secundárias', 'Perdíveis', 'Contatos e arcos', 'Edição Ultimate']],
     ['colecionaveis', 'Colecionáveis', ['Cartas colecionáveis', 'Cartas colecionáveis — conjuntos', 'Flamingos de cocaína', 'Arte de rua do Ahol', 'Arte de rua do Ahol — conjuntos', 'Murais 1010', 'Murais', 'WAiNK', 'Revistas', 'Livros e revistas', 'Troca de livros', 'Música secreta', 'Playlists exclusivas', 'Meteoritos', 'Dobrões de ouro', 'Relógios de luxo', 'Mensagens em garrafas', 'Descobertas subaquáticas', 'Tesouros do Kenton', 'Armas únicas', 'Armas comuns']],
-    ['exploracao', 'Exploração e saque', ['Caixas de saque amarelas', 'Contêineres da Scoop', 'Cofres', 'Cofres e códigos', 'Equipamento']],
+    ['exploracao', 'Saque: caixas, contêineres e cofres', ['Caixas de saque amarelas', 'Contêineres da Scoop', 'Cofres', 'Cofres e códigos', 'Equipamento']],
     ['crime', 'Crime e dinheiro', ['Gangues', 'Bases de gangues', 'Operações criminosas', 'Bancos', 'Cofres-fortes bancários', 'Roubos rápidos', 'Lojas de conveniência', 'Lojas de bebidas', 'Fast food', 'Empréstimos rápidos', 'Laboratórios Kitty Litter']],
     ['corridas', 'Corridas e acrobacias', ['Corridas', 'Desafios de corrida', 'Corridas de drone', 'Saltos acrobáticos', 'Acrobacias aéreas', 'Acrobacias', 'Base jumps', 'Acrobacias da AudaCity']],
     ['atividades', 'Atividades e esportes', ['Desafios', 'Atividades', 'Esportes e jogos', 'Estandes de tiro', 'Sinuca', 'Máquinas de fliperama', 'Videogames do jogo', 'Cestas de basquete', 'Meditação', 'Troféus e conquistas', 'Metas dos 100%', 'Atlas por região']],
@@ -207,7 +207,7 @@
     { key: 'goals', label: 'Metas dos 100%', icon: 'star', view: 'goals' },
     { key: 'atlas', label: 'Por região', icon: 'landmark', view: 'atlas' },
     { key: 'Veículos', label: 'Veículos', icon: 'car' },
-    { key: 'Veículos de destaque', label: 'Veículos de destaque', icon: 'car' },
+    { key: 'Veículos de destaque', label: 'Distintos', icon: 'car' },
     { key: 'Melhores veículos por classe', label: 'Melhores por classe', icon: 'race' },
     { key: 'Corridas', label: 'Corridas', icon: 'race' },
     { key: 'Corridas de drone', label: 'Drones', icon: 'drone' },

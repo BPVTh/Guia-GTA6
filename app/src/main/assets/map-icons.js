@@ -71,6 +71,8 @@ const mapIcons = {
   'k-waink': ["WAiNK", '#d1baff', 'M7 2h10v20H7z M10 4.5h4 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M11 19h2'],
   'k-hoop': ["Cestas de basquete", '#ffbb94', 'M5 3h14v9H5z M9 7h6v5 M8 12h8 M8 12l1.5 8 M16 12l-1.5 8 M8.8 16h6.4 M9.5 12l3 8 M14.5 12l-3 8'],
   'k-mural': ["Murais", '#d1baff', 'M3 4h18v13H3z M3 13l5-5 4 4 3-3 6 6 M16 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0 M8 17v4 M16 17v4'],
+  'k-mailbox': ["Caixas de correio", '#f7dc9e', 'M4 10a4 4 0 0 1 8 0v10H4z M8 6h9a4 4 0 0 1 4 4v10h-9 M8 20v2 M16 3v6 M16 3h3v2.5h-3 M6 12h2'],
+  'k-equipment': ["Equipamentos", '#8eece0', 'M7 8a5 5 0 0 1 10 0v12H7z M9 12h6v5H9z M9 4.5 7.5 2 M15 4.5 16.5 2 M7 11H5v6h2 M17 11h2v6h-2'],
   'k-bookswap': ["Troca de livros", '#d1baff', 'M4 5h7v14H4z M13 5h7v14h-7z M6.5 9h2 M15.5 9h2 M7 21l-2-2 2-2 M17 1l2 2-2 2 M5 19h14 M19 3H5'],
   personal: ['Meus pontos', '#ffb5d9', 'M12 3v18 M3 12h18'],
   pin: ['Outros locais', '#e0e9fc', 'M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0z M14 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0'],
@@ -78,10 +80,10 @@ const mapIcons = {
 
 const mapIconByKind = {
   card: 'card', waink: 'k-waink', magazine: 'k-magazine', bookswap: 'k-bookswap', playlist: 'music',
-  scoop: 'k-scoop', loot: 'k-loot', package: 'k-package', flamingo: 'k-flamingo', bottle: 'k-bottle',
+  scoop: 'k-scoop', loot: 'k-loot', mailbox: 'k-mailbox', package: 'k-package', flamingo: 'k-flamingo', bottle: 'k-bottle',
   watch: 'k-watch', doubloon: 'k-doubloon', treasure: 'k-treasure', kenton: 'k-treasure', underwater: 'k-underwater',
   meteorite: 'k-meteorite', mural: 'k-mural', streetart: 'k-streetart', clothing: 'clothing', vehicle: 'car',
-  race: 'race', stunt: 'k-stunt', bridge: 'k-bridge', knife: 'k-knife', basejump: 'parachute',
+  race: 'race', stunt: 'k-stunt', bridge: 'k-bridge', knife: 'k-knife', basejump: 'parachute', equipment: 'k-equipment',
   drone: 'drone', hoop: 'k-hoop', fishing: 'fish', hunting: 'k-hunting', bret: 'animal',
   arcade: 'game', range: 'target', weapon: 'k-weapon', meditation: 'k-meditation', event: 'event',
   easteregg: 'secret', gang: 'event', smash: 'k-smash', bank: 'bank', safe: 'safe', fence: 'k-fence',
