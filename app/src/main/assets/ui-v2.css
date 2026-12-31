@@ -977,3 +977,6 @@ body.v3-sem-nomes .v2-maplabel { display: none !important; }
 
 /* Sem aba fixa embaixo do mapa: o painel de baixo só aparece com a ficha de um ponto ou com os resultados da busca */
 body.v2 .v2-drawer:not(.v2-detail-mode):not(.v2-map-busca) { display: none; }
+/* Nome de bairro/condado no mapa: dá para tocar (abre a barra do bairro) */
+.leaflet-pane .v2-maplabel.v2-ml-toque { pointer-events: auto; cursor: pointer; }
+.leaflet-pane .v2-maplabel.v2-ml-toque span { padding: 6px 8px; margin: -6px -8px; }

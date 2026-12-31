@@ -1,3 +1,10 @@
+## 1.9.17
+
+- **Zoom com dois toques livre:** tocar duas vezes no mapa só amplia. A barra de bairro/condado (“Só este bairro”, “Mostrar tudo”, “Ver no checklist”) agora só abre quando você toca no **nome** do bairro ou do condado escrito no mapa.
+- **Pente fino nos pontos repetidos:** 48 pontos que eram a mesma coisa vinda de fontes diferentes viraram um só. Entre eles: a troca de livros de Key Lento (“Troca de livros 1” e “Book: Killer Prom” eram o mesmo lugar), naufrágios que apareciam como “descoberta submarina” e como lugar, os baús “Tesouro de…” que repetiam os artefatos, caixas amarelas, Scoop, meteoritos, cartas genéricas em cima da carta certa, flamingos, pacotes, eventos, veículos e armas únicas.
+- **Portal de Vice City corrigido:** saíram os 4 pontos antigos “Vice City Portal: Step…”. O “Step 3” estava no lugar errado, em cima do Flamingo Garage Lounge. Agora vale a sequência completa de 14 etapas (Torre Badger, Subestações 01 a 12 e Reator 2), cada etapa ligada à sua ficha e com a Subestação 03 (Ei) no lugar certo, em Key Lento.
+- **Seu progresso não se perde:** o que você tinha marcado, favoritado ou anotado num ponto que saiu passa sozinho para o ponto que ficou, inclusive ao sincronizar com um aparelho que ainda está na versão antiga.
+
 ## 1.9.16
 
 - **Mapa sem a aba fixa embaixo:** o mapa ocupa a tela inteira. O painel de baixo só aparece quando tem algo para mostrar, a ficha do ponto que você tocou ou os resultados da busca, e some quando você fecha. A contagem de pontos fica no topo do painel de filtros.

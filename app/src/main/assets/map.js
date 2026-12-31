@@ -68,7 +68,11 @@ function validateMapProgress(value) {
   const notes = {};
   if (value.notes && typeof value.notes === 'object') for (const [k, v] of Object.entries(value.notes).slice(0, 5000))
     if (typeof v === 'string' && v.trim()) notes[k] = v.slice(0, 1000);
-  return { found, custom, fav, notes };
+  // Pontos repetidos que foram juntados: quem tinha marcado o que saiu fica com o que ficou.
+  const junt = (window.LEONIDA_CARTOGRAPHY && window.LEONIDA_CARTOGRAPHY.juntados) || {};
+  const troca = id => junt[id] || id;
+  for (const [k, v] of Object.entries(notes)) if (junt[k]) { if (!notes[junt[k]]) notes[junt[k]] = v; delete notes[k]; }
+  return { found: [...new Set(found.map(troca))], custom, fav: [...new Set(fav.map(troca))], notes };
 }
 try { mapProgress = validateMapProgress(JSON.parse(localStorage.getItem(MAP_PROGRESS))); } catch { /* Start with empty progress. */ }
 let mapView;
