@@ -321,7 +321,7 @@
       }
       // Classes de veículos e listas sem lugar: as fichas direto, em ordem
       if (lt.length && lt.every((e) => e.listaPlana)) {
-        const ls = lt.slice().sort((x, y) => ((x.listaSub || '').localeCompare(y.listaSub || '', 'pt-BR')) || x.title.localeCompare(y.title, 'pt-BR'));
+        const ls = lt.slice().sort((x, y) => ((x.listaSub || '').localeCompare(y.listaSub || '', 'pt-BR')) || x.title.localeCompare(y.title, 'pt-BR', { numeric: true }));
         renders.set(keyT, () => ls.map((e) => linha(e, e.listaSub || e.where || '')).join(''));
         if (abrir) openSet.add(keyT);
         return grupo(keyT, sc, `${fmt(lt.length)} ${lt.length === 1 ? 'item' : 'itens'}`, lt, renders.get(keyT));

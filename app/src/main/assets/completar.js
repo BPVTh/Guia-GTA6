@@ -929,7 +929,7 @@
   /* =================== Eventos e Ultimate =================== */
   const E = {
     e0362: {
-      title: 'Maibatsu Penumbra Dragão Azul (Blue Drake)',
+      title: 'Penumbra dragão azul', nameEN: 'Maibatsu Blue Drake Penumbra',
       relatedPoints: ['standout-vehicle-172', 'vehicle-spawn-124'],
     },
     e0440: {

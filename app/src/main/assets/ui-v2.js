@@ -141,7 +141,7 @@
     ['crime', 'Crime e dinheiro', ['Gangues', 'Bases de gangues', 'Operações criminosas', 'Bancos', 'Cofres-fortes bancários', 'Roubos rápidos', 'Lojas de conveniência', 'Lojas de bebidas', 'Fast food', 'Empréstimos rápidos', 'Laboratórios Kitty Litter']],
     ['corridas', 'Corridas e acrobacias', ['Corridas', 'Desafios de corrida', 'Corridas de drone', 'Saltos acrobáticos', 'Acrobacias aéreas', 'Acrobacias', 'Base jumps', 'Acrobacias da AudaCity']],
     ['atividades', 'Atividades e esportes', ['Desafios', 'Atividades', 'Esportes e jogos', 'Estandes de tiro', 'Sinuca', 'Máquinas de fliperama', 'Videogames do jogo', 'Cestas de basquete', 'Meditação', 'Troféus e conquistas', 'Metas dos 100%', 'Atlas por região']],
-    ['animais', 'Animais e pesca', ['Animais comuns', 'Animais raros e especiais', 'Animais lendários', 'Animais aquáticos', 'Aves', 'Caça', 'Peixes', 'Pontos de pesca', 'Fauna e pesca', 'Listas de alvos do Bret']],
+    ['animais', 'Animais e pesca', ['Caça', 'Pesca', 'Cães e gatos', 'Mamíferos', 'Répteis e anfíbios', 'Aves', 'Animais aquáticos', 'Outros', 'Animais comuns', 'Animais raros e especiais', 'Animais lendários', 'Animais aquáticos', 'Aves', 'Caça', 'Peixes', 'Pontos de pesca', 'Fauna e pesca', 'Listas de alvos do Bret']],
     ['encontros', 'Encontros aleatórios', ['Eventos aleatórios', 'Estranhos e Malucos']],
     ['segredos', 'Segredos e mistérios', ['Segredos e easter eggs', 'Mistérios', 'Cheats do modo história']],
     ['veiculos', 'Veículos', ['Veículos', 'Veículos de destaque', 'Melhores veículos por classe', 'Ache carros para o Wyman', 'Lista de desejos do Randy', 'Veículos para o Moses']],

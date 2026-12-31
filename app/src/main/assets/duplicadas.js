@@ -236,6 +236,22 @@
   merge('e0440', ['gta-poi-wavj5n6w']);
   merge('e0362', ['gta-poi-hhxm0be6', 'gta-poi-t6rz4bk3']);
 
+  /* Distintos com o nome do jogo em português (e sem repetir o mesmo carro) */
+  {
+    const fb = find('lpg-cars-vapid-firebug-dominator');
+    const fatos = Object.assign({}, (fb && fb.facts) || {}, { 'Série': 'Poderosos e turbinados' });
+    for (const k of ['Acesso', 'Segurança', 'Rastreador', 'Valor de venda roubado']) delete fatos[k];
+    merge('e0354', [], { title: 'Dominator piromania', nameEN: 'Vapid Firebug Dominator', facts: Object.assign(fatos, (find('e0354') || {}).facts || {}), vehiclePhoto: fb && fb.vehiclePhoto });
+    merge('e0376', [], { title: 'Kamacho traficante de armas', nameEN: 'Canis Gunrunner Kamacho', facts: Object.assign({ 'Série': 'Todos os terrenos', Fabricante: 'Canis', 'Modelo base': 'Canis Kamacho' }, (find('e0376') || {}).facts || {}) });
+    merge('e0362', [], { title: 'Penumbra dragão azul', nameEN: 'Maibatsu Blue Drake Penumbra' });
+    // a ficha do Beast Chino com o passo a passo do código 7304 é o mesmo carro que "Chino feroz"
+    merge('gta-car-beast-chino', ['e0371']);
+    // não estão na lista de Distintos do jogo: Akane com arte de anime e o kit Ganado Retro Build da oficina
+    for (const id of ['e0341', 'e0344']) { const e = find(id); if (e) { e.cat = 'Dicas: carros para o começo'; e.catOrig = e.cat; e.group = 'dicas'; } }
+    const ak = find('e0341'); if (ak) { ak.title = 'Akane com arte de anime'; ak.nameEN = 'Declasse Akane (Anime wrap)'; }
+    const gn = find('e0344'); if (gn) { gn.title = 'Ganado Retro Build (kit da oficina)'; gn.nameEN = 'Vapid Ganado Retro Build'; }
+  }
+
   /* Mistérios que sobraram vão para Segredos e easter eggs (uma lista só) */
   for (const e of DATA.entries) if (e.cat === 'Mistérios') e.cat = e.catOrig = 'Segredos e easter eggs';
 

@@ -1,3 +1,9 @@
+## 1.9.21
+
+- Fotos novas: 164 caixas amarelas e telefones públicos amarelos (e 1 cofre) que estavam sem foto ganharam a foto do local, com a explicação de onde fica exatamente (telhado, escada, porta, o que atirar para derrubar…).
+- Distintos com os nomes do jogo: o Dominator piromania, o Kamacho traficante de armas e o Penumbra dragão azul apareciam em inglês (Firebug Dominator, Gunrunner Kamacho…) e fora da série deles. O Beast Chino estava repetido (é o Chino feroz, que agora tem o passo a passo do código 7304), e a Akane com arte de anime e o kit Ganado Retro Build, que não estão na lista do jogo, foram para Dicas. A lista fica com os 281 distintos do jogo.
+- Animais com as mesmas categorias do menu do jogo: Caça (53 animais de caça, com os raros junto, e 8 notáveis), Pesca, Cães e gatos, Mamíferos, Répteis e anfíbios, Aves, Animais aquáticos e Outros. A ficha de caça e a do ponto de pesca viraram uma só com a do animal (com os pontos do mapa e a marcação), a lista “Fauna e pesca” saiu, e os animais (e as listas do Bret) aparecem direto na Lista, sem separar por condado e bairro. Os animais também ganharam o nome que o jogo usa em português (Sororoca, Peixe-enxada, Pirapema, Achigã, Mahi-mahi…), igual ao dos pontos de pesca; o nome antigo continua achando na busca. A Caça fica com os 61 do jogo: o Jacaré do campo de golfe, que é só um alvo dos pedidos do Bret, foi para Segredos › Bichos.
+
 ## 1.9.20
 
 - Saiu a máquina de fliperama que aparecia na Doces Key Lento: a loja só atende pela janela e não dá para entrar.
