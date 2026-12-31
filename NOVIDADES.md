@@ -1,3 +1,8 @@
+## 1.9.20
+
+- Saiu a máquina de fliperama que aparecia na Doces Key Lento: a loja só atende pela janela e não dá para entrar.
+- As máquinas de fliperama que vêm dos arquivos do jogo agora avisam que algumas ficam em lugares onde não dá para entrar.
+
 ## 1.9.19
 
 - **Mapa e Lista com a mesma conta e as mesmas categorias:** o filtro do mapa contava pontos, e um mesmo carro, arma ou revista aparece em vários lugares (por isso o mapa dizia 700 e tantos veículos). Agora conta itens, como a Lista: uma ficha com vários pontos conta uma vez. As subcategorias de Veículos, Armas, WAiNK e Segredos no mapa são as mesmas da Lista (Cupê, Potente, Distintos, Serviço…; Armas comuns e únicas), e o tipo do mapa se chama Veículos, não mais Distintos.
