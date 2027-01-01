@@ -1,3 +1,7 @@
+## 1.9.24
+
+- O servidor das fotos e dos pontos da comunidade já está no ar: as fotos e os pontos enviados vão para aprovação e, depois de aprovados, chegam a todos na lista da semana.
+
 ## 1.9.23
 
 - Fotos da comunidade: no painel do ponto e na ficha há o botão “Enviar foto deste lugar”, que abre a câmera ou a galeria. A foto fica guardada no aparelho e aparece na hora para você (e pode marcar o item como concluído). Se você deixar, ela vai para a aprovação e, depois de aprovada, aparece para todos os jogadores, com o seu apelido nos créditos. O app baixa as fotos aprovadas uma vez por semana, quando tiver internet. A foto sai sem localização e sem dados do celular.
