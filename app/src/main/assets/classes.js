@@ -79,6 +79,8 @@
       ['Telefones públicos amarelos', (p) => p.kind === 'loot' && p.lootTipo === 'telefone', () => 'Telefone público amarelo'],
       ['Arte de rua do Ahol', (p) => p.kind === 'streetart', (p) => p.nomeJean || conjuntoAhol(p.name)],
       ['Relógios de luxo', (p) => p.kind === 'watch', (p) => p.nomeJean || 'Relógio de luxo'],
+      ['Esconderijos e pacotes', (p) => p.kind === 'package', (p) => p.namePT || p.name || 'Esconderijo'],
+      ['Caixas de correio', (p) => p.kind === 'mailbox', (p) => p.namePT || p.name || 'Caixa de correio'],
       ['Cofres', (p) => p.kind === 'safe', (p) => { const x = semPrefixo(p.namePT || p.name); return x ? `Cofre: ${x}` : 'Cofre'; }],
     ];
     const hoodDe = (e) => e.hood || ((/:\s*([^·]+?)\s*(·.*)?$/.exec(e.title) || [])[1] || '').trim();
@@ -933,6 +935,130 @@
       if (!e.unlock || !/GTA\+/.test(e.unlock)) e.unlock = 'Só para quem tem GTA+ (assinatura no console), a partir do capítulo 3: o Elegy Venturas BLVD vem junto com a garagem da Caledonia Boulevard, em Crosstown.';
     }
   }
+
+  /* ================= Pontos do mapa que ainda não tinham ficha ================= */
+  // Cada ponto que dá para marcar ganha ficha na lista do mesmo tipo (primeiro tenta uma ficha sem ponto com o
+  // mesmo nome); assim marcar no mapa marca na Lista e vice-versa. Lugares fixos (lojas, postos, transporte) ficam de fora.
+  const pontosSoltos = () => {
+    if (typeof cartography === 'undefined' || !cartography || typeof guideByPin === 'undefined') return;
+    // ficha criada aqui cujo ponto depois ganhou outra ficha (religação ao abrir): sai, e a marcação passa para a outra
+    for (let i = DATA.entries.length - 1; i >= 0; i--) {
+      const e = DATA.entries[i];
+      if (!e.soltoDoMapa) continue;
+      const dono = guideByPin.get(e.pinId);
+      if (dono && dono !== e) {
+        if (isDone(e) && !isDone(dono)) state[dono.id] = { ...(state[dono.id] || {}), done: true };
+        DATA.entries.splice(i, 1); byId.delete(e.id); if (pinByGuide.get(e.id)) pinByGuide.delete(e.id);
+      }
+    }
+    const marcavel = (p) => !String(p.id).startsWith('personal-') && !p.comunidade && (typeof window.leonidaMarcaPonto !== 'function' || window.leonidaMarcaPonto(p) !== 'local');
+    const nn = (s) => norm(s).replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+    const DESTINO = [
+      ['event', () => 'Eventos aleatórios'],
+      ['magazine', () => 'Revistas'],
+      ['stunt', () => 'Saltos acrobáticos'],
+      ['drone', () => 'Corridas de drone'],
+      ['knife', () => 'Acrobacias aéreas'],
+      ['bridge', () => 'Acrobacias aéreas'],
+      ['kittylab', () => 'Laboratórios Kitty Litter'],
+      ['race', (p) => (/trial|desafio|stunt run|acrobacias no ar/i.test(p.name + ' ' + (p.namePT || '')) ? 'Desafios de corrida' : 'Corridas')],
+      ['gang', () => 'Operações criminosas'],
+      ['store', () => 'Lojas de conveniência'],
+      ['food', () => 'Fast food'],
+      ['towatm', () => 'Caixas eletrônicos'],
+      ['shop', (p) => (p.type === 'ATM' ? 'Caixas eletrônicos' : '')],
+      ['arcade', () => 'Máquinas de fliperama'],
+      ['pool', () => 'Sinuca'],
+      ['treasure', (p) => (/doubloon|dobr[aã]o/i.test(p.name) && !/ocio/i.test(p.name) ? '' : 'Tesouros do Kenton')],
+      ['other', (p) => (/^waink-noflusher/.test(p.id) ? 'Segredos e easter eggs' : '')],
+      // só por nome (as listas do jogo têm número certo): cartas, veículos, armas, missões
+      ['card', () => ''], ['vehicle', () => ''], ['weapon', () => ''],
+    ];
+    const SO_NOME = { card: ['Cartas colecionáveis'], vehicle: ['Veículos', 'Veículos de destaque'], weapon: ['Armas únicas', 'Armas comuns'], other: ['Missões secundárias', 'Desconhecidos e malucos'], treasure: ['Dobrões de ouro', 'Tesouros do Kenton'] };
+    const semPonto = new Map(); // cat -> [fichas sem ponto]
+    for (const e of DATA.entries) if (!pinByGuide.get(e.id)) (semPonto.get(e.cat) || semPonto.set(e.cat, []).get(e.cat)).push(e);
+    const modelo = new Map(); // cat -> ficha que já está na lista (para copiar como ela aparece)
+    for (const e of DATA.entries) if (!modelo.has(e.cat) && e.listaTipo) modelo.set(e.cat, e);
+    let ligados = 0, criados = 0;
+    // veículos conferidos um a um (nome do ponto diferente do nome da ficha)
+    const LIGA = { 'standout-vehicle-306': 'gta-car-beast-chino', 'standout-vehicle-119': 'gta-poi-sfmvrszg', 'vehicle-spawn-109': 'gta-car-windsor-drop', 'vehicle-spawn-043': 'gta-car-golfer-32' };
+    for (const [pid, fid] of Object.entries(LIGA)) {
+      const p = cartography.pins.find((x) => x.id === pid), e = byId.get(fid);
+      if (p && e && !guideByPin.get(pid)) { guideByPin.set(pid, e); if (!pinByGuide.get(fid)) pinByGuide.set(fid, p); ligados++; }
+    }
+    for (const p of cartography.pins) {
+      if (guideByPin.get(p.id) || !marcavel(p)) continue;
+      const d = DESTINO.find(([k]) => k === p.kind);
+      if (!d) continue;
+      const cat = d[1](p);
+      const nomes = [p.name, p.namePT].filter(Boolean).map(nn).filter((s) => s.length >= 4);
+      // 1) ficha sem ponto, do mesmo tipo, com o mesmo nome
+      const cats = [cat, ...(SO_NOME[p.kind] || [])].filter(Boolean);
+      let alvo = null;
+      for (const c of cats) {
+        alvo = (semPonto.get(c) || []).find((e) => { const t = [e.title, e.nameEN, e.mapAlias].filter(Boolean).map(nn); return t.some((x) => nomes.includes(x)); });
+        if (alvo) break;
+      }
+      if (alvo) {
+        guideByPin.set(p.id, alvo); pinByGuide.set(alvo.id, p);
+        semPonto.set(alvo.cat, (semPonto.get(alvo.cat) || []).filter((e) => e !== alvo));
+        ligados++; continue;
+      }
+      if (!cat) continue;
+      // 2) ficha nova, igual às outras daquela lista
+      const id = 'pm-' + p.id;
+      if (byId.has(id)) continue;
+      const m = modelo.get(cat) || {};
+      const texto = [p.dicaJean, p.descPT || p.description].filter(Boolean);
+      const titulo = (typeof pointLabel === 'function' ? pointLabel(p) : (p.namePT || p.name)) || p.name;
+      const e = {
+        id, title: titulo, cat, catOrig: cat, chapter: 0, where: p.hood || '', region: p.county || '', source: 'mapa', reward: '', how: '',
+        alert: '', unlock: '', target: 0, kind: 'extra', edition: 'Base', code: '', order: 1500, prep: '', certainty: 'Documentado', detail: '',
+        revised: true, success: '', group: m.group || 'completar', catalogType: m.catalogType || 'collectible', hood: p.hood || '', county: p.county || '', pinId: p.id,
+        steps: (texto.length ? [...new Set(texto)] : ['Vá ao ponto marcado no mapa.']).map((text, i) => ({ id: `p${i + 1}`, text })),
+        searchAlias: `${p.name} ${p.namePT || ''} ${p.hood || ''}`, facts: {},
+      };
+      if (m.listaTipo) e.listaTipo = m.listaTipo;
+      if (m.listaTema) e.listaTema = m.listaTema;
+      if (m.listaPlana !== undefined) e.listaPlana = m.listaPlana;
+      if (m.wreck) {
+        // listas separadas em grupos: entra no grupo do jeito que a lista já agrupa (No Flusher tem grupo próprio)
+        if (cat === 'Segredos e easter eggs') { const g = DATA.entries.find((x) => x.cat === cat && /NoFlushers/.test(x.wreck || '')); e.wreck = g ? g.wreck : 'Outros pontos do mapa'; e.wreckOrder = g ? g.wreckOrder : 9999; e.grupoSeg = e.wreck; }
+        else { e.wreck = 'Outros pontos do mapa'; e.wreckOrder = 9999; }
+      }
+      e.soltoDoMapa = true;
+      DATA.entries.push(e); byId.set(id, e);
+      guideByPin.set(p.id, e); pinByGuide.set(id, p);
+      criados++;
+    }
+    // o que ainda sobrou (cartas repetidas, veículos comuns, esconderijos de armas…): lista "Extras do mapa",
+    // fora das contas do jogo; no filtro do mapa cada tipo ganha a opção "Extras do mapa" para esconder de uma vez
+    const GRUPO_EXTRA = { vehicle: ['Veículos', 0], card: ['Cartas (outros locais)', 1], weapon: ['Armas e esconderijos', 2], treasure: ['Tesouros', 3] };
+    let extras = 0;
+    for (const p of cartography.pins) {
+      if (guideByPin.get(p.id) || !marcavel(p)) continue;
+      const id = 'pm-' + p.id;
+      if (byId.has(id)) continue;
+      const [grupo, ord] = GRUPO_EXTRA[p.kind] || ['Outros', 9];
+      const texto = [p.dicaJean, p.descPT || p.description].filter(Boolean);
+      const e = {
+        id, title: (typeof pointLabel === 'function' ? pointLabel(p) : (p.namePT || p.name)) || p.name, cat: 'Extras do mapa', catOrig: 'Extras do mapa', chapter: 0,
+        where: p.hood || '', region: p.county || '', source: 'mapa', reward: '', how: '', alert: '', target: 0, kind: 'extra', edition: 'Base', code: '', order: 2000,
+        unlock: 'Ponto extra do mapa: não conta para as listas do jogo.', prep: '', certainty: 'Documentado', detail: '', revised: true, success: '',
+        group: 'completar', catalogType: 'collectible', hood: p.hood || '', county: p.county || '', pinId: p.id, soltoDoMapa: true,
+        steps: (texto.length ? [...new Set(texto)] : ['Vá ao ponto marcado no mapa.']).map((text, i) => ({ id: `p${i + 1}`, text })),
+        searchAlias: `${p.name} ${p.namePT || ''} ${p.hood || ''}`, facts: {},
+      };
+      tipo(e, 'Extras do mapa', grupo, ord, 'extras');
+      DATA.entries.push(e); byId.set(id, e);
+      guideByPin.set(p.id, e); pinByGuide.set(id, p);
+      extras++;
+    }
+    window.LEONIDA_PONTOS_SOLTOS = { ligados, criados, extras };
+  };
+  pontosSoltos();
+  // algumas fichas mudam de ponto ao abrir (localização revisada): confere de novo depois disso
+  window.addEventListener('load', () => { try { pontosSoltos(); if (typeof render === 'function') render(); } catch (_) { /* segue */ } });
 
   /* ================= Crime e dinheiro ================= */
   const CRIME = ['Lojas de conveniência', 'Lojas de bebida', 'Lanchonetes de fast-food', 'Joalherias', 'Lojas de penhores', 'Agências de empréstimo',

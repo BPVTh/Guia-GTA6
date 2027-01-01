@@ -58,6 +58,37 @@ public final class MainActivity extends Activity {
     private ValueCallback<Uri[]> importCallback;
     private Atualizador atualizador;
 
+    private Uri fotoDaCamera;
+    private java.io.File fotoDaCameraArquivo;
+
+    private static boolean pedeImagem(WebChromeClient.FileChooserParams params) {
+        if (params == null || params.getAcceptTypes() == null) return false;
+        for (String t : params.getAcceptTypes()) if (t != null && t.startsWith("image/")) return true;
+        return false;
+    }
+
+    /** Câmera do aparelho gravando num arquivo do cache do app (sem pedir permissão de câmera ao guia). */
+    private Intent intentCamera() {
+        Intent camera = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+        if (camera.resolveActivity(getPackageManager()) == null) return null;
+        try {
+            java.io.File pasta = new java.io.File(getCacheDir(), "fotos");
+            if (!pasta.exists() && !pasta.mkdirs()) return null;
+            java.io.File[] velhas = pasta.listFiles();
+            if (velhas != null) for (java.io.File f : velhas) f.delete();
+            fotoDaCameraArquivo = new java.io.File(pasta, "foto-" + System.currentTimeMillis() + ".jpg");
+            fotoDaCamera = androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".atualizacao", fotoDaCameraArquivo);
+            camera.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, fotoDaCamera);
+            camera.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            camera.setClipData(ClipData.newRawUri("", fotoDaCamera));
+            return camera;
+        } catch (Exception e) {
+            fotoDaCamera = null;
+            fotoDaCameraArquivo = null;
+            return null;
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -95,6 +126,9 @@ public final class MainActivity extends Activity {
                 if ("GET".equals(request.getMethod()) && u != null && "https".equals(u.getScheme())
                         && "map-tiles.b-cdn.net".equals(u.getHost()) && u.getPath() != null
                         && u.getPath().startsWith("/media/gtavi/")) return null;
+                // Fotos da comunidade: o servidor próprio do guia (Cloudflare Worker leonida-fotos), para enviar e ver.
+                if (u != null && "https".equals(u.getScheme()) && u.getHost() != null
+                        && u.getHost().matches("leonida-fotos\\.[a-z0-9-]+\\.workers\\.dev")) return null;
                 // Todo o resto fora dos arquivos do app fica bloqueado: o guia funciona offline.
                 return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
                         Collections.<String, String>emptyMap(), new ByteArrayInputStream(new byte[0]));
@@ -127,7 +161,18 @@ public final class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (importCallback != null) importCallback.onReceiveValue(null);
                 importCallback = callback;
+                fotoDaCamera = null;
                 try {
+                    if (pedeImagem(params)) {
+                        // Foto de um ponto: galeria (ou arquivos) e, se o aparelho tiver, a câmera na mesma escolha.
+                        Intent galeria = new Intent(Intent.ACTION_GET_CONTENT).setType("image/*");
+                        galeria.addCategory(Intent.CATEGORY_OPENABLE);
+                        Intent escolha = Intent.createChooser(galeria, "Foto do lugar");
+                        Intent camera = intentCamera();
+                        if (camera != null) escolha.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{camera});
+                        startActivityForResult(escolha, IMPORTAR);
+                        return true;
+                    }
                     Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*");
                     i.addCategory(Intent.CATEGORY_OPENABLE);
                     startActivityForResult(i, IMPORTAR);
@@ -289,8 +334,15 @@ public final class MainActivity extends Activity {
             return;
         }
         if (codigo == IMPORTAR && importCallback != null) {
-            importCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultado, dados));
+            Uri[] escolhidos = WebChromeClient.FileChooserParams.parseResult(resultado, dados);
+            // a câmera não devolve nada no Intent: a foto foi gravada no arquivo que demos a ela
+            if ((escolhidos == null || escolhidos.length == 0) && resultado == RESULT_OK && fotoDaCamera != null
+                    && fotoDaCameraArquivo != null && fotoDaCameraArquivo.length() > 0) {
+                escolhidos = new Uri[]{fotoDaCamera};
+            }
+            importCallback.onReceiveValue(escolhidos);
             importCallback = null;
+            fotoDaCamera = null;
             return;
         }
         if (codigo == EXPORTAR) {

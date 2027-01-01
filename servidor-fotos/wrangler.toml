@@ -1,0 +1,12 @@
+# Só para quem preferir publicar pela linha de comando (npx wrangler deploy).
+# Pelo painel do Cloudflare não precisa deste arquivo: veja LEIA-ME.md.
+name = "leonida-fotos"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[kv_namespaces]]
+binding = "FOTOS"
+id = "COLE-AQUI-O-ID-DO-KV"
+
+# A senha da página de aprovação NÃO fica aqui. Crie com:
+#   npx wrangler secret put CHAVE_ADMIN

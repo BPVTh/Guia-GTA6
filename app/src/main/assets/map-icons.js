@@ -50,6 +50,7 @@ const mapIcons = {
   lab: ['Laboratórios', '#ffb5c5', 'M9 3h6 M10 3v7l-6 9h16l-6-9V3 M7 15h10'],
   'k-flamingo': ["Flamingos de cocaína", '#ffb5d9', 'M9 3.2a2 2 0 1 1-.1 4 M10.8 4.6l3.2.6-2.6 1.6 M8.9 7.2C6 9 7 12 9.5 12.5 M9.5 12.5c3-1 8-1 10 1.5-2 3-7 3.5-10 1.5-1-1-1-2 0-3z M12.5 16.5V21.5 M12.5 18.5l3 1'],
   'k-bottle': ["Mensagens em garrafas", '#d1baff', 'M10 2.5h4 M10.5 2.5v4L8 10v10.5h8V10l-2.5-3.5v-4 M9.5 12.5h5v5h-5z M10.8 14.3h2.4 M10.8 15.9h2.4'],
+  'k-phone': ['Telefones públicos amarelos', '#ffd166', 'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z'],
   'k-loot': ["Caixas de saque amarelas", '#f7dc9e', 'M4 9h16v11H4z M4 9l2-4h12l2 4 M4 13h16 M10 13v3h4v-3 M9 5V3.5h6V5'],
   'k-scoop': ["Contêineres da Scoop", '#ffbb94', 'M2 7h20v11H2z M5 9v7 M8 9v7 M11 9v7 M14 9v7 M17 9v7 M20 9v7 M2 18v2 M22 18v2'],
   'k-package': ["Pacotes escondidos", '#d1baff', 'M3 7l9-4 9 4v11l-9 4-9-4z M3 7l9 4 9-4 M12 11v11 M7.5 5l9 4v4'],
@@ -123,10 +124,13 @@ function mapPlaceType(point) {
 }
 
 function mapIconFor(point) {
-  if (point.id.startsWith('personal-')) return 'personal';
+  // ponto pessoal: com o tipo escolhido, usa o ícone desse tipo
+  if (point.id.startsWith('personal-') && (!point.kind || point.kind === '__personal')) return 'personal';
   const place = mapPlaceType(point);
   if (place) return place[0];
   if (typeOfPoint(point) === 'mission') return 'mission';
+  // telefone público amarelo: ícone de telefone, para não confundir com a caixa
+  if (point.kind === 'loot' && point.lootTipo === 'telefone') return 'k-phone';
   return mapIconByKind[point.kind] || 'pin';
 }
 

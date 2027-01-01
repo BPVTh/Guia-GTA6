@@ -63,7 +63,8 @@ function validateMapProgress(value) {
   const found = Array.isArray(value.found) ? value.found.filter(id => typeof id === 'string').slice(0, 100000) : [];
   const custom = Array.isArray(value.custom) ? value.custom.filter(p => p && typeof p.id === 'string' &&
     p.id.startsWith('personal-') && typeof p.name === 'string' && p.name.length <= 160 &&
-    Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.y >= 0 && p.x <= 1024 && p.y <= 1024).slice(0, 1000) : [];
+    Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.y >= 0 && p.x <= 1024 && p.y <= 1024)
+    .map(p => (typeof p.kind === 'string' && /^[a-z_]{2,30}$/.test(p.kind) ? p : { ...p, kind: '__personal' })).slice(0, 1000) : [];
   const fav = Array.isArray(value.fav) ? value.fav.filter(id => typeof id === 'string').slice(0, 5000) : [];
   const notes = {};
   if (value.notes && typeof value.notes === 'object') for (const [k, v] of Object.entries(value.notes).slice(0, 5000))
@@ -307,22 +308,17 @@ function initializeMap() {
   mapView.on('moveend', redrawMarkers);
   mapView.on('click', ({ latlng }) => {
     if (!addingPoint || !bounds.contains(latlng)) return;
-    const name = prompt('Nome do ponto personalizado')?.trim().slice(0, 160);
-    if (!name) return;
     if (mapProgress.custom.length >= 1000) {
       $('mapStatus').textContent = 'Limite de 1.000 pontos pessoais atingido.';
       return;
     }
-    const id = `personal-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const point = { id, name, x: latlng.lng, y: -latlng.lat, kind: '__personal', type: 'Ponto pessoal' };
-    mapProgress.custom.push(point);
-    toggleAdding(false);
-    saveMapProgress();
-    $('mapCategory').value = '__personal';
-    $('mapRegion').value = '';
-    $('mapQuery').value = '';
-    refreshMapResults();
-    showPoint(point);
+    // janela própria (nome, tipo do ponto, anotação, enviar para todos); sem ela, o pedido simples de nome
+    if (typeof window.leonidaPedirPonto === 'function') {
+      window.leonidaPedirPonto({ x: latlng.lng, y: -latlng.lat }, (dados) => criarPontoPessoal(latlng.lng, -latlng.lat, dados));
+      return;
+    }
+    const name = prompt('Nome do ponto personalizado')?.trim().slice(0, 160);
+    if (name) criarPontoPessoal(latlng.lng, -latlng.lat, { name });
   });
   const labels = new Map(pins.map(p => [p.kind, p.type || p.kind]));
   const label = key => mapLabels[key] || labels.get(key) || key;
@@ -340,6 +336,37 @@ function initializeMap() {
   for (const region of [...regions.keys()].sort((a, b) => a.localeCompare(b))) $('mapRegion').add(new Option(region, region));
   refreshMapResults();
 }
+
+// Ponto novo (pessoal ou da comunidade): bairro, ícone e busca, como os do mapa
+function prepararPonto(point) {
+  try {
+    const h = window.leonidaBairroEm && window.leonidaBairroEm(point.x, point.y);
+    if (h) { point.hood = h.nome; point.county = h.condado; point.area = h.condado; point.zone = h.condado; }
+  } catch (_) { /* sem bairro */ }
+  point.mapIconKey = mapIconFor(point);
+  point.mapPlaceLabel = mapPlaceType(point)?.[2];
+  point.searchText = normalizedText([point.name, point.type, point.area, point.hood, point.kind, mapLabels[point.kind],
+    (mapIcons[point.mapIconKey] || [])[0], point.description].join(' '));
+  return point;
+}
+function criarPontoPessoal(x, y, { name, kind, nota } = {}) {
+  name = String(name || '').trim().slice(0, 160);
+  if (!name) return null;
+  const k = typeof kind === 'string' && /^[a-z_]{2,30}$/.test(kind) ? kind : '__personal';
+  const id = `personal-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const point = prepararPonto({ id, name, x, y, kind: k, type: k === '__personal' ? 'Ponto pessoal' : (mapLabels[k] || 'Ponto pessoal') });
+  mapProgress.custom.push(point);
+  if (nota && String(nota).trim()) { mapProgress.notes = mapProgress.notes || {}; mapProgress.notes[id] = String(nota).trim().slice(0, 1000); }
+  toggleAdding(false);
+  saveMapProgress();
+  // o ponto novo aparece junto com todos os outros (antes o mapa passava a mostrar só os pontos pessoais)
+  if ($('mapCategory').value && $('mapCategory').value !== '__personal') $('mapCategory').value = '';
+  refreshMapResults();
+  showPoint(point);
+  return point;
+}
+window.leonidaCriarPontoPessoal = criarPontoPessoal;
+window.leonidaPrepararPonto = prepararPonto;
 
 function toggleAdding(enabled) {
   addingPoint = enabled;

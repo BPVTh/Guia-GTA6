@@ -1,3 +1,15 @@
+## 1.9.23
+
+- Fotos da comunidade: no painel do ponto e na ficha há o botão “Enviar foto deste lugar”, que abre a câmera ou a galeria. A foto fica guardada no aparelho e aparece na hora para você (e pode marcar o item como concluído). Se você deixar, ela vai para a aprovação e, depois de aprovada, aparece para todos os jogadores, com o seu apelido nos créditos. O app baixa as fotos aprovadas uma vez por semana, quando tiver internet. A foto sai sem localização e sem dados do celular.
+- Telefones públicos amarelos com ícone de telefone no mapa, diferente do das caixas amarelas. Duas caixas que ficam ao lado de um telefone (em Catalan Key e em Bayside) estavam contadas como telefone e voltaram para as caixas.
+- Caixas de correio do mapa (golfinho, esconderijos de dinheiro e de drogas…) agora dão para marcar como feitas.
+- Ponto novo no mapa com tipo: ao criar um ponto, você dá o nome, escolhe o tipo (caixa de correio, cofre, meteorito…, nos mesmos grupos do filtro) e pode escrever uma anotação. O ponto ganha o ícone desse tipo e aparece junto com os do mesmo tipo nos filtros. Se você quiser, ele vai para a aprovação e, depois de aprovado, aparece no mapa de todos os jogadores, com o seu apelido (dá para marcar, filtrar e buscar como os outros).
+- Adicionar um ponto seu no mapa não esconde mais todos os outros: o ponto novo aparece junto com tudo. E sempre que o mapa estiver mostrando só uma categoria ou região, aparece no alto um aviso “Só: …” com ✕ para voltar a mostrar tudo.
+- O “Nagasaki Trail Blazer” de Key Lento não existe no jogo: era o quadriciclo Nagasaki Street Blazer com o nome errado. O ponto agora tem o nome certo e fica ligado à ficha dele.
+- Pontos do mapa sem ficha: todo ponto que dá para marcar agora tem ficha na Lista (marcar num marca no outro). Foram cerca de 280 pontos ligados a fichas que já existiam ou com ficha nova na lista do mesmo tipo: eventos aleatórios, revistas, acrobacias, corridas e desafios, operações de gangue, lojas, caixas eletrônicos, fliperamas, mesas de sinuca, tesouros do Kenton e marcas do #SemDescarga. Duas listas novas em Saque: “Esconderijos e pacotes” (259, como sacos de drogas, caixas de dinheiro e naufrágios) e “Caixas de correio” (39). O Beast Chino, a Baller rosa, a Windsor Cabrio e o Golfer Infernale também foram ligados às fichas deles.
+- Oito “dobrões de ouro” do mapa eram o mesmo dobrão repetido ao lado de outro: viraram um ponto só.
+- Lista nova “Extras do mapa”: os pontos que não contam para as listas do jogo (veículos comuns como helicóptero militar, betoneira e jet ski dourado, outros locais de cartas repetidas, esconderijos de armas e mais alguns) ficam ali, separados em Veículos, Cartas, Armas e Outros, e dá para marcar. No filtro do mapa, cada tipo ganha a opção “Extras do mapa”, para esconder esses pontos de uma vez.
+
 ## 1.9.22
 
 - Seção nova na Lista, GTA+: o que só existe para quem assina o GTA+ (o Elegy Venturas BLVD e a garagem da Caledonia Boulevard, em Crosstown) fica ali, fora das contas do jogo sem assinatura. Com isso a Corrida de rua fica com os 16 do jogo. O “Vigero listra duplicada” passou a se chamar Vigero listras duplas.

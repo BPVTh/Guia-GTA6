@@ -45,6 +45,8 @@
   for (const p of pins) if (p.kind === 'event') nomeEvento.set(chaveEv(p.name), (nomeEvento.get(chaveEv(p.name)) || 0) + 1);
   function subDe(p) {
     let s = '', rot = '';
+    { const ex = typeof guideByPin !== 'undefined' && guideByPin.get(p.id);
+      if (ex && ex.cat === 'Extras do mapa') return (subLabel.has(`${p.kind}|extras`) || subLabel.set(`${p.kind}|extras`, 'Extras do mapa'), `${p.kind}|extras`); }
     if (p.kind === 'card') {
       if (p.altSpot) { s = 'alt'; rot = 'Segundo local da carta'; }
       else { const t = n_(p.type + ' ' + p.name); const k = Object.keys(COLECAO).find((c) => t.includes(c)); s = k || 'outras'; rot = k ? COLECAO[k] : 'Outras coleções'; }
@@ -321,6 +323,26 @@
     });
   });
   for (const id of ['mapCategory', 'mapRegion']) document.getElementById(id).addEventListener('change', () => setTimeout(sync));
+  // Categoria ou região escolhida (ex.: “Meus pontos”): aviso no mapa com ✕ para voltar a mostrar tudo
+  const chipCat = document.createElement('div');
+  chipCat.className = 'v3-so-chip v3-cat-chip';
+  chipCat.hidden = true;
+  chipCat.innerHTML = '<span></span><button type="button" aria-label="Mostrar tudo de novo">✕</button>';
+  document.getElementById('mapCanvas').parentElement.append(chipCat);
+  const avisoCat = () => {
+    const c = document.getElementById('mapCategory'), r = document.getElementById('mapRegion');
+    const partes = [];
+    if (c.value) partes.push((c.options[c.selectedIndex] || {}).text || c.value);
+    if (r.value) partes.push(r.value);
+    chipCat.hidden = !partes.length || !chip.hidden;
+    chipCat.querySelector('span').textContent = 'Só: ' + partes.join(' · ');
+  };
+  chipCat.querySelector('button').addEventListener('click', () => {
+    document.getElementById('mapCategory').value = ''; document.getElementById('mapRegion').value = '';
+    chipCat.hidden = true; sync(); refreshMapResults();
+  });
+  for (const id of ['mapCategory', 'mapRegion']) document.getElementById(id).addEventListener('change', avisoCat);
+  { const antes = window.refreshMapResults; if (typeof antes === 'function') { window.refreshMapResults = refreshMapResults = function () { const r = antes.apply(this, arguments); try { avisoCat(); } catch (_) { /* segue */ } return r; }; } }
   // ★ Só favoritos
   let soFav = Boolean(ui.soFav);
   window.leonidaSoFavoritos = () => soFav;
