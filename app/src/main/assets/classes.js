@@ -80,7 +80,6 @@
       ['Arte de rua do Ahol', (p) => p.kind === 'streetart', (p) => p.nomeJean || conjuntoAhol(p.name)],
       ['Relógios de luxo', (p) => p.kind === 'watch', (p) => p.nomeJean || 'Relógio de luxo'],
       ['Esconderijos e pacotes', (p) => p.kind === 'package', (p) => p.namePT || p.name || 'Esconderijo'],
-      ['Caixas de correio', (p) => p.kind === 'mailbox', (p) => p.namePT || p.name || 'Caixa de correio'],
       ['Cofres', (p) => p.kind === 'safe', (p) => { const x = semPrefixo(p.namePT || p.name); return x ? `Cofre: ${x}` : 'Cofre'; }],
     ];
     const hoodDe = (e) => e.hood || ((/:\s*([^·]+?)\s*(·.*)?$/.exec(e.title) || [])[1] || '').trim();
@@ -780,6 +779,42 @@
       } catch (_) { /* sem progresso salvo */ }
     }
     for (const [id, title, grupo, where, steps] of EE.ha) if (!byId.has(id)) novaEE(id, title, grupo, where, steps, null);
+    // O mesmo segredo vinha de fontes diferentes com outro nome (uma ficha sem ponto e outra com ponto, ou duas
+    // fichas do mesmo lugar): fica uma só. A que some passa a marcação e, se for mais completa, os passos.
+    // [sai, fica, 't' = leva também o título]
+    const MESMO_SEGREDO = [
+      ['e0430', 'x-ee-easter-egg-141'], ['e0460', 'x-ee-easter-egg-170'], ['g6io-eggs-motel-de-scarface', 'x-ee-easter-egg-039'],
+      ['gta-poi-zhp0qzye', 'x-ee-easter-egg-155'], ['gta-poi-y3mwxzg2', 'x-ee-easter-egg-005'], ['gta-poi-sq2xdvwk', 'x-ee-easter-egg-circles-of-hell-camp'],
+      ['gta-poi-fjhe7zp3', 'x-ee-easter-egg-032'], ['gta-poi-qfx5pzsj', 'x-ee-easter-egg-073'], ['gta-poi-h00gpphq', 'x-ee-easter-egg-074'],
+      ['gta-poi-gp7ze4p0', 'x-ee-easter-egg-ghost-ship-wreck'], ['e0456', 'x-ee-easter-egg-111'], ['e0437', 'x-ee-easter-egg-115'],
+      ['gta-poi-fg0qf4mm', 'x-ee-easter-egg-064'], ['e0414', 'x-ee-easter-egg-010'], ['e0415', 'g6io-portal-portal-de-vice-city-torre-badger-r-d'],
+      ['e0423', 'x-ee-hidden-package-128'], ['e0429', 'x-ee-hidden-package-128'], ['g6io-eggs-perna-protetica', 'x-ee-easter-egg-067'],
+      ['gta-poi-rnpdhe69', 'x-ee-easter-egg-030'], ['gta-poi-pdbjxh8h', 'x-ee-easter-egg-050'], ['gta-poi-aehfh0w8', 'x-ee-easter-egg-016'],
+      ['e0427', 'x-ee-easter-egg-002'], ['gta-poi-mxg3t7cj', 'x-ee-easter-egg-008'], ['gta-poi-f0aj3hg3', 'x-ee-easter-egg-084'],
+      ['e0424', 'x-ee-easter-egg-001'], ['e0462', 'x-ee-easter-egg-003'], ['e0449', 'x-ee-easter-egg-012'], ['e0405', 'x-ee-easter-egg-019'],
+      ['e0406', 'x-ee-easter-egg-019'], ['e0448', 'x-ee-easter-egg-110'], ['e0441', 'x-ee-firewatch-switchback'],
+      ['e0432', 'g6io-side-help-kirk-find-mr-mangrove'], ['e0465', 'ha-ee-pentagram'], ['e0466', 'ha-ee-we-came-together'],
+      ['ha-ee-backrooms', 'gta-poi-q1dah7wy', 't'],
+    ];
+    {
+      const tam = (e) => (e.steps || []).reduce((n, s) => n + String(s.text || '').length, 0);
+      const sai = new Set(); let mudou = false;
+      for (const [de, para, tit] of MESMO_SEGREDO) {
+        const a = byId.get(de), b = byId.get(para);
+        if (!a || !b || a === b) continue;
+        if (isDone(a) && !isDone(b)) { state[b.id] = { ...(state[b.id] || {}), done: true }; mudou = true; }
+        if (state[a.id]) { delete state[a.id]; mudou = true; }
+        if (tam(a) > tam(b) || tit) b.steps = (a.steps || []).map((s, i) => ({ ...s, id: `m${i + 1}` }));
+        if (tit) { b.searchAlias = `${b.searchAlias || ''} ${b.title}`; b.title = a.title; }
+        else b.searchAlias = `${b.searchAlias || ''} ${a.title}`;
+        if (!b.where && a.where) b.where = a.where;
+        sai.add(de);
+      }
+      for (let i = DATA.entries.length - 1; i >= 0; i--) if (sai.has(DATA.entries[i].id)) DATA.entries.splice(i, 1);
+      for (const id of sai) { byId.delete(id); if (pinByGuide.get(id)) pinByGuide.delete(id); }
+      if (mudou && typeof save === 'function') try { save(); } catch (_) { /* salva depois */ }
+      window.LEONIDA_SEGREDOS_JUNTADOS = sai.size;
+    }
     // Na Lista, os segredos ficam nos grupos do Jean (Portal de Vice City, Os Quatro Cavaleiros…)
     for (const e of DATA.entries) {
       if (e.cat !== SEG) continue;

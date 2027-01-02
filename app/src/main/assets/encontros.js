@@ -173,7 +173,7 @@ window.LEONIDA_ENCONTROS = (() => {
         'Confira a saúde máxima e os visuais desbloqueados. A van Circles of Hell Youga pode ser procurada depois na casa inicial.',
       ], reward: 'Saúde máxima permanente, Hellspawn Comshot 12, top Circles of Hell e tatuagem.',
       risk: 'Recolha a escopeta junto ao trono. A sequência pode ser repetida em caso de morte, segundo o guia.',
-      pins: ['side-mission-039', 'unique-weapon-006'], related: ['e0407', 'e0408'],
+      pins: ['unique-weapon-006'], related: ['e0407', 'e0408'],
     });
     const russo = secret('g6io-side-president-russos-bunkers', {
       arc: 'Bunkers do Presidente Russo', source: 'secret-russo', region: 'Vice City',
@@ -211,7 +211,7 @@ window.LEONIDA_ENCONTROS = (() => {
       actions: ['Aproxime-se quando houver neblina e vozes. Suba as escadas e as duas escadas de mão até assistir à discussão dos fantasmas.',
         'Desça e examine a fotografia junto à base da escada; vire-a para ler o verso.',
         'Siga à construção em ruínas a oeste do farol para a próxima pista.'],
-      reward: 'Pistas para a Cursed Knife e o navio fantasma.', pins: ['random-event-093'], related: ['e0412', 'e0413'],
+      reward: 'Pistas para a Cursed Knife e o navio fantasma.', pins: ['easter-egg-073'], related: ['e0412', 'e0413'],
     });
     secret('e0412', {
       arc: 'Navio fantasma — faca', source: 'secret-ship', region: 'Interior / Waning Sands',
@@ -230,7 +230,7 @@ window.LEONIDA_ENCONTROS = (() => {
         'Quando o personagem comentar sobre o mar, equipe os binóculos e procure o navio a nordeste.',
         'Se a sequência se encerrar ao amanhecer, retorne ao farol após meia-noite em outra noite.'],
       reward: 'Avistamento do navio; a recompensa material da investigação é a Cursed Knife.',
-      pins: ['random-event-093'], related: ['e0411', 'e0412'],
+      pins: ['easter-egg-073'], related: ['e0411', 'e0412'],
     });
     secret('x-ee-karen', {
       arc: 'Killer Karen', source: 'secret-karen', region: 'Interior / Waning Sands',
@@ -318,7 +318,7 @@ window.LEONIDA_ENCONTROS = (() => {
       e.relatedEncounters = [masterId];
     };
     stage('e0404', 'g6io-side-ufo-abduction', [0, 1, 2, 3], { pins: ['random-event-006', 'random-event-063'] });
-    stage('e0407', 'g6io-side-defeat-satan', [0, 1], { pins: ['side-mission-039'], reward: 'Acesso ao desafio Circles of Hell.' });
+    stage('e0407', 'g6io-side-defeat-satan', [0, 1], { reward: 'Acesso ao desafio Circles of Hell.' });
     stage('e0408', 'g6io-side-defeat-satan', [2, 3, 4], { pins: ['unique-weapon-006'] });
     stage('e0409', 'g6io-side-president-russos-bunkers', [0, 1], { pins: ['strangers-012', 'easter-egg-149'], reward: 'Pistas da entrada de Sharktooth Island.' });
     stage('e0410', 'g6io-side-president-russos-bunkers', [2, 3], { pins: ['easter-egg-151'] });
@@ -326,7 +326,7 @@ window.LEONIDA_ENCONTROS = (() => {
     stage('gta-poi-q1dah7wy', 'g6io-side-mushroom-trip-obstacle-course', [0, 1, 2, 3, 4], { pins: ['random-event-174'] });
     stage('gta-poi-fsk0zxps', 'g6io-side-president-russos-bunkers', [0, 1], { pins: ['strangers-012'] });
     stage('gta-poi-rt1j0xtf', 'g6io-side-president-russos-bunkers', [2, 3], { pins: ['easter-egg-151'] });
-    stage('gta-poi-qfx5pzsj', 'e0411', [0, 1, 2], { pins: ['random-event-093'] });
+    stage('gta-poi-qfx5pzsj', 'e0411', [0, 1, 2], { pins: ['easter-egg-073'] });
     stage('gta-poi-h00gpphq', 'e0412', [0], { place: 'Ruínas a oeste do farol Santa Lucia, Little Hardin Island.' });
     stage('gta-poi-gp7ze4p0', 'e0412', [1, 2], { pins: ['unique-weapon-076'] });
     stage('lpg-arco-alvan-1', 'g6io-side-missing-persons', [0, 1, 2, 3]);

@@ -137,7 +137,7 @@
   const THEMES = [
     ['historia', 'História e missões', ['História', 'Missões secundárias', 'Perdíveis', 'Contatos e arcos', 'Edição Ultimate']],
     ['colecionaveis', 'Colecionáveis', ['Cartas colecionáveis', 'Cartas colecionáveis — conjuntos', 'Flamingos de cocaína', 'Arte de rua do Ahol', 'Arte de rua do Ahol — conjuntos', 'Murais 1010', 'Murais', 'WAiNK', 'Revistas', 'Livros e revistas', 'Troca de livros', 'Música secreta', 'Playlists exclusivas', 'Meteoritos', 'Dobrões de ouro', 'Relógios de luxo', 'Mensagens em garrafas', 'Descobertas subaquáticas', 'Tesouros do Kenton', 'Armas únicas', 'Armas comuns']],
-    ['exploracao', 'Saque: caixas, contêineres e cofres', ['Caixas de saque amarelas', 'Contêineres da Scoop', 'Cofres', 'Cofres e códigos', 'Esconderijos e pacotes', 'Caixas de correio', 'Equipamento']],
+    ['exploracao', 'Saque: caixas, contêineres e cofres', ['Caixas de saque amarelas', 'Contêineres da Scoop', 'Cofres', 'Cofres e códigos', 'Esconderijos e pacotes', 'Equipamento']],
     ['crime', 'Crime e dinheiro', ['Gangues', 'Bases de gangues', 'Operações criminosas', 'Bancos', 'Cofres-fortes bancários', 'Roubos rápidos', 'Lojas de conveniência', 'Lojas de bebidas', 'Fast food', 'Empréstimos rápidos', 'Laboratórios Kitty Litter']],
     ['corridas', 'Corridas e acrobacias', ['Corridas', 'Desafios de corrida', 'Corridas de drone', 'Saltos acrobáticos', 'Acrobacias aéreas', 'Acrobacias', 'Base jumps', 'Acrobacias da AudaCity']],
     ['atividades', 'Atividades e esportes', ['Desafios', 'Atividades', 'Esportes e jogos', 'Estandes de tiro', 'Sinuca', 'Máquinas de fliperama', 'Videogames do jogo', 'Cestas de basquete', 'Meditação', 'Troféus e conquistas', 'Metas dos 100%', 'Atlas por região']],
@@ -231,7 +231,7 @@
     ['Cartas colecionáveis', 'card'], ['Mensagens em garrafas', 'k-bottle'], ['Flamingos de cocaína', 'k-flamingo'], ['Dobrões de ouro', 'k-doubloon'],
     ['Meteoritos', 'k-meteorite'], ['Arte de rua do Ahol', 'k-streetart'], ['WAiNK', 'k-waink'],
     ['Contêineres da Scoop', 'k-scoop'], ['Caixas de saque amarelas', 'k-loot'], ['Armas únicas', 'k-weapon'],
-    ['Cofres', 'safe'], ['Esconderijos e pacotes', 'k-package'], ['Caixas de correio', 'k-mailbox'], ['Revistas de estilo', 'k-magazine'], ['Segredos e easter eggs', 'secret'],
+    ['Cofres', 'safe'], ['Esconderijos e pacotes', 'k-package'], ['Revistas de estilo', 'k-magazine'], ['Segredos e easter eggs', 'secret'],
     ['Easter eggs', 'secret'], ['Acrobacias aéreas', 'k-bridge'], ['Saltos acrobáticos', 'k-stunt'],
     ['Cestas de basquete', 'k-hoop'], ['Troféus e conquistas', 'star'], ['Cheats do modo história', 'game'],
   ].filter(([cat]) => catCount.has(cat)).map(([cat, icon]) => ({ key: cat, label: cat, icon }));

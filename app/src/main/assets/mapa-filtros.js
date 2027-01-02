@@ -8,7 +8,7 @@
   // Seções como no mapa do Jean Ropke: grandes grupos, cada tipo com subtipos, contagem de concluídos e “só este”
   const SECOES = [
     ['col', 'Colecionáveis', ['card', 'flamingo', 'streetart', 'mural', 'waink', 'magazine', 'bookswap', 'playlist', 'meteorite', 'doubloon', 'watch', 'bottle', 'package', 'treasure', 'kenton', 'underwater', 'weapon']],
-    ['exp', 'Exploração e saque', ['loot', 'mailbox', 'scoop', 'safe', 'clothing', 'equipment']],
+    ['exp', 'Exploração e saque', ['loot', 'scoop', 'safe', 'clothing', 'equipment']],
     ['crime', 'Crime e dinheiro', ['gang', 'bank', 'store', 'smash', 'fence', 'payday', 'towatm', 'kittylab']],
     ['corr', 'Corridas e acrobacias', ['race', 'drone', 'stunt', 'basejump', 'bridge', 'knife', 'hoop']],
     ['ativ', 'Atividades e esportes', ['arcade', 'pool', 'range', 'meditation', 'leisure']],
